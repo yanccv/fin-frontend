@@ -56,3 +56,17 @@ $finplus-theme: mat.m2-define-light-theme((
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+.mat-mdc-snack-bar-container.snack-bar-done .mat-mdc-snackbar-surface {
+  background-color: rgb(65, 252, 134);
+}
+.mat-mdc-snack-bar-container.snack-bar-done .mdc-snackbar__label {
+  color: $text_color;
+}
+
+.mat-mdc-snack-bar-container.snack-bar-error .mat-mdc-snackbar-surface {
+  background-color: #F44336;
+}
+.mat-mdc-snack-bar-container.snack-bar-error .mdc-snackbar__label {
+  color: $color_white;
+}
