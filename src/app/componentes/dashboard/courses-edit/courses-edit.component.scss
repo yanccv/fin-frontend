@@ -1,0 +1,9 @@
+@import '../../../../styles-declare.scss';
+.itemcourse {
+    line-height: 1rem;
+    border-radius: 4px;
+
+  &:hover {
+    background-color: $color_border;
+  }
+}

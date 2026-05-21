@@ -1,0 +1,91 @@
+@import './../../../../styles-declare.scss';
+// $template_color: $color;
+$font_family: 'Poppins', sans-serif;
+$form_times: 'Times new roman';
+$transition: .5s;
+
+owl-carousel-o {
+  padding-bottom: 20px;
+  box-sizing: content-box;
+}
+.item {
+    .image {
+        img {
+            margin: {
+                left: auto;
+                right: auto;
+            };
+            opacity: .8;
+        }
+        padding: 5px;
+        -webkit-box-shadow: 0px 0px 5px 2px rgba(0,0,0,0.15);
+        -moz-box-shadow: 0px 0px 5px 2px rgba(0,0,0,0.15);
+        box-shadow: 0px 0px 5px 2px rgba(0,0,0,0.15);
+        box-sizing: content-box;
+        &:hover {
+          -webkit-box-shadow: 0px 0px 5px 2px rgba(0,0,0,0.35);
+          -moz-box-shadow: 0px 0px 5px 2px rgba(0,0,0,0.35);
+          box-shadow: 0px 0px 5px 2px rgba(0,0,0,0.35);
+          img {
+            opacity: 1;
+          }
+        }
+    }
+    .content {
+        transition: $transition;
+        position: absolute;
+        left: 0;
+        width: 85%;
+        bottom: 10px;
+        right: 0;
+        background: $color_white;
+        z-index: 1;
+        -webkit-box-shadow: 0px 2px 3px 0px rgba(0,0,0,0.25);
+        -moz-box-shadow: 0px 2px 3px 0px rgba(0,0,0,0.25);
+        box-shadow: 0px 2px 3px 0px rgba(0,0,0,0.25);
+        padding: 10px 5px 5px;
+        margin: {
+            left: auto;
+            right: auto;
+        };
+        .experiencia {
+            margin-bottom: 10px;
+            transition: $transition;
+            font: {
+                size: 16px;
+                weight: 600;
+            };
+        }
+        .empresa {
+            color: $color_fin;
+            transition: $transition;
+            font-size: 15px;
+        }
+        .download {
+            padding-top: 15px;
+            display: none;
+            // opacity: 0;
+        }
+    }
+    &:hover {
+
+        .content {
+            bottom: 50px;
+            background: rgba(0, 0, 0, 0.658);
+            box-shadow: unset;
+            transition: $transition;
+
+            .experiencia {
+                color: $color_white;
+            }
+            .empresa {
+                color: $color_white;
+            }
+            .download {
+                display: block;
+            }
+        }
+
+    }
+    padding: 10px 10px 40px;
+}

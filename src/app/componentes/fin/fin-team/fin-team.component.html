@@ -1,0 +1,45 @@
+<section class="container-lg pt-6" id="team">
+  <div class="section-title ps-4 mb-5">
+    <h4>Conozca al Fondo Interactivo De Negocios</h4>
+    <h2>
+      Nuestro equipo de <span>Asesores</span>
+    </h2>
+    <p>Conformado por profesionales de tercero, cuarto y quinto nivel, con amplia y reconocida experiencia en gestión en diferentes áreas vitales para tu negocio. Con nuestro conocimiento, experiencia y valores fundamentales, hacemos posible lo que parece imposible. Descubre cómo podemos ayudarte a alcanzar tus objetivos empresariales y agenda una cita con nuestro equipo de expertos hoy mismo.</p>
+  </div>
+  <owl-carousel-o [options]="customOptions">
+    <ng-container *ngFor="let asesor of asesoresList; let i = index">
+      <ng-template carouselSlide [id]="asesor.foto!" class="ps-2 pe-2">
+        <div class="single-team-box">
+          <div class="image">
+              <img
+                  class="slide-image"
+                  [src]="getPathFoto(asesor.foto)"
+                  alt="{{ asesor.apellidos }} {{ asesor.nombres }}"
+              />
+          </div>
+          <div class="content">
+              <h4 class="title">
+                  {{ asesor.apellidos }} {{ asesor.nombres }}
+              </h4>
+              <span class="post">{{ asesor.profesion }}</span>
+          </div>
+          <div class="social">
+              <ul class="ps-0">
+                  <li *ngFor="let rsocial of asesor.rsociales">
+                      <a
+                          [href]="rsocial.url.url"
+                          target="_blank"
+                      ><i class="bi {{rsocial.icon}} icon-card"></i></a>
+                  </li>
+                  <li>
+                      <a
+                          (click)="goPerfilProfesional(asesor.id)" style="cursor: pointer;"
+                      ><i class="bi bi-person-fill icon-card"></i></a>
+                  </li>
+              </ul>
+          </div>
+        </div>
+      </ng-template>
+    </ng-container>
+  </owl-carousel-o>
+</section>

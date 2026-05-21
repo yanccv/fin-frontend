@@ -1,0 +1,15 @@
+@import '../../../../styles-declare.scss';
+.navbar-brand {
+  .line {
+    height: 1px;
+    background-color: $color_fin;
+  }
+  aside {
+    div:last-child {
+      font-size: .7rem;
+    }
+  }
+  .universidad {
+    padding-top: 3rem;
+  }
+}

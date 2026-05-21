@@ -1,0 +1,64 @@
+@import "./../../../../styles-declare.scss";
+.form {
+  vertical-align: middle;
+  height: 100%;
+  label {
+    font-size: 1rem;
+  }
+
+  ul {
+    padding-left: 0px;
+    li {
+      padding-left: 50px;
+      list-style: none;
+      position: relative;
+      margin-bottom: 34px;
+      color: $color_label;
+      font-size: .9rem;
+      span {
+        font-weight: bold;
+        display: block;
+        font-size: 1rem;
+      }
+
+      a {
+        text-decoration: none;
+        color: $color_label !important;
+        &:hover, &:focus {
+          color: $color_fin;
+        }
+      }
+
+      i {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        color: $color_fin;
+        font-size: 19px;
+        background: #f6f6f6;
+        width: 45px;
+        height: 45px;
+        line-height: 45px;
+        text-align: center;
+        border-radius: 50%;
+        transition: .5s;
+        transform: translateY(-50%);
+      }
+      &:hover, &:focus {
+        a:link {
+          color: $color_fin !important;
+        }
+
+        i {
+          background-color: $color_fin;
+          color: $color_white;
+          transition: $transition;
+        }
+      }
+
+    }
+  }
+
+}
+
+

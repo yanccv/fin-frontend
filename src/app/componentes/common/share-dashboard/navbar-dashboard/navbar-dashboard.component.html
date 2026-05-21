@@ -1,0 +1,49 @@
+<mat-nav-list>
+    <div class="profile-card">
+        <div class="heaader">
+            <h6>{{ userInfo.nombres }}</h6>
+            <h6>{{ userInfo.apellidos }}</h6>
+            <h6>{{ userInfo.correo }}</h6>
+        </div>
+        <img [src]="picturePreview" alt="" />
+    </div>
+</mat-nav-list>
+
+<mat-nav-list>
+    <div
+        *ngFor="
+            let item of listMenu;
+            index as i;
+            last as isLast;
+            first as isFirst
+        "
+    >
+        <mat-list-item *ngIf="isFirst" routerLink="/dashboard/home">
+            <!-- <mat-icon>dashboard</mat-icon><span>{{item.menu.caption}}</span> -->
+            <span>Inicio</span>
+        </mat-list-item>
+        <mat-list-item *ngIf="item.children.length == 0" routerLink="/dashboard/home">
+            <span>{{ item.menu.caption }}</span>
+        </mat-list-item>
+        <mat-expansion-panel
+            *ngIf="item.children.length > 0"
+            [class.mat-elevation-z0]="true"
+        >
+            <mat-expansion-panel-header
+                ><span>{{
+                    item.menu.caption
+                }}</span></mat-expansion-panel-header
+            >
+            <mat-nav-list *ngFor="let child of item.children">
+                <a mat-list-item [routerLink]="child.link"
+                    ><span>{{ child.caption }}</span></a
+                >
+            </mat-nav-list>
+        </mat-expansion-panel>
+    </div>
+    <div>
+        <mat-list-item (click)="logout()">
+            <span>Cerrrar Session</span>
+        </mat-list-item>
+    </div>
+</mat-nav-list>

@@ -1,0 +1,44 @@
+
+        <form class="contact-form" [formGroup]="agendaForm">
+            <div mat-dialog-title >
+                <h2 class="dialog-preview-course">Agenda</h2>
+            </div>
+            <ng-container formArrayName="fechas">
+                <ng-container *ngFor="let fechas of fechasArray.controls; let i = index" [formGroupName]="i">
+                    <div class="row">
+                        <div class="col-md-12 text-center" >
+                            <h5>{{ fechas.value.fecha | date: 'dd/MM/YYYY'  }}</h5>
+                        </div>
+                    </div>
+                    <ng-container >
+                        <div class="row " formArrayName="horas">
+                            <ng-template *ngFor="let hora of horasList(fechas).controls; let j = index" [ngIf]="hora" [formGroupName]="j" >
+                                <div class="col-md-2 text-center">
+                                    <mat-checkbox formControlName="check" [checked]="hora.value.check">
+                                        <input
+                                            matTimepicker
+                                            formControlName="hora"
+                                            [minDate]="hora.value.hora"
+                                            minute-steps="15"
+                                            [maxDate]="maxDate(hora.value.hora)"
+                                            okLabel="Ok"
+                                            class="hora"
+                                            cancelLabel="Cancel"
+                                            id="hora"
+                                            mode="12h"
+                                            placeholder="Please select time..."
+                                            name="time-1"
+                                        >
+                                    </mat-checkbox>
+                                </div>
+                            </ng-template>
+                        </div>
+                    </ng-container>
+                </ng-container>
+            </ng-container>
+            <br>
+            <div class="col-lg-12 col-md-12 text-center">
+                <button type="submit" (click) = 'save()'  class="btn btn-fin">Actualizar</button>
+            </div>
+        </form>
+

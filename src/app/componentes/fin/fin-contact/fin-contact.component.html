@@ -1,0 +1,85 @@
+<section class="container-lg pt-6" #contact id="contact">
+  <div class="section-title ps-4 mb-5">
+    <h4>Ponte En Contacto</h4>
+    <h2><span>Contacta </span>con Nosotros</h2>
+    <p>Confía en nosotros y en nuestro equipo de asesores expertos para ayudarte a alcanzar tus objetivos de negocio. Nuestra experiencia y compromiso garantizan soluciones eficaces y personalizadas para ti.</p>
+  </div>
+  <form action="" [formGroup]="contactForm">
+    <div class="row">
+      <div class="col-lg-7  p-2 mr-2">
+        <div class="form">
+          <div class="row">
+            <div class="col-md-12 col-lg-6">
+              <div class="mb-3 form-control">
+                <label for="nombre" class="form-label">Nombre</label>
+                <input type="text" formControlName="nombre" class="form-control" id="nombre" placeholder="">
+              </div>
+            </div>
+            <div class="col-md-12 col-lg-6">
+              <div class="mb-3 form-control">
+                <label for="email" class="form-label">Correo Electrónico</label>
+                <input type="email" formControlName="correo" class="form-control" autocomplete="correo" placeholder="usuario@dominio.com">
+              </div>
+
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-12 ">
+              <div class="mb-3 form-control">
+                <label for="phone" class="form-label">Número Teléfonico</label>
+                <input type="text" class="form-control" formControlName="phone" autocomplete="tel" placeholder="(000)9999-99-99">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-12 ">
+              <div class="mb-3 form-control">
+                <label for="mensaje" class="form-label">Mensaje</label>
+                <textarea name="mensaje" class="form-control" formControlName="mensaje" cols="30" rows="4" placeholder="Ingrese aqui su mensaje"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="captcha">
+            <re-captcha [siteKey]="siteKey" formControlName="recaptchaReactive"></re-captcha>
+          </div>
+          <div class="col text-center">
+            <button class="btn btn-fin" [disabled]="sending" (click)="save()">{{buttonSend}}</button>
+          </div>
+        </div>
+
+      </div>
+      <div class="col-lg-5  p-2 ml-2">
+        <div class="form">
+          <div class="d-table">
+              <div class="d-table-cell">
+                  <ul>
+                      <li>
+                        <i class="bi bi-geo-alt-fill"></i>
+                          <span>Location:</span>Calle 16 N° 8 – 17 San
+                          Cristóbal – Centro <br />
+                          Táchira – Venezuela, 5001
+                      </li>
+                      <li>
+                        <i class="bi bi-envelope-at-fill"></i>
+                        <span>Email:</span>
+                        <a href="mailto:contacto@fondointeractivodenegocios.com">contacto&#64;fondointeractivodenegocios.com</a>
+                      </li>
+                      <li>
+                        <i class="bi bi-telephone-fill"></i>
+                        <span>Call:</span>
+                        <a href="tel:1244122445515">(+58) 276-3445316</a>
+                      </li>
+                      <li>
+                        <i class="bi bi-printer-fill"></i>
+                        <span>Fax:</span>
+                        <a href="tel:61724160055">(+58) 276-3445316</a>
+                      </li>
+                  </ul>
+              </div>
+          </div>
+      </div>
+      </div>
+    </div>
+  </form>
+
+</section>

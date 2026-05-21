@@ -1,0 +1,50 @@
+<nav class="navbar navbar-expand-lg fixed-top navbar-light"  navSticky>
+  <div class="container">
+    <a href="http://www.fondointeractivodenegocios.com">
+      <div class="navbar-brand">
+          <img src="assets/images/logo/logo_fondo.png" aling="left" alt="" />
+          <aside class="fin">
+              <span>
+                  <div class="titlelogo">Universidad para Emprendedores</div>
+                  <div class="line"></div>
+                  <div>Fondo Interactivo de Negocios</div>
+              </span>
+          </aside>
+      </div>
+    </a>
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarSupportedContent"
+      aria-controls="navbarSupportedContent"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent" >
+      <ul class="navbar-nav ms-auto">
+          <li class="nav-item" [class.active]="itemActive==='home'">
+              <a class="nav-link" (click)="goTo('home')"  aria-current="page" [routerLinkActive]="['active']" href="university#home" fragmente="about">Inicio</a>
+          </li>
+          <li class="nav-item" [class.active]="itemActive==='about'">
+              <a class="nav-link" (click)="goTo('about')" [routerLinkActive]="['active']" href="university#about" fragmente="about">Somos</a>
+          </li>
+          <li class="nav-item" [class.active]="itemActive==='ente'">
+              <a class="nav-link" (click)="goTo('ente')" [routerLinkActive]="['active']" href="university#ente" fragmente="ente">Universidades</a>
+          </li>
+          <li class="nav-item" [class.active]="itemActive==='courses'">
+              <a class="nav-link" (click)="goTo('courses')" [routerLinkActive]="['active']" href="university#courses" fragmente="courses">Cursos</a>
+          </li>
+          <li class="nav-item">
+              <a class="nav-link" [href]="urlPlatform"
+                  >Iniciar Session</a
+              >
+          </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<div class="goTop"><a href="#home"><i class="bi bi-chevron-up"></i></a></div>
+

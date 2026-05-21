@@ -1,0 +1,47 @@
+@import "./../../../../styles-declare.scss";
+.bi::before {
+  font-size: 4rem;
+  color: $color_fin;
+  transition: .3s;
+  margin: 10px;
+}
+
+.card {
+  margin-bottom: 30px;
+  position: relative;
+  z-index: 1;
+  background: $color_white;
+  border: 1.5px dashed #eeeeee;
+  padding: 30px;
+  transition: $transition;
+
+  &::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 0;
+      width: 100%;
+      transition: $transition;
+      background: $color_fin;
+      z-index: -1;
+  }
+
+  &:hover {
+      box-shadow: 0px 8px 16px 0px rgba(146, 184, 255, 0.2);
+      color: $color_white;
+      transform: translateY(-10px);
+      &::before {
+          height: 100%;
+      }
+      .bi::before {
+        transition: .3s;
+        color: $color_white;
+
+      }
+      .card-text {
+        transition: .3s;
+        color: $color_white;
+      }
+  }
+}

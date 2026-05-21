@@ -1,0 +1,55 @@
+@import '../../../../styles-declare.scss';
+.image-carousel {
+  &:before {
+    content:'';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: rgba(0,0,0,0.6);
+  }
+}
+
+.owl-carousel {
+  touch-action: none;
+}
+
+.carousel-caption {
+  justify-content: center;
+  font-family: $font_family;
+  top: 35vh; /* Coloca el centro del texto en la mitad superior del contenedor */
+  left: 6%; /* Coloca el centro del texto en la mitad izquierda del contenedor */
+  width: 88vw !important;
+  text-align: center;
+  h1 {
+    font-size: 2.5rem;
+  }
+  h4 {
+    font-size: 1.2rem;
+  }
+  div {
+    max-width: 650px;
+    margin: 0px auto;
+    font-size: 1rem;
+  }
+}
+
+.carousel-control-next-icon, .carousel-control-prev-icon {
+  background-color: rgba(255,255,255,0.3);
+  transition: $transition;
+  background-position: 50%;
+  background-size: 70% 70%;
+  border-radius: 25px;
+  width: 40px;
+  height: 40px;
+  padding: 15px !important;
+  &:hover {
+    background-color: $color_fin;
+    transition: $transition;
+    border-radius: 45px;
+
+  }
+}
+
+

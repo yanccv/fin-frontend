@@ -1,0 +1,124 @@
+<h1 mat-dialog-title>{{edit ? 'Editar' : 'Agregar'}} Publicidad</h1>
+<div mat-dialog-content>
+  <form [formGroup]="form" class="contact-form">
+    <div class="row pb-2">
+      <div class="col-md-12">
+        <div class="form-control-admin">
+          <label>Título</label>
+          <input type="text" formControlName="titulo" class="form-control">
+        </div>
+      </div>
+    </div>
+    <div class="row pb-2">
+      <div class="col-md-12">
+        <div class="form-control-admin">
+          <label>Subtítulo</label>
+          <input type="text" formControlName="subtitulo" class="form-control">
+        </div>
+      </div>
+    </div>
+    <ng-container *ngIf="dataTypePublicity === 'Clasificado'">
+      <div class="row pb-2">
+        <div class="col-md-12">
+          <div class="form-control-admin">
+            <label>Información</label>
+            <textarea formControlName="info" class="form-control"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="row pb-2">
+        <div class="col-md-12">
+          <div class="form-control-admin">
+            <label>Link</label>
+            <input type="text" formControlName="link" class="form-control">
+          </div>
+        </div>
+      </div>
+      <div class="row pb-2">
+        <div class="col-md-12">
+          <div class="form-control-admin">
+            <label>Contacto</label>
+            <input type="text" formControlName="contacto" class="form-control">
+          </div>
+        </div>
+      </div>
+    </ng-container>
+    <div class="row mb-3">
+      <div class="col-md-12">
+          <div class="form-control-admin">
+              <label for="idppublicidad">Precio de Publicidad</label>
+              <input type="text" id="idppublicidad" matInput class="form-control" formControlName="idppublicidad"  [matAutocomplete]="autoPrice">
+              <mat-autocomplete #autoPrice="matAutocomplete" [displayWith]="displayFnPrice">
+                  <mat-option value="null">Seleccione</mat-option>
+                  <mat-option *ngFor="let price of filteredPrice$ | async" [value]="price">
+                      {{price.descripcion}}
+                  </mat-option>
+              </mat-autocomplete>
+          </div>
+      </div>
+    </div>
+    <ng-container *ngIf="dataTypePublicity === 'Clasificado'">
+      <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="form-control-admin">
+                <label for="idcategoria">Categoria</label>
+                <input type="text" id="idcategoria" matInput class="form-control" formControlName="idcategoria" (keydown)="onKeyDown($event, 'isBackspaceCategoria')" [matAutocomplete]="autoCategory">
+                <mat-autocomplete #autoCategory="matAutocomplete" [displayWith]="displayFnCategory">
+                    <mat-option value="null">Seleccione</mat-option>
+                    <mat-option *ngFor="let category of filteredCategory$ | async" [value]="category">
+                        {{category.categoria}}
+                    </mat-option>
+                </mat-autocomplete>
+            </div>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="form-control-admin">
+                <label for="idsubcategoria">Sub Categoria</label>
+                <input type="text" id="idsubcategoria" matInput class="form-control" formControlName="idsubcategoria" (keydown)="onKeyDown($event, 'isBackspaceSubCategoria')" [matAutocomplete]="autoSubCategory">
+                <mat-autocomplete #autoSubCategory="matAutocomplete" [displayWith]="displayFnSubCategory">
+                    <mat-option value="null">Seleccione</mat-option>
+                    <mat-option *ngFor="let subcategory of filteredSubCategory$ | async" [value]="subcategory">
+                        {{subcategory.subcategoria}}
+                    </mat-option>
+                </mat-autocomplete>
+            </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <div class="row pb-2">
+      <div class="col-md-12">
+        <div class="form-control-admin">
+          <label class="file-upload-label">Imágenes/Videos</label>
+          <input #fileInput type="file" multiple (change)="onFileSelected($event)" accept="image/*,video/*" class="form-control">
+          <div #previewContainer *ngIf="previews.length > 0" class="preview-container">
+            <div *ngFor="let preview of previews; let i = index" class="preview-item">
+              <img [src]="preview" class="preview-image">
+              <button (click)="removeFile(i,preview)" class="remove-button">X</button>
+            </div>
+          </div>
+          <div *ngIf="invalidFiles.length > 0" class="invalid-files-container">
+            <p>Archivos no válidos:</p>
+            <ul>
+              <li *ngFor="let invalidFile of invalidFiles">
+                {{ invalidFile.file.name }}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+<div class="col-lg-12 col-md-12 text-center" *ngIf="!isSaved">
+  <button mat-button  (click)="save()" class="btn btn-fin">Guardar</button>
+  <button *ngIf="dialog" mat-button (click)="onNoClick()" class="btn btn-fin">Cancelar</button>
+</div>
+<div class="row justify-content-md-center" *ngIf="isSaved && !edit">
+    <div class="col-md-3 ">
+        <ngx-paypal class="m-2 paypal" [config]="payPalConfig"></ngx-paypal>
+        <button *ngIf="dialog" mat-button (click)="onNoClick()" class="btn btn-fin">Cancelar</button>
+    </div>
+</div>

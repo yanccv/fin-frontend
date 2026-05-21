@@ -1,0 +1,55 @@
+<h4>Listado de Categorías</h4>
+<div class="d-flex justify-content-end pb-2">
+  <a (click)="addCategoria()" class="btn btn-fin">Agregar</a>
+</div>
+
+<div class="mat-elevation-z8">
+  <table mat-table [dataSource]="listCategoriasSource" matSort>
+
+    <!-- ID Column -->
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef> ID </th>
+      <td mat-cell *matCellDef="let row"> {{row.id}} </td>
+    </ng-container>
+
+    <!-- Categoria Column -->
+    <ng-container matColumnDef="categoria">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> Categoría </th>
+      <td mat-cell *matCellDef="let row"> {{row.categoria}} </td>
+    </ng-container>
+
+    <!-- Status Column -->
+    <ng-container matColumnDef="estatus">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> Estatus </th>
+      <td mat-cell *matCellDef="let row">
+        <i [title]="row.estatus == 1 ? 'Activo' : 'Inactivo'"
+           [class]="row.estatus == 1 ? 'bi bi-check-lg text-success' : 'bi bi-x-lg text-danger'"></i>
+      </td>
+    </ng-container>
+
+    <!-- Acciones Column -->
+    <ng-container matColumnDef="actionmd">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let row">
+        <div class="list-icons">
+          <div class="list-icon-actions">
+            <i class="bi bi-pencil cliked" (click)="editCategoria(row)" title="Editar"></i>
+            <i class="bi bi-list-nested cliked" [routerLink]="[ '/dashboard/taxonomia/subcategorias-list', row.id ]" title="Subcategorías"></i>
+            <i class="bi bi-trash cliked" (click)="deleteCategoria(row.id)" title="Eliminar"></i>
+          </div>
+        </div>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+    <!-- Row shown when there is no matching data. -->
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell" colspan="4">No se encontraron categorías.</td>
+    </tr>
+  </table>
+
+  <mat-paginator [pageSize]="nRows" [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons
+                 (page)="searchCategorias($event)" [length]="totalRows"></mat-paginator>
+</div>

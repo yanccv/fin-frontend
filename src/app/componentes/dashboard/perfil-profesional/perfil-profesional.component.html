@@ -1,0 +1,217 @@
+<form action="" class="contact-form" ngSubmit="save()" [formGroup]="pProfessionalForm">
+  <div mat-dialog-title >
+      <h2 class="dialog-preview-course">Perfil Profesional</h2>
+  </div>
+  <div class="row" *ngIf="foto.src != ''">
+    <div class="col-md-12 text-center">
+      <img class="foto" [src]="foto.src" [width]="foto.width" [height]="foto.height">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-12">
+        <div class="form-group text-center">
+            <button type="button" mat-raised-button class="btn btn-fin" (click)="fileInput.click()">Seleccionar Foto</button>
+            <input hidden  #fileInput type="file" (change)="onFotoChange($event)"  id="file">
+        </div>
+    </div>
+  </div>
+
+  <div class="row justify-content-md-center pt-6">
+    <div class="col-md-12">
+      <div mat-dialog-title >
+        <h2 class="dialog-preview-course">Formacion Academica</h2>
+      </div>
+    </div>
+  </div>
+  <!-- <table mat-table [dataSource]="estudios" matSort #sortFormacion="matSort" matSortActive="orden" matSortStart="asc" matSortDisableClear> -->
+  <table mat-table [dataSource]="estudios" matSort #sortFormacion="matSort">
+
+    <!-- ID Column -->
+    <ng-container matColumnDef="orden">
+    <th mat-header-cell *matHeaderCellDef class="p-1 m-0 text-center"> Orden </th>
+    <td mat-cell *matCellDef="let row" class="p-1 m-0 text-center"> {{row.orden}} </td>
+    </ng-container>
+
+    <!-- Tipo Column -->
+    <ng-container matColumnDef="tipo">
+      <th mat-header-cell *matHeaderCellDef> Tipo </th>
+      <td mat-cell *matCellDef="let row">  {{ tipo(row.tipo) }}</td>
+    </ng-container>
+
+    <!-- Nombre Column -->
+    <ng-container matColumnDef="titulo">
+        <th mat-header-cell *matHeaderCellDef> Titulo </th>
+        <td mat-cell *matCellDef="let row"> {{row.titulo}} </td>
+    </ng-container>
+
+    <!-- Progress Column -->
+    <ng-container matColumnDef="institucion">
+        <th mat-header-cell *matHeaderCellDef > Institucion </th>
+        <td mat-cell *matCellDef="let row"> {{row.institucion}} </td>
+    </ng-container>
+    <!-- Start Date Column -->
+    <ng-container matColumnDef="iniperiodo">
+        <th mat-header-cell *matHeaderCellDef> Fec Inicio </th>
+        <td mat-cell *matCellDef="let row"> {{row.iniperiodo}} </td>
+    </ng-container>
+
+    <!-- End Date Column -->
+    <ng-container matColumnDef="finperiodo">
+        <th mat-header-cell *matHeaderCellDef> Fec Fin </th>
+        <td mat-cell *matCellDef="let row" [style.color]="row.color"> {{row.finperiodo}} </td>
+    </ng-container>
+    <!-- End Date Column -->
+    <ng-container matColumnDef="actionlg">
+        <th mat-header-cell *matHeaderCellDef>
+            <i class="bi bi-file-earmark-plus cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Agregar Formacion Academica" (click)="addFormacion()"></i>
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <div class="list-icons">
+            <div class="list-icon-actions">
+                <i class="bi bi-pencil cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Editar Experiencia Profesional" (click)="editFormacion(row)"></i>
+                <i class="bi bi-trash cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Eliminar Experiencia Profesional" (click)="removeFormacion(row)"></i>
+                <i class="bi bi-chevron-bar-up cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Colocar primero" (click)="ordenar(row, '1')"></i>
+                <i class="bi bi-chevron-up cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Subir" (click)="ordenar(row, '-1')"></i>
+                <i class="bi bi-chevron-down cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Bajar" (click)="ordenar(row, '+1')"></i>
+                <i class="bi bi-chevron-bar-down cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Colocar ultimo" (click)="ordenar(row, formacion.length)"></i>
+            </div>
+          </div>
+
+          <!-- <div class="row  p-0 m-0">
+            <div class="col-md-4 p-0 m-0">
+              <i class="bi bi-pencil cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Editar Formacion Academica" (click)="editFormacion(row)"></i>
+              <i class="bi bi-trash cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Eliminar Formacion Academica" (click)="removeFormacion(row)"></i>
+            </div>
+            <div class="col-md-4 p-0 m-0">
+              <i class="bi bi-chevron-bar-up cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Colocar primero" (click)="ordenar(row, '1')"></i>
+              <i class="bi bi-chevron-up cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Subir" (click)="ordenar(row, '-1')"></i>
+            </div>
+            <div class="col-md-4 p-0 m-0">
+              <i class="bi bi-chevron-down cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Bajar" (click)="ordenar(row, '+1')"></i>
+              <i class="bi bi-chevron-bar-down cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Colocar ultimo" (click)="ordenar(row, formacion.length)"></i>
+            </div>
+          </div> -->
+
+        </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedEstudiosColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedEstudiosColumns;"></tr>
+
+    <!-- Row shown when there is no matching data. -->
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell text-center" colspan="6">Sin Data</td>
+    </tr>
+  </table>
+
+  <div class="row justify-content-md-center pt-6">
+    <div class="col-md-12">
+      <div mat-dialog-title >
+        <h2 class="dialog-preview-course">Experiencia Laboral</h2>
+      </div>
+    </div>
+  </div>
+
+  <table mat-table [dataSource]="jobs" matSort #sortExperiencia="matSort">
+    <!-- ID Column -->
+    <ng-container matColumnDef="orden">
+      <th mat-header-cell *matHeaderCellDef class="p-1 m-0 text-center"> Orden </th>
+      <td mat-cell *matCellDef="let row" class="p-1 m-0 text-center"> {{row.orden}} </td>
+    </ng-container>
+
+    <!-- Nombre Column -->
+    <ng-container matColumnDef="imagen">
+        <th mat-header-cell *matHeaderCellDef > Imagen </th>
+        <td mat-cell *matCellDef="let row"><a [href]="urlFile(row.imagen)" target="_blank"><img [src]="createUrlImagePreview(row.imagen)" alt=""></a></td>
+    </ng-container>
+
+    <!-- Progress Column -->
+    <ng-container matColumnDef="experiencia">
+        <th mat-header-cell *matHeaderCellDef> Experiencia </th>
+        <td mat-cell *matCellDef="let row"> {{row.experiencia}} </td>
+    </ng-container>
+
+    <!-- Progress Column -->
+    <ng-container matColumnDef="empresa">
+      <th mat-header-cell *matHeaderCellDef> Empresa </th>
+      <td mat-cell *matCellDef="let row"> {{row.empresa}} </td>
+    </ng-container>
+
+    <!-- Start Date Column -->
+    <ng-container matColumnDef="iniperiodo">
+      <th mat-header-cell *matHeaderCellDef> Fec Inicio </th>
+      <td mat-cell *matCellDef="let row"> {{row.iniperiodo}} </td>
+    </ng-container>
+
+    <!-- End Date Column -->
+    <ng-container matColumnDef="finperiodo">
+      <th mat-header-cell *matHeaderCellDef> Fec Fin </th>
+      <td mat-cell *matCellDef="let row" [style.color]="row.color"> {{row.finperiodo}} </td>
+    </ng-container>
+    <!-- End Date Column -->
+    <ng-container matColumnDef="actionlgex">
+        <th mat-header-cell *matHeaderCellDef>
+            <!-- <button mat-button class="mat-icon-button" (click)="addExperiencia()" title="Agregar Experiencia Profesional"><mat-icon>exposure_plus_1</mat-icon></button> -->
+            <i class="bi bi-file-earmark-plus cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Agregar Experiencia Profesional" (click)="addExperiencia()"></i>
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <div class="list-icons">
+            <div class="list-icon-actions">
+                <i class="bi bi-pencil cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Editar Experiencia Profesional" (click)="editExperiencia(row)"></i>
+                <i class="bi bi-trash cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Eliminar Experiencia Profesional" (click)="removeExperiencia(row)"></i>
+                <i class="bi bi-chevron-bar-up cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Colocar primero" (click)="ordenarExperiencia(row, '1')"></i>
+                <i class="bi bi-chevron-up cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Subir" (click)="ordenarExperiencia(row, '-1')"></i>
+                <i class="bi bi-chevron-down cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Bajar" (click)="ordenarExperiencia(row, '+1')"></i>
+                <i class="bi bi-chevron-bar-down cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Colocar ultimo" (click)="ordenarExperiencia(row, formacion.length)"></i>
+            </div>
+          </div>
+        </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedExperienciaColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedExperienciaColumns;"></tr>
+
+    <!-- Row shown when there is no matching data. -->
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell text-center" colspan="7">Sin Data</td>
+    </tr>
+
+  </table>
+
+
+<div class="row justify-content-md-center pt-6">
+  <div class="col-md-12">
+    <div mat-dialog-title >
+      <h2 class="dialog-preview-course">Áreas de Asesoria</h2>
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="col-md-6">
+      <div class="form-group">
+          <label>Areas de Asesoria</label>
+          <mat-list role="list" class="p-1 m-1" >
+              <mat-list-item role="listitem" *ngFor="let area of listAasesoria" style="cursor: pointer;"  [id]="area.id" (click)="activateArea(area)">{{area.area}}</mat-list-item>
+          </mat-list>
+      </div>
+  </div>
+  <div class="col-md-6">
+      <div class="form-group">
+          <label>Asesora en </label>
+          <mat-list role="list" class="p-1 m-1">
+              <mat-list-item role="listitem" *ngFor="let area of listAasesoriaEnabled"  style="cursor: pointer;" [id]="area.id" (click)="desactivateArea(area)">{{area.area}}</mat-list-item>
+          </mat-list>
+      </div>
+  </div>
+</div>
+
+  <div class="row">
+    <div class="col-md-12">
+        <div class="form-group text-center">
+            <button type="button" mat-raised-button class="btn btn-fin" (click)="save()">Guardar Perfil Profesional</button>
+        </div>
+    </div>
+  </div>
+
+</form>

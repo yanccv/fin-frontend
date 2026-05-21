@@ -1,0 +1,122 @@
+@import "./../../../../styles-declare.scss";
+.single-team-box {
+  margin-bottom: 60px;
+  text-align: center;
+  position: relative;
+  margin-left: 5px;
+  margin-right: 5px;
+
+  .content {
+      position: absolute;
+      left: 0;
+      bottom: -30px;
+      right: 0;
+      background: $color_white;
+      margin-left: 15px;
+      z-index: 1;
+      transition: $transition;
+      box-shadow: 0px 8px 16px 0px rgba(146, 184, 255, 0.2);
+      padding: 20px;
+      margin: {
+          left: 15px;
+          right: 15px;
+      };
+      .title {
+          margin-bottom: 10px;
+          transition: $transition;
+          font: {
+              size: 14px;
+              weight: 600;
+          };
+      }
+      .post {
+          color: $color_fin;
+          transition: $transition;
+          font-size: 15px;
+      }
+  }
+  .social {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to top, rgba(0,0,0,0.9) 20%, rgba(0,0,0,0.3) 80%);
+      transition: $transition;
+      opacity: 0;
+      visibility: hidden;
+
+      ul {
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 50%;
+          transform: translateY(-50%);
+          transition: $transition;
+
+          li {
+              display: inline-block;
+              margin: 0 auto;
+              padding: 0 2px;
+              a {
+                  width: 34px;
+                  height: 34px;
+                  line-height: 35px;
+                  color: $color_white;
+                  display: block;
+                  border: 1px solid $color_white;
+                  border-radius: 50%;
+
+
+                  &:hover {
+                      border-color: $color_fin;
+                      background: $color_fin;
+                  }
+              }
+          }
+      }
+  }
+  &:hover {
+      .content {
+          bottom: 12%;
+          background: transparent;
+          box-shadow: unset;
+
+          .title {
+              color: $color_white;
+          }
+          .post {
+              color: $color_white;
+          }
+      }
+      .social {
+          opacity: 1;
+          visibility: visible;
+
+          ul {
+              transform: translateY(0);
+              margin-top: 35%;
+          }
+      }
+  }
+}
+
+
+.bi::before {
+  vertical-align:unset !important;
+}
+
+::ng-deep .owl-prev, ::ng-deep.owl-next {
+  position: absolute;
+  top: 40%;
+  transform: translateY(-50%);
+  color: black;
+}
+
+::ng-deep .owl-prev {
+  left: 1rem;
+}
+
+::ng-deep .owl-next {
+  right: 1rem;
+}
+

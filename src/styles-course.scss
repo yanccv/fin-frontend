@@ -1,0 +1,148 @@
+.style {
+  /* el ancho del bloque incluye el padding, border y margin */
+  box-sizing: border-box;
+
+
+  /* si un texto no cabe en una caja, corta el texto hasta donde cabe y luego coloca tres puntos suspensivos (...) */
+  text-overflow: ellipsis;
+
+
+
+}
+
+
+/* aplica el stilo a todos los elementos div hermanos de p, que esten despues de p */
+p ~ div {
+  color:green;
+}
+
+
+
+/* Primer elemento hermano, en este caso se le aplica al primer div posterior al elemento p */
+p + div {
+  color:red;
+}
+
+
+.class-padre {
+  /* al usar el relative hace que este sea el elemento de referencia para los elementos hijos que usan el position absolute */
+  position: relative;
+
+
+}
+
+.clase-elemento-hijo {
+  /* al usar el absolute, ubica el element en las coordenadas señaladas,
+  segun el elemento de referencia superior o padre, sino hay ningun
+  elemento padre con position:relative tomara de referencia el boy */
+  position: absolute;
+
+
+  /* al usar el fixed, ubica el element en las coordenadas señaladas en la pantalla */
+  // position: fixed;
+
+
+
+  top: 50%;
+  left: 50%;
+}
+
+.class-z-index {
+  /* para activar la funcionalidad del z-index necesita indicar el position
+  relative para tener los elementos contra los cuales se va a comparar */
+  position: relative;
+  z-index: 10;
+
+}
+
+
+/* -------------------------------------------- */
+.class-display {
+  /* permite que el elemento se visualize como un bloque y al final del mismo
+  haya un salto de linea, por defento los div tienen el display block
+  y el span tiene el display inline */
+  display: block;
+
+  /* indica que la caja va a ser un contenedor flexible,
+  el flex direction indica como se van a apilar los elementos hijos
+  */
+  // display: flex;
+  // flex-direction: row o column;
+  // flex-wrap: nowrap; __<<ngThemingMigrationEscapedComment11>>__
+
+  /* Propiedades que aplican al flex-direction: row */
+  // justify-content: center;  __<<ngThemingMigrationEscapedComment13>>__
+  // justify-content: space-around;  __<<ngThemingMigrationEscapedComment14>>__
+  // justify-content: space-between;  __<<ngThemingMigrationEscapedComment15>>__
+  // justify-content: space-evenly;  __<<ngThemingMigrationEscapedComment16>>__
+  // gap: 10px;  __<<ngThemingMigrationEscapedComment17>>__
+  // align-items: center; __<<ngThemingMigrationEscapedComment18>>__
+
+
+
+
+  // flex-flow: row nowrap; __<<ngThemingMigrationEscapedComment19>>__
+
+
+  /* propiedades aplicables en la clase hijo, NO DEBEN IR EN LA CLASE PADRE */
+  // flex-grow: 0; __<<ngThemingMigrationEscapedComment21>>__
+  // flex-shrink: 1; __<<ngThemingMigrationEscapedComment22>>__
+  // flex-basis: auto; __<<ngThemingMigrationEscapedComment23>>__
+
+
+  // flex: 1-n; __<<ngThemingMigrationEscapedComment24>>__
+  // order: 1-n; __<<ngThemingMigrationEscapedComment25>>__
+}
+
+
+.class-container-padre-with-grid {
+  display: grid;
+  background-color: aqua;
+  grid-template-columns: 100px auto 1fr 30%; // <- Cada parametro indica una columna, en este ejemplo serian 4 columnas hijas, los valores pueden ser px auto fracciones y % */
+  // grid-template-columns: repeat(4, 1fr); // <- indica que se deben crear 4 columnas de a 1 fraccion
+
+  /*  cuando no se conoce cuantas columnas caben en el ancho se puede usar auto-fill,
+      el se encarga de calcular cuantas columns caben de minimo 200px caben en el ancho
+      de la pantalla, y de esa forma se hace dinamico
+      auto-fill: calcula cuantas columns caben de minimo establecido en el minmax
+      auto-fit: calcula cuantas columns caben en la ventana, es bueno usar cuando
+       los resultados pueden ser menos de los que se pueden asignar por fila
+  */
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px; // separacion entre los elementos
+
+
+
+  // grid-template-columns: minmax(100px 1fr) repeat(4, 1fr); // <- indica que la primera columna va a tener minimo 100px o maximo 1fr, y van a haber 4 columnas mas de a 1 fraccion
+  grid-template-rows: 150px 50px ; // <- defino los tamaños del alto de las filas hijas
+  grid-auto-rows: 300px; // <- define el alto de las filas que se generan automaticamente
+  grid-column-gap: 16px; // <- separacion entre filas
+  grid-row-gap: 21px; // <-separacion entre filas
+}
+
+.class-div-child-with-grid {
+  background-color: red;
+  border-radius: 2px;
+  border: 1px solid #000;
+}
+
+
+
+/*
+animaciones
+*/
+
+
+.class-header {
+  background-color: transparent;
+  animation: main-bg linear both;
+  animation-timeline: scroll(root);
+  animation-range: 0 90vh;
+}
+
+@keyframes main-bg {
+  to {
+    background-color: black;
+    color: white;
+  }
+}

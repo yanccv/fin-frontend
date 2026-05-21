@@ -1,0 +1,26 @@
+<div class="container">
+    <form action="" class="contact-form" [formGroup]="perfilesForm">
+        <div mat-dialog-title >
+            <h2 class="dialog-preview-course">{{titleForm}} Perfil</h2>
+        </div>
+        <div mat-dialog-content>
+            <div class="row ">
+                <div class="col-md-12">
+                    <div class="form-control-admin">
+                        <input type="text" formControlName="perfil" class="form-control">
+                        <input type="hidden" formControlName="id" class="form-control">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div mat-dialog-actions>
+          <div class="col align-items-end">
+            <div class="row text-center">
+              <div class="col-6"><a (click)="save()" target="_blank" class="btn btn-fin" data-toggle="modal" data-target="#staticBackdrop">Guardar</a></div>
+              <div class="col-6"><a (click)="close()" class="btn btn-fin">Cerrar</a></div>
+            </div>
+          </div>
+        </div>
+    </form>
+</div>
+

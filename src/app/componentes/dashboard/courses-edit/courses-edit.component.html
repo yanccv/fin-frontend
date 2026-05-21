@@ -1,0 +1,43 @@
+<form action="" class="contact-form" ngSubmit="save()" [formGroup]="pricesForm">
+    <div mat-dialog-title>
+        <h2 class="dialog-preview-course">
+            {{ data['session'].name }} ({{ data['category'].name }})
+        </h2>
+    </div>
+    <div mat-dialog-content formArrayName="Cursos">
+        <div class="row itemcourse p-2" *ngFor="let course of cursosList.controls;let i = index" [formGroupName]="i">
+            <div class="col-md-10 m-0 p-0">
+              {{ course.get('id')?.value }} - {{ course.get('titulo')?.value }}
+            </div>
+            <div class="col-md-2 m-0 p-0">
+                <div class="form-control-admin price">
+                    <input
+                        type="number"
+                        placeholder="Precio"
+                        formControlName="costo"
+                        class="form-control text-center"
+                    />
+                </div>
+            </div>
+        </div>
+    </div>
+    <div mat-dialog-actions>
+        <div class="col align-items-end">
+            <div class="row text-center">
+                <div class="col-6">
+                    <a
+                        (click)="save()"
+                        target="_blank"
+                        class="btn btn-fin"
+                        data-toggle="modal"
+                        data-target="#staticBackdrop"
+                        >Guardar</a
+                    >
+                </div>
+                <div class="col-6">
+                    <a (click)="close()" class="btn btn-fin">Cerrar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

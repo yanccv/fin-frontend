@@ -1,0 +1,25 @@
+<mat-card class="card">
+    <mat-card-header>
+        <mat-card-title>
+            {{ costo | currency : moneda : '' | showPrice : moneda }}
+        </mat-card-title>
+    </mat-card-header>
+    <img mat-card-image [src]="image" alt="Photo of a Shiba Inu" />
+    <mat-card-actions>
+        <div class="row text-center">
+            <div class="col-6">
+                <a class="btn btn-primary" (click)="openRegister(sesion.id)"
+                    >Inscribirme</a
+                >
+            </div>
+            <div class="col-6">
+                <a class="btn btn-primary" (click)="openDetails(sesion.id)"
+                    >Ver Informacion</a
+                >
+            </div>
+
+            <!-- <div class="col-6"><a  (click)="openRegister(session.session.id)" class="btn btn-primary" data-toggle="modal" data-target="#staticBackdrop">Inscribirme</a></div>
+            <div class="col-6"><a (click)="openDetails(session.session.id)" class="btn btn-primary">Ver Informacion</a></div> -->
+        </div>
+    </mat-card-actions>
+</mat-card>

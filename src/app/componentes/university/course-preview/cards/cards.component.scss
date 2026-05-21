@@ -1,0 +1,94 @@
+$template_color: #ff0103;
+mat-card {
+    max-width: 540px;
+    min-width: 500px;
+    margin: 10px;
+    //margin-bottom: 20px;
+    // padding: 0;
+    // box-shadow: none;
+
+    // border: 0px;
+    // opacity: .6;
+    // &:not([class*=mat-elevation-z]) {
+    //     box-shadow: none;
+    // }
+    // img.mat-card-image {
+    //     transition: .5s;
+    // }
+
+    mat-card-title {
+        color: black;
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        text-align: right;
+        background-color: rgb(210, 223, 223);
+        transition: .5s;
+        padding: 5px;
+        opacity: .7;
+        font-size: 14px;
+        z-index: 1;
+    }
+    img.mat-card-image {
+        opacity: .9;
+        transition: .5s;
+        width: calc(100% + 36px) !important; /* update padding */
+        margin: 0px !important; /* update padding */
+    }
+    &:hover {
+        opacity: 1;
+        -webkit-box-shadow: 1px 3px 5px 0px rgba(0,0,0,0.75);
+        -moz-box-shadow: 1px 3px 5px 0px rgba(0,0,0,0.75);
+        box-shadow: 1px 3px 5px 0px rgba(0,0,0,0.75);
+        mat-card-title {
+            color: black;
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            text-align: right;
+            background-color:$template_color;
+            transition: .5s;
+            opacity: 1;
+            color: white;
+            font-size: 14px;
+        }
+        // mat-card-actions {
+        //     opacity: 1;
+        //     position: absolute;
+        //     bottom: 18px;
+        //     width: 100%;
+        //     transition: .5s;
+        // }
+        img.mat-card-image {
+            opacity: 1;
+            transition: .5s;
+        }
+    }
+    // mat-card-actions {
+    //     opacity: 0;
+    //     position: absolute;
+    //     bottom: 18px;
+    //     width: 100%;
+    //     transition: .5s;
+    // }
+
+}
+
+.mat-card-image {
+    width: calc(100% + 36px) !important; /* update padding */
+    //margin: 0 -24px 16px -18px !important; __<<ngThemingMigrationEscapedComment3>>__
+    margin: 0px !important; /* update padding */
+    // border: 1px solid #000;
+}
+
+.texto-encima{
+    position: absolute;
+    top: 10px;
+    left: 10px;
+}
+
+
+
+// mat-card-header {
+//     color: black;
+// }

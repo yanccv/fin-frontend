@@ -1,0 +1,91 @@
+$template_color: #ff0103;
+$transition: .5s;
+/*
+select {
+  border: 1px solid #ccc;
+  height: fit-content;
+}
+
+/*
+.form-group > label, .form-group > label > span {
+    color: black;
+}
+
+.form-control > label {
+    text-align: left;
+}
+
+
+input.autocomplete {
+    color: #333;
+    padding-left: 10px;
+    border-radius: 3px;
+    border: 1px solid rgba(51, 51, 51, 0.100);
+    &:focus {
+        transition: $transition;
+        border: 1px solid $template_color;
+    }
+}
+
+::ng-deep select {
+    // background-color: #ff0000;
+    border: 1px solid #ccc;
+    max-height: 200px;
+    overflow-y: auto;
+    color: #333;
+}
+
+::ng-deep .mat-option {
+    color: #FFF;
+}
+
+::ng-deep .mat-option:hover, ::ng-deep .mat-option:focus {
+    background-color: #007bff;
+    border-color: $template_color;
+    color: #FFF;
+}
+
+
+.mat-list-base .mat-list-item {
+ color: black;
+ height: 20px;
+ &:hover {
+    background-color: #3333332c;
+    border-radius: 2px;
+ }
+}
+*/
+
+.preview-container {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.preview-item {
+  position: relative;
+  margin-right: 10px;
+  margin-bottom: 10px;
+}
+
+.preview-image {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+}
+
+.remove-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background-color: red;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.invalid-files-container {
+  margin-top: 10px;
+  color: red;
+}

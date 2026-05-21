@@ -1,0 +1,33 @@
+<section class="container-lg mt-6">
+  <div class="section-title ps-4 mb-5">
+    <h2>
+      Nuestro método consiste en <span>Pensar Diferente</span>
+    </h2>
+    <p>
+      Brindamos soluciones tecnológicas y de asesoría adaptadas a las necesidades únicas de tu negocio,
+      utilizando una metodología flexible y un equipo de expertos altamente capacitados. Poseemos una
+      amplia experiencia, las mejores prácticas y herramientas para optimizar tus procesos, mejorar tus
+      resultados y hacer crecer tu empresa de manera sostenible. Ofrecemos un servicio personalizado,
+      rápido y proactivo, preparado para brindarte asistencia estratégica y operativa en un mundo en constante cambio.</p>
+  </div>
+  <div class="row">
+    <ng-container *ngFor="let card of getCards(); let i = index; let last = last">
+      <ng-container *ngTemplateOutlet="templateCrds; context: {$implicit: card}"></ng-container>
+      <div *ngIf="last" class="col-lg-4 col-md-6 col-sx-6">
+        <div  class="card">
+          <div class="card-body">
+            <i class="bi bi-life-preserver"></i>
+            <h5 class="card-title"></h5>
+            <p class="card-text"><a (click)="cita()" class="btn btn-primary btn-fin">Agende su Cita</a></p>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-template #templateCrds let-card>
+      <div class="col-lg-4 col-md-6 col-sx-6">
+        <app-fin-pensar-card [cardInfo]="card"></app-fin-pensar-card>
+      </div>
+    </ng-template>
+  </div>
+</section>

@@ -1,0 +1,20 @@
+    <h2 mat-dialog-title>{{data.title}}</h2>
+    <div mat-dialog-content>
+        <h3>{{data.question}}</h3>
+    </div>
+    <div mat-dialog-actions class="p-1 m-1">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group ">
+                    <button type="button" mat-raised-button class="btn btn-fin" cdkFocusInitial (click)="onNoClick()">{{data.no}}</button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <button type="button" mat-raised-button class="btn btn-fin" [mat-dialog-close]="true" >{{data.yes}}</button>
+                </div>
+            </div>
+          </div>
+      <!-- <button mat-button (click)="onNoClick()">{{data.no}}</button>
+      <button mat-button [mat-dialog-close]="true" cdkFocusInitial>{{data.yes}}</button> -->
+    </div>

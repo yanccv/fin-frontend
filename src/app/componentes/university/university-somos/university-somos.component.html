@@ -1,0 +1,50 @@
+<section class="container-lg pt-6" id="about">
+  <div class="section-title ps-4 mb-5">
+    <h2>
+      ¿Te imaginas <span>crear tu empresa</span> y cambiar el mundo?
+    </h2>
+    <!-- <p>La organización de Asesoría y Asistencia Técnica Empresarial.</p> -->
+  </div>
+  <div class="row align-items-center">
+    <div class="col-lg-6 col-md-12">
+      <h2>
+        <h2> ¡Con el Programa <span>Universidad para Emprendedores</span>, puedes hacerlo realidad! </h2>
+      </h2>
+      <p class="text-justify">
+        Participa en un programa único que te brinda un conjunto de formaciones integrales y capacitación especializada para convertir tu idea en un negocio exitoso. <br><br>
+        Aprenderás de los mejores expertos en emprendimiento respaldados por prestigiosas universidades e instituciones a nivel nacional e internacional, obteniendo una certificación colaborativa única en todo el mundo. <br><br>
+        Nuestros cursos, talleres, seminarios y diplomados están cuidadosamente diseñados para satisfacer las necesidades específicas de los emprendedores,
+        ofreciendo contenidos de alta calidad impartidos por profesores con amplia trayectoria y experiencia en gestión.
+      </p>
+      <p>
+        Además, nuestra plataforma de aprendizaje en línea te ofrece un entorno flexible y personalizado, para que puedas estudiar desde cualquier lugar y en cualquier momento.
+        <br><br>
+        ¡No lo pienses más, y empieza hoy mismo a crear tu empresa y cambiar el mundo!
+      </p>
+    </div>
+    <div class="col-lg-6 col-md-12">
+        <div class="about-video">
+            <img src="assets/images/university/somos/upe-video.jpg" alt="about">
+            <div class="video-btn">
+                <a href="" class="popup-youtube" data-bs-toggle="modal" (click)="player.play()" data-bs-target="#videoModal"><i class="bi bi-play-fill"></i></a>
+            </div>
+        </div>
+    </div>
+  </div>
+  <div class="modal fade" id="videoModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg border-0">
+        <div class="modal-content bg-dark" >
+            <div class="modal-header border-0">
+                <button type="button" class="btn-close bg-light" (click)="player.pause()" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="ratio ratio-16x9">
+                  <video #player src="assets/video/university/upe.mp4" controls></video>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+            </div>
+        </div>
+    </div>
+</div>
+</section>

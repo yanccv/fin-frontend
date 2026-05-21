@@ -1,0 +1,42 @@
+<section class="container-lg pt-6" id="about">
+  <div class="section-title ps-4 mb-5">
+    <h2>
+      Somos <span>Fondo Interactivo de Negocios plus, c.a.</span>
+    </h2>
+    <p>La organización de Asesoría y Asistencia Técnica Empresarial.</p>
+  </div>
+  <div class="row align-items-center">
+    <div class="col-lg-6 col-md-12">
+      <p class="text-justify">
+        Con más de quince años de experiencia en el mercado. Ofreciendo soluciones y herramientas efectivas y eficientes para su, emprendimiento o empresa. acompañándole en todas las fases de su proyecto, armonizando conocimientos, experiencia, principios y valores fundamentales.
+      </p>
+      <h2>
+        Hacemos de lo Imposible… <span>Posible</span>.
+      </h2>
+    </div>
+    <div class="col-lg-6 col-md-12">
+        <div class="about-video">
+            <img src="assets/images/utils/about-video.jpg" alt="about">
+            <div class="video-btn">
+                <a href="" class="popup-youtube" data-bs-toggle="modal" (click)="player.play()" data-bs-target="#videoModal"><i class="bi bi-play-fill"></i></a>
+            </div>
+        </div>
+    </div>
+  </div>
+  <div class="modal fade" id="videoModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg border-0">
+        <div class="modal-content bg-dark" >
+            <div class="modal-header border-0">
+                <button type="button" class="btn-close bg-light" (click)="player.pause()" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="ratio ratio-16x9">
+                  <video #player src="assets/video/fin640x480.mp4" controls></video>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+            </div>
+        </div>
+    </div>
+</div>
+</section>

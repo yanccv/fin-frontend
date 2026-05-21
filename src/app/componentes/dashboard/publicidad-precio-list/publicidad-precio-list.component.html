@@ -1,0 +1,71 @@
+<h4>Listado de Precios de las Publicidades</h4>
+<div class="d-flex justify-content-end pb-2">
+  <a (click)="addSeccion()" class="btn btn-fin">Agregar</a>
+    <!-- <div class="col-md-12 "></div> -->
+</div>
+
+<div class="mat-elevation-z8" >
+    <table mat-table [dataSource]="listPublicidadPriceSource" matSort>
+
+        <!-- ID Column -->
+        <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef> ID </th>
+        <td mat-cell *matCellDef="let row"> {{row.id}} </td>
+        </ng-container>
+
+        <!--Dias Column -->
+        <ng-container matColumnDef="Dias">
+            <th mat-header-cell *matHeaderCellDef> Dias </th>
+            <td mat-cell *matCellDef="let row"> {{row.dias}} </td>
+        </ng-container>
+
+        <!--Tipo Publicidad Column -->
+        <ng-container matColumnDef="Tipo">
+            <th mat-header-cell *matHeaderCellDef> Tipo de Publicidad </th>
+            <td mat-cell *matCellDef="let row"> {{row.tipo.tpublicidad}} </td>
+        </ng-container>
+
+        <!--Seccion Publicitaria Column -->
+        <ng-container matColumnDef="Seccion">
+            <th mat-header-cell *matHeaderCellDef> Seccion Publicidaria </th>
+            <td mat-cell *matCellDef="let row"> {{row.seccion.seccion}} </td>
+        </ng-container>
+
+        <!--Monto Column -->
+        <ng-container matColumnDef="Monto">
+            <th mat-header-cell *matHeaderCellDef> Monto </th>
+            <td mat-cell *matCellDef="let row"> {{row.monto}} </td>
+        </ng-container>
+
+        <!-- Status Column -->
+        <ng-container matColumnDef="Status">
+            <th mat-header-cell *matHeaderCellDef> Status </th>
+            <td mat-cell *matCellDef="let row"> <i [title]="row.estatus == 1 ? 'Activo' : 'Eliminado'" [class]="row.estatus == 1 ? 'bi bi-check-lg' : 'bi bi-x'" ></i></td>
+        </ng-container>
+
+
+        <!-- Acciones Column -->
+        <ng-container matColumnDef="actionxs">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let row">
+              <div class="list-icons">
+                <div class="list-icon-actions">
+                    <i class="bi bi-pencil cliked" (click)="editSeccion(row)"></i>
+                    <i class="bi bi-trash cliked" (click)="deleteSeccion(row.id)"></i>
+                </div>
+              </div>
+            </td>
+        </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+      <!-- Row shown when there is no matching data. -->
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="4">Sin Data</td>
+      </tr>
+    </table>
+
+    <mat-paginator [pageSize]="100" [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons (page)="searchSeccion($event)" [length]="totalRows"></mat-paginator>
+</div>
+

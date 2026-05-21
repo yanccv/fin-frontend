@@ -1,0 +1,181 @@
+@media screen and (max-width: 480px) and (max-height: 768px) {
+  .carousel-caption {
+    top: 20vh !important; /* Coloca el centro del texto en la mitad superior del contenedor */
+  }
+}
+
+
+@media screen and (min-width: 481px) and (max-width: 768px) {
+  .section-title {
+      h2 {
+          font: {
+              size: 30px;
+              weight: 300;
+          }
+          span {
+              color: $color_fin;
+              font-weight: 400;
+          }
+      }
+      p {
+          max-width: 635px;
+          margin-top: -7px;
+          color: $text_color;
+      }
+      h4 {
+          color: $color_fin;
+          margin-bottom: 14px;
+          text-transform: capitalize;
+          font: {
+              size: 17px;
+              weight: 400;
+          }
+      }
+  }
+
+}
+
+@media screen and (min-width: 769px) and (max-width: 1024px) {
+  .section-title {
+    h2 {
+        font: {
+            size: 35px;
+            weight: 300;
+        }
+        span {
+            color: $color_fin;
+            font-weight: 400;
+        }
+    }
+  }
+
+  .carousel-caption {
+    top: 30vh !important; /* Coloca el centro del texto en la mitad superior del contenedor */
+  }
+}
+
+
+/* Los dispositivos de maximo 480px de ancho */
+@media only screen and (max-width: 480px) {
+  .section-title {
+    h2 {
+        font: {
+            size: 1rem;
+            weight: 300;
+        }
+        span {
+            color: $color_fin;
+            font-weight: 400;
+        }
+    }
+    p {
+      max-width: 635px;
+      margin-top: -7px;
+      color: $text_color;
+      font-size: .8rem;
+    }
+    h4 {
+      color: $color_fin;
+      margin-bottom: 14px;
+      text-transform: capitalize;
+      font: {
+          size: .8rem;
+          weight: 400;
+      }
+    }
+  }
+
+  .btn-fin {
+    font-size: .8rem;
+  }
+
+  .carousel-caption {
+    justify-content: center;
+    font-family: $font_family;
+    text-align: center;
+    width: 80%;
+    h4 {
+      font-size: 1rem;
+    }
+    h1 {
+      font-size: 1.5rem;
+      span {
+        font-weight: bold;
+        color: $color_fin;
+      }
+    }
+    p {
+      margin: 0px auto;
+    }
+  }
+
+
+  //Seccion del Perfil Profesional
+ .grados, .pregrado {
+    h4 {
+      font-size: 1rem !important;
+    }
+    h5 {
+      font-size: .9rem !important;
+    }
+    h6 {
+      font-size: .8rem !important;
+    }
+  }
+
+  .soluciones-items > li, .soluciones-items > li > button.nav-link {
+    width: 100%;
+}
+
+}
+
+@media only screen and (max-width: 768px) {
+  .row-card {
+    flex-direction: column;
+  }
+
+  .courses {
+    grid-template-columns: repeat(2, minmax(175px, 2fr)) !important;
+  }
+  .courses div:last-child {
+    grid-column: span 2 !important;
+  }
+
+  h2.dialog-preview-course {
+    font-size: 1rem !important;
+  }
+
+  /* informacion personal del perfil profesional */
+
+  div.info, .infoComplemento {
+    width: 80vw !important;
+    height: 400px !important;
+  }
+
+  .descripcion {
+    height: 200px;
+    overflow-y: auto !important;
+  }
+  .personal-info {
+    padding-top: 80px !important;
+  }
+
+  .hola {
+    font-size: 2rem !important;
+  }
+
+}
+
+@media only screen and (max-width: 991px) {
+  .navbar-collapse {
+    ul {
+      background-color: $menu_background_color;
+    }
+    .navbar-nav {
+      .nav-item {
+        color: $menu_font_color;
+        padding: 5px !important;
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+<section class="container-lg mt-6">
+  <div class="container text-center">
+    <div class="row justify-content-md-center">
+
+      <div class="col-md-auto">
+        <h2 class="text-center">¡Descubre Tu Potencial Emprendedor!</h2>
+
+        <p class="text-center">Suscríbete a nuestros boletines y recibe un test gratuito para medir tu coeficiente emprendedor. Descubre tus fortalezas y oportunidades de mejora para llevar tu negocio al siguiente nivel. ¡Únete a nuestra comunidad de emprendedores exitosos ahora mismo!</p>
+      </div>
+      <form id="subscribeForm" [formGroup]="subscribeForm" class="row">
+        <div class="col-lg-6 col-md-12">
+          <div class="form-control">
+            <label for="correo" class="visually-hidden">Direccion de Correo Electrónico</label>
+            <input type="email" class="form-control" required formControlName="correo"  autocomplete="correo" placeholder="Aqui tú Correo Electrónico">
+          </div>
+        </div>
+        <div class="col-lg-4 col-md-12 mb-1">
+          <div class="captcha">
+            <re-captcha [siteKey]="siteKey" formControlName="recaptchaReactive"></re-captcha>
+          </div>
+        </div>
+        <div class="col-lg-2 col-md-12">
+          <div class="form-control">
+            <button type="submit" (click)="save()" class="btn btn-primary btn-fin">Subscribirme</button>
+          </div>
+        </div>
+      </form>
+    </div>
+    </div>
+
+</section>

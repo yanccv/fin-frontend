@@ -1,0 +1,23 @@
+<section  class="row pt-5" id="formacion">
+    <div class="container">
+        <div class="section-title ps-4 mb-3">
+            <h2><strong>Formación Académica</strong></h2>
+            <p>Incluido Pre-Grado y Post-Grado</p>
+        </div>
+        <div *ngIf="data" class="formacion">
+            <div class="row item-formacion" *ngFor="let fa of data.formacion; let i = index">
+                <div class="col-md-12"[class.grados]="fa.tipo=='O'" [ngClass]="{'pregrado': fa.tipo == 'E'}">
+                    <div class="title" *ngIf="tipo !== fa.tipo">
+                        <span>{{nivelAcademico(fa.tipo, fa.tipo)}}</span>
+                    </div>
+                    <i class="bi bi-mortarboard-fill"></i>
+                    <div>
+                      <h4 class="p-0 m-0">{{fa.institucion}}</h4>
+                      <h5 class="p-0 m-0">{{fa.titulo}}</h5>
+                      <h6>{{fa.iniperiodo}} - {{fa.finperiodo}}</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

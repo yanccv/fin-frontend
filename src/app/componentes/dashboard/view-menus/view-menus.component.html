@@ -1,0 +1,103 @@
+<form action="" class="contact-form" [formGroup]="menuForm">
+    <div mat-dialog-title >
+        <h2 class="dialog-preview-course">Menus</h2>
+    </div>
+
+
+    <div class="row p-0 m-0">
+        <div class="col-md-12 p-0 m-0">
+            <div class="form-group p-0">
+                <mat-form-field>
+                    <mat-label>Menu o SubMenu</mat-label>
+                    <mat-select id="caption" name="caption" formControlName="caption">
+                      <mat-option *ngFor="let itemMenu of listMenu" [value]="itemMenu.caption" (click)="createPermissions(itemMenu, null)">
+                        {{itemMenu | showMenuInSelect}}
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>
+            </div>
+        </div>
+    </div>
+    <div class="row p-0 m-0" *ngIf="permissions">
+        <div class="col-md-12 p-0 m-0">
+            <div class="form-group p-0 m-0" formArrayName="permisosp">
+                <label class="ml-3">Permisos</label>
+                <div class="col-md " *ngFor="let permiso of permissions.controls;let i = index" >
+                    <div class="row align-items-center " [formGroupName]="i">
+                        <div class="col checkbox-full" *ngFor="let item of getFGPermiso(permiso) | keyvalue">
+                            <mat-checkbox [formControlName]="item.key" [checked]="item.value">
+                                {{item.key}}
+                            </mat-checkbox>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row text-center pb-2">
+        <div class="col-md-12" *ngIf="newMenu"><a (click)="addMenu()" class="btn btn-fin">Agregar</a></div>
+        <div class="col-md-6" *ngIf="!newMenu"><a (click)="updateMenu()" class="btn btn-fin">Guardar</a></div>
+        <div class="col-md-6" *ngIf="!newMenu"><a (click)="resetForm()" class="btn btn-fin">Cancelar</a></div>
+    </div>
+</form>
+
+<div class="mat-elevation-z8" *ngIf="perfilesMenu">
+    <table mat-table [dataSource]="perfilesMenu" matSort>
+
+        <!-- ID Column -->
+        <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef> ID </th>
+        <td mat-cell *matCellDef="let row"> {{row.id}} </td>
+        </ng-container>
+
+        <!--Padre Column -->
+        <ng-container matColumnDef="menu">
+            <th mat-header-cell *matHeaderCellDef> Menu </th>
+            <td mat-cell *matCellDef="let row"> {{showMenu(row)}} </td>
+        </ng-container>
+
+        <!--Padre Column -->
+        <ng-container matColumnDef="submenu">
+            <th mat-header-cell *matHeaderCellDef> Sub Menu </th>
+            <td mat-cell *matCellDef="let row"> {{showSubMenu(row)}} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="permisos">
+            <th mat-header-cell *matHeaderCellDef class="text-center"> Permisos </th>
+            <td mat-cell *matCellDef="let row" class="text-center">
+                <mat-icon *ngFor="let permission of row.permisosp | showPermissions" aria-hidden="false" aria-label="icon" [matTooltip]="permission.key" matTooltipPosition="above">{{permission.key}}</mat-icon>
+            </td>
+        </ng-container>
+
+
+
+        <!-- End Date Column -->
+        <ng-container matColumnDef="actionxs">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let row">
+                <mat-icon aria-hidden="false" aria-label="icon" (click)="edit(row)" matTooltip="Editar Menu" matTooltipPosition="right" class="icon-action-table">edit</mat-icon>
+                <mat-icon aria-hidden="false" aria-label="icon" (click)="remove(row)" matTooltip="Eliminar Menu" matTooltipPosition="right" class="icon-action-table">delete</mat-icon>
+            </td>
+        </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+      <!-- Row shown when there is no matching data. -->
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="4">Sin Data</td>
+      </tr>
+    </table>
+</div>
+
+
+<div mat-dialog-actions>
+    <div class="col align-items-end">
+      <div class="row text-center">
+        <div class="col-md-6"><a (click)="save()" target="_blank" class="btn btn-fin" data-toggle="modal" data-target="#staticBackdrop">Guardar Cambios</a></div>
+        <div class="col-md-6"><a (click)="close()" class="btn btn-fin">Cerrar</a></div>
+      </div>
+    </div>
+</div>
+

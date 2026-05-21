@@ -1,0 +1,51 @@
+<!-- <nav class="navbar navbar-expand-lg fixed-top navbar-light" [style.background-color]="'rgba(44, 49, 60, ' + percent+')'"  navSticky> -->
+  <nav class="navbar navbar-expand-lg fixed-top navbar-light"  navSticky>
+    <div class="container">
+      <a href="http://www.fondointeractivodenegocios.com">
+        <div class="navbar-brand">
+            <img src="assets/images/logo/logo_fondo.png" aling="left" alt="" />
+            <aside class="fin">
+                <span>
+                    <div>Fondo Interactivo de Negocios</div>
+                </span>
+            </aside>
+        </div>
+      </a>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarSupportedContent"
+        aria-controls="navbarSupportedContent"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent" >
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item" [class.active]="itemActive==='home'">
+                <a class="nav-link" (click)="goTo('home')"  aria-current="page" href="#home" [routerLinkActive]="['active']">Inicio</a>
+            </li>
+            <li class="nav-item" [class.active]="itemActive==='about'">
+                <a class="nav-link" (click)="goTo('about')" [routerLinkActive]="['active']" href="#about">Somos</a>
+            </li>
+            <li class="nav-item" [class.active]="itemActive==='team'">
+                <a class="nav-link" (click)="goTo('team')" [routerLinkActive]="['active']" href="#team">Asesores</a>
+            </li>
+            <li class="nav-item" [class.active]="itemActive==='services'">
+                <a class="nav-link" (click)="goTo('services')" [routerLinkActive]="['active']" href="#services">Servicios</a>
+            </li>
+            <li class="nav-item" [class.active]="itemActive==='contact'">
+                <a class="nav-link" (click)="goTo('contact')" [routerLinkActive]="['active']" href="#contact">Contacto</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" routerLink="/login">Iniciar Session</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <div class="goTop"><a href="#home"><i class="bi bi-chevron-up"></i></a></div>
+
+

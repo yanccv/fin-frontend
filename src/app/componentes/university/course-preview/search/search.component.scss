@@ -1,0 +1,39 @@
+$template_color: #ff0103;
+mat-form-field {
+    width: 95%;
+    // border: 1px solid $template_color;
+    mat-label {
+        color: #727695;
+        padding-left: 5px;
+        margin-top: 0px;
+    }
+}
+
+
+::ng-deep .mat-form-field-underline {
+    display: none;
+}
+
+
+::ng-deep .mat-form-field-flex {
+    // top: -3px;
+    // border: 1px solid #eeeeee;
+    border: 1px solid #eeeeee;
+    transition: .5s;
+    border-radius: 3px;
+    // box-shadow: 0 0 30px 0 rgba(67, 67, 67, 0.15);
+    input {
+        margin-left: 5px;
+    }
+}
+
+::ng-deep .mat-form-field-flex:has(input:focus) {
+    border: 1px solid $template_color;
+    transition: .5s;
+}
+
+
+// .name:has(.input-name:focus-visible) {
+//     background:#f00;
+// }
+

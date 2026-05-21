@@ -1,0 +1,23 @@
+@import "./../../../../styles-declare.scss";
+.parallax {
+  background: rgba(0, 0, 0, 0.8);
+  background-image:  url('./../../../../assets/images/mensaje/bg.jpg');
+  min-height: 400 px; /* Adjust as needed */
+  background-attachment: fixed;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-blend-mode: darken;
+}
+
+h4 {
+  color: $color_fin;
+}
+h3 {
+  color: $color_white;
+  font-size: unset;
+  font: $menu_font_family16 !important;
+  letter-spacing: normal;
+  margin: 0 0 16px;
+  line-height: 1.6rem;
+}

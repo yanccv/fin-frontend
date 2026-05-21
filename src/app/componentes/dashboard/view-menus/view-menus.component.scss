@@ -1,0 +1,122 @@
+
+$font_family: 'Poppins', sans-serif;
+$form_times: 'Times new roman';
+$template_color: #ff0103;
+$white_color: #ffffff;
+$black_color: #000000;
+$transition: .5s;
+$menu_color_slide: #ffffff;
+
+// Para las tablas que se vean al 100% ancho
+/*
+table {
+    width: 100%;
+}
+
+.mat-form-field {
+    font-size: 14px;
+    width: 100%;
+}
+
+td.mat-column-id, th.mat-column-id {
+    width: 20px;
+    padding-right: 10px;
+}
+
+.icon-action-table {
+    cursor: pointer;
+}
+*/
+
+//  Para estandarizar el comportamiento del select con los imput text
+/////////////////////////////////////
+::ng-deep .mat-form-field{
+    width: 100%;
+}
+
+::ng-deep .mat-option {
+    color: #888;
+  }
+
+::ng-deep .mat-primary .mat-option.mat-selected:not(.mat-option-disabled) {
+    color:#999;
+
+}
+
+::ng-deep .mat-select {
+    border: 1px solid rgba(51, 51, 51, 0.100);
+    padding: 14px;
+    border-radius: 5px;
+}
+
+::ng-deep .mat-select-value, .mat-select-arrow {
+    color: #333;
+    // color: #000;
+}
+
+::ng-deep .mat-select-arrow {
+    color: #000;
+    &:focus {
+        color: #000;
+    }
+}
+
+// ::ng-deep .mat-label {
+//     color: aquamarine;
+// }
+
+// ::ng-deep .mat-select-arrow-wrapper {
+//     // background-color: #000;
+//     color: green;
+// }
+
+::ng-deep .mat-form-field-label {
+    margin-top: 15px;
+    margin-left: 5px;
+    mat-label {
+        background-color: rgb(255, 255, 255);
+
+    }
+}
+
+mat-label {
+    color: rgba(0, 0, 0, 0.600);
+    padding-left: 10px;
+    padding-right: 5px;
+    &:focus {
+        border: 1px solid #000;
+    }
+}
+
+//  Quita el underline debajo del mat-select
+::ng-deep .mat-form-field-underline {
+    display: none;
+}
+////////////////////////////////////////
+
+//  Estilos para el checkbos ya que no se ve cuando no esta seleccionado
+::ng-deep .mat-checkbox-frame {
+    border: 1px solid rgba(0, 0, 0, 0.377);
+}
+
+::ng-deep .mat-checkbox-ripple .mat-ripple-element {
+    background-color: rgb(186, 206, 201) !important;
+}
+
+::ng-deep .mat-checkbox-checked.mat-accent .mat-checkbox-background {
+    background-color: rgb(186, 206, 201) !important;
+}
+
+::ng-deep .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background {
+    background-color: rgb(186, 206, 201) !important;
+}
+
+.checkbox-full {
+    padding-left: 22px;
+    &:hover {
+        transform: $transition;
+        border-radius: 5%;
+        background-color: rgba(0, 0, 0, 0.048);
+    }
+}
+

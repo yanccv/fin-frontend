@@ -1,0 +1,27 @@
+@import "./../../../../styles-declare.scss";
+footer {
+  background-color: $color_black;
+  color: $color_white;
+}
+
+a {
+  text-decoration: none;
+  font-weight: bold;
+  color: $color_white;
+  &:link {
+    transition: $transition;
+  }
+  &:hover {
+    color: $color_fin !important;
+    transition: $transition;
+    i {
+      color: $color_fin;
+      transition: $transition;
+    }
+  }
+  i {
+    transition: $transition;
+    color: $color_white;
+    font-size: 2rem;
+  }
+}

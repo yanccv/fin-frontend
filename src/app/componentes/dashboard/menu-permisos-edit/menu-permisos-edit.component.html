@@ -1,0 +1,27 @@
+
+<div class="container">
+    <form action="" class="contact-form" >
+        <div mat-dialog-content>
+            <div class="row ">
+                <div class="col-md-12">
+                    <div class="form-control-admin">
+                            <mat-label>Permiso</mat-label>
+                            <mat-select id="permiso" name="permiso" [(ngModel)]="permiso" [(ngModel)]="permiso">
+                              <mat-option *ngFor="let itemPermiso of listPermisos" [value]="itemPermiso.permiso">
+                                {{itemPermiso.permiso}}
+                              </mat-option>
+                            </mat-select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div mat-dialog-actions>
+          <div class="col align-items-end">
+            <div class="row text-center">
+              <div class="col-6"><a (click)="save()" class="btn btn-fin">Guardar</a></div>
+              <div class="col-6"><a (click)="close()" class="btn btn-fin">Cerrar</a></div>
+            </div>
+          </div>
+        </div>
+    </form>
+</div>

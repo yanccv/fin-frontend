@@ -1,0 +1,57 @@
+@import './../../../../styles-declare.scss';
+
+.grados, .pregrado {
+    display: inline-block;
+    vertical-align: middle;
+    h4 {
+      font-size: 1.5rem;
+    }
+    h5 {
+      font-size: 1rem;
+    }
+    h6 {
+      font-size: .8rem;
+    }
+    i {
+        font-size: 4rem;
+        float: left; /* float the image to the left */
+        margin-right: 20px; /* add a bit of space between the image and the text */
+    }
+    &:hover {
+        transition: all .5s;
+        background-color:rgba(138, 138, 138, 0.137);
+        border-radius: 2px;
+    }
+
+}
+
+.pregrado {
+    i {
+        transform: scaleX(-1);
+    }
+}
+
+.title {
+  border-top: 3px solid $color_fin;
+  position: relative;
+  top: 20px;
+  padding-bottom: 20px;
+  // margin-bottom: 30px;
+}
+
+
+.title span {
+  color: #000;
+  text-decoration: none;
+  font-style: italic;
+  font-size: 17px;
+  text-align: center;
+  padding: 2px 5px;
+  background: $color_fin;
+  width: 120px;
+  margin: 0 auto;
+  display: block;
+  position: relative;
+  top: -10px;
+  font-family: "Droid serif", serif;
+}

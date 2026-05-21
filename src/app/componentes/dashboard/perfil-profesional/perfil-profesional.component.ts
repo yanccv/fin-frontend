@@ -1,0 +1,477 @@
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { UntypedFormBuilder, UntypedFormGroup, Validators} from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSort } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
+
+//  Componentes
+import { DialogDeleteComponent } from '../../common/dialog-delete/dialog-delete.component';
+import { ExperienciaComponent } from '../experiencia/experiencia.component';
+import { FormacionComponent } from '../formacion/formacion.component';
+import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
+//  Interfaces
+import { Formacion, ExperienciaLaboral } from './../../../interfaces/perfil-profesional/perfil-profesional';
+//  Servicios
+import { UsuariosService } from '@servicios/usuarios.service';
+//  Utilidades
+import { environment } from 'src/environments/environment';
+import { Aasesoria } from '@interfaces/aasesoria/aasesoria';
+import { AasesoriaService } from '@servicios/aasesoria.service';
+import { map, startWith } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { ResModal } from '@interfaces/res-modal/res-modal';
+
+@Component({
+  selector: 'app-perfil-profesional',
+  templateUrl: './perfil-profesional.component.html',
+  styleUrls: ['./perfil-profesional.component.scss']
+})
+export class PerfilProfesionalComponent implements OnInit {
+  public pProfessionalForm!: UntypedFormGroup;
+  public estudiosForm!: UntypedFormGroup;
+  public experienciaForm!: UntypedFormGroup;
+  public panelOpenState = false;
+
+  private extImages: string[] = ['jpg', 'png', 'gif', 'jpeg'];
+  public foto = new Image;
+  public displayedEstudiosColumns: string[] = ['orden', 'titulo', 'tipo','institucion', 'iniperiodo', 'finperiodo', 'actionlg'];
+  public displayedExperienciaColumns: string[] = ['orden','imagen', 'experiencia', 'empresa', 'iniperiodo', 'finperiodo', 'actionlgex'];
+
+  public estudios : MatTableDataSource<Formacion> = new MatTableDataSource<Formacion>([]);
+  public jobs : MatTableDataSource<ExperienciaLaboral> = new MatTableDataSource<ExperienciaLaboral>([]);
+  public formacion: Formacion[] = [];
+  public experiencia: ExperienciaLaboral[] = [];
+  public editEstudios: Boolean = false;
+  public editJobs: Boolean = false;
+  public listAasesoria!: Aasesoria[];
+  public listAasesoriaEnabled: Aasesoria[] = [];
+  public filteredArea!: Observable < Aasesoria[] >;
+
+  @ViewChild('sortFormacion') sortFormacion = new MatSort();
+  @ViewChild('sortExperiencia') sortExperiencia = new MatSort();
+
+  constructor(
+    private formBuilder: UntypedFormBuilder,
+    private _snackBar: MatSnackBar,
+    private _dialog: MatDialog,
+    private _usuariosService: UsuariosService,
+    private _aasesoriaService:AasesoriaService
+  ) {
+    let id = JSON.parse(localStorage.getItem('userInfo')!).id;
+    this._usuariosService.searchPerfilProfesional(id).subscribe( (data) => {
+
+      if (data.data.foto != '') {
+        this.createUrlFotoPreview(data.data.foto);
+      }
+      this.estudios.data = this.formacion = data.data.formacion as Formacion[];
+      this.sortFormacion.sort({ disableClear: true, id: 'orden', start: 'asc'});
+      this.estudios.sort = this.sortFormacion;
+      this.jobs.data = this.experiencia = data.data.experiencia as ExperienciaLaboral[];
+      this.sortExperiencia.sort({ disableClear: true, id: 'orden', start: 'asc'});
+      this.jobs.sort = this.sortExperiencia;
+      this.listAasesoriaEnabled = data.data.area;
+    });
+    this.createForm();
+    this._aasesoriaService.list().subscribe((res) => {
+      if (res.success === true) {
+        this.listAasesoria = res.data.filter((Area: Aasesoria) => !this.listAasesoriaEnabled.find((e: Aasesoria) => e.id === Area.id)) as Aasesoria[];
+      }
+    })
+  }
+
+  ngOnInit(): void {}
+
+  createForm() {
+    this.pProfessionalForm = this.formBuilder.group({
+      idusuario: JSON.parse(localStorage.getItem('userInfo')!).id,
+      foto: [typeof this.foto.src == 'undefined' ? '' : this.createUrlImagePreview(this.foto.src), [Validators.required]],
+      estudios: this.formacion,
+      experiencia: this.experiencia,
+      area: this.listAasesoriaEnabled
+    });
+  }
+
+  tipo(idTipo: string): string {
+    switch (idTipo) {
+      case "E": return 'Pre Grado'; break;
+      case "O": return 'Post Grado'; break;
+    }
+    return '';
+  }
+
+  /**
+   *
+   * @param img path de la imagen
+   * @returns path completo con dominio hacia el backend
+   */
+  createUrlFotoPreview(img: any) {
+    this.foto = new Image();
+    this.foto.src = environment.backendApiUrl + img.replace('foto.', 'fotoPreview.');
+    return img;
+  }
+
+  /**
+   * Se debe Crear el Objeto FormData Para Poder Enviar Archivos en el mismo Formulario
+   * @returns Formulario Valido para enviar Archivos y Campos de un Formulario
+   */
+  private createFormData() : FormData {
+    const uploadData = new FormData();
+    for (let input_name in this.pProfessionalForm.controls) {
+      if (input_name == 'foto' && typeof this.pProfessionalForm.controls[input_name].value == 'object') {
+        if (typeof this.pProfessionalForm.controls[input_name].value.name  !== 'undefined') {
+          uploadData.append(input_name,  this.pProfessionalForm.controls[input_name].value, input_name);
+        }
+      } else {
+        uploadData.append(
+          input_name,
+          (
+            input_name === 'idusuario' ?
+            this.pProfessionalForm.controls[input_name].value :
+            JSON.stringify(this.pProfessionalForm.controls[input_name].value)
+          )
+        );
+      }
+    }
+    return uploadData;
+  }
+
+  save() {
+    this.pProfessionalForm.get('estudios')!.setValue(this.formacion);
+    this.pProfessionalForm.get('experiencia')!.setValue(this.experiencia);
+    this.pProfessionalForm.get('area')!.setValue(this.listAasesoriaEnabled);
+     if (this.pProfessionalForm.valid) {
+      this._usuariosService.savePerfilProfesional(this.createFormData()).subscribe( (data: any) => {
+        if (data.success) {
+          this.editEstudios = this.editJobs = false;
+          this.openSnackBar(data.message, 'snack-bar-done');
+        } else {
+          this.openSnackBar(data.message, 'snack-bar-error');
+        }
+       })
+     } else {
+      this.openSnackBar(['Formulario Invalido'], 'snack-bar-error');
+     }
+  }
+
+  /**
+   * function para agregar una nueva fila a la tabla de formacion, abre en un dialog para recopilar la informacion
+   */
+  addFormacion() {
+    const dialogRef = this._dialog.open(FormacionComponent, {
+      width: '750px',
+      data: <Formacion> { idusuario: JSON.parse(localStorage.getItem('userInfo')!).id, orden: this.formacion.length + 1, estatus: 1}
+    });
+    dialogRef.afterClosed().subscribe((res: Formacion[]) => {
+      if (typeof res !== 'undefined') {
+        this.formacion = res;
+        this.estudios.data = this.formacion;
+        // this.table.renderRows();
+      }
+    });
+  }
+
+
+  /**
+   * funcion para editar una fila, llama a un dialog donde se editara
+   * @param item fila con la informacion completa
+   */
+  editFormacion(item: any) {
+    const dialogRef = this._dialog.open(FormacionComponent, {
+      width: '750px',
+      data: <Formacion> item
+    });
+    dialogRef.afterClosed().subscribe(res => {
+      if (typeof res !== 'undefined') {
+        this.formacion = res;
+        this.estudios.data = this.formacion;
+      } else {
+
+      }
+    });
+  }
+
+  /**
+   * function para remover un fila de la tabla
+   * @param item fila a eliminar
+   */
+  removeFormacion(item: Formacion) {
+    const dialogRef = this._dialog.open(DialogDeleteComponent, {
+      width: '350px',
+    });
+    dialogRef.afterClosed().subscribe(res => {
+      if (typeof res !== 'undefined' && res === true) {
+        this._usuariosService.deleteFormacion(item.id).subscribe( (res: any) => {
+          if (res.success) {
+            this.estudios.data = this.formacion = res.data;
+            this.estudios.sort = this.sortFormacion;
+            this.estudios.sortData(this.formacion, this.sortFormacion);
+            this.openSnackBar(res.message, 'snack-bar-done');
+          } else {
+            this.openSnackBar(res.message, 'snack-bar-error');
+          }
+        })
+      }
+    });
+  }
+
+  /**
+   * comprueba si la extension del archivo esta entre las permitidas
+   * @param arrayExt Extensiones Permitidas
+   * @param ext string de la extension a validar
+   * @returns true | false
+   */
+  isInArray(arrayExt: string[], ext: string) {
+    return arrayExt.indexOf(ext.toLowerCase()) > -1;
+  }
+
+  /**
+   * funcion para ordenar los items de la tabla
+   * @param item Objeto de la fila completa
+   * @param newOrden movimiento a realizar [1 -1 +1 .length]
+   */
+  ordenarFormacion(tableIn: any[], item: any, newOrden: any, tableName: string) {
+    let iObject = tableIn.findIndex ( ( obj => obj. orden == item.orden ) ) ;
+    if (newOrden == '1') {
+      tableIn[iObject].orden = 1
+      for (let i = 0; i < iObject; i++) {
+        tableIn[i].orden = Number(tableIn[i].orden) + 1;
+      }
+    } else if (newOrden == '-1') {
+      tableIn[iObject - 1].orden = Number(tableIn[iObject - 1].orden) + 1;
+      tableIn[iObject].orden = Number(item.orden) - 1
+    } else if (newOrden == '+1') {
+      tableIn[iObject + 1].orden = Number(tableIn[iObject + 1].orden) - 1;
+      tableIn[iObject].orden = Number(item.orden) + 1
+    } else {
+      for (let i = (iObject +1); i < tableIn.length; i++) {
+        tableIn[i].orden = Number(tableIn[i].orden) - 1;
+      }
+      tableIn[iObject].orden =  tableIn.length;
+    }
+    if (tableName == 'formacion') {
+      this.formacion = tableIn;
+      this.formacion = this.formacion.sort((a, b) => {
+        return a.orden > b.orden ? 1 : -1;
+      });
+
+    } else {
+      this.experiencia = tableIn;
+      this.experiencia = this.experiencia.sort((a, b) => {
+        return a.orden > b.orden ? 1 : -1;
+      });
+    }
+  }
+
+
+  ordenar(item: Formacion, newOrden: any) {
+    this.editEstudios = true;
+    let iObject = this.formacion.findIndex ( ( obj => obj. orden == item.orden ) ) ;
+    if (newOrden == '1') {
+      this.formacion[iObject].orden = 1
+      for (let i = 0; i < iObject; i++) {
+        this.formacion[i].orden = Number(this.formacion[i].orden) + 1;
+      }
+    } else if (newOrden == '-1') {
+      this.formacion[iObject - 1].orden = Number(this.formacion[iObject - 1].orden) + 1;
+      this.formacion[iObject].orden = Number(item.orden) - 1
+    } else if (newOrden == '+1') {
+      this.formacion[iObject + 1].orden = Number(this.formacion[iObject + 1].orden) - 1;
+      this.formacion[iObject].orden = Number(item.orden) + 1
+    } else {
+      for (let i = (iObject +1); i < this.formacion.length; i++) {
+        this.formacion[i].orden = Number(this.formacion[i].orden) - 1;
+      }
+      this.formacion[iObject].orden =  this.formacion.length;
+    }
+    this.formacion = this.formacion.sort((a, b) => {
+      return a.orden > b.orden ? 1 : -1;
+    });
+    this.estudios.sort = this.sortFormacion;
+    this.estudios.sortData(this.formacion, this.sortFormacion);
+  }
+
+  /**
+   * function para agregar una nueva fila a la tabla de experiencia, abre en un dialog para recopilar la informacion
+   */
+  addExperiencia() {
+    const dialogRef = this._dialog.open(ExperienciaComponent, {
+      width: '750px',
+      data: <ExperienciaLaboral> { idusuario: JSON.parse(localStorage.getItem('userInfo')!).id, orden: this.experiencia.length + 1, estatus: 1}
+    });
+    dialogRef.afterClosed().subscribe((res: ResModal) => {
+      if (res.estatus) {
+          this.jobs.data = this.experiencia = res.data;
+      }
+    });
+  }
+
+  /**
+   * Abre en un modal para editar la experiencia profesional
+   * @param item
+   */
+  editExperiencia(item: any) {
+    const dialogRef = this._dialog.open(ExperienciaComponent, {
+      width: '750px',
+      data: <ExperienciaLaboral> item
+    });
+    dialogRef.afterClosed().subscribe(res => {
+      console.log(res);
+
+      if (typeof res !== 'undefined') {
+        this.jobs.data = this.experiencia = res;
+      }
+    });
+  }
+
+  /**
+   *
+   * @param item Elimina la experiencia profesional del listado
+   */
+  removeExperiencia(item:any) {
+    const dialogRef = this._dialog.open(DialogDeleteComponent, {
+      width: '350px',
+    });
+    dialogRef.afterClosed().subscribe(res => {
+      if (typeof res !== 'undefined' && res === true) {
+        this._usuariosService.deleteExperiencia(item.id).subscribe( (res: any) => {
+          if (res.success) {
+            this.jobs.data = this.experiencia = res.data;
+            // this.tableExperiencia.renderRows();
+            this.openSnackBar(res.message, 'snack-bar-done');
+          } else {
+            this.openSnackBar(res.message, 'snack-bar-error');
+          }
+        })
+      }
+    });
+  }
+
+  /**
+   * funcion para ordenar los items de la tabla
+   * @param item Objeto de la fila completa
+   * @param newOrden movimiento a realizar [1 -1 +1 .length]
+   */
+  ordenarExperiencia(item: ExperienciaLaboral, newOrden:any) {
+    this.editJobs = true;
+    let iObject = this.experiencia.findIndex ( ( obj => obj. orden == item.orden ) ) ;
+    if (newOrden == '1') {
+      this.experiencia[iObject].orden = 1
+      for (let i = 0; i < iObject; i++) {
+        this.experiencia[i].orden = Number(this.experiencia[i].orden) + 1;
+      }
+    } else if (newOrden == '-1') {
+      this.experiencia[iObject - 1].orden = Number(this.experiencia[iObject - 1].orden) + 1;
+      this.experiencia[iObject].orden = Number(item.orden) - 1
+    } else if (newOrden == '+1') {
+      this.experiencia[iObject + 1].orden = Number(this.experiencia[iObject + 1].orden) - 1;
+      this.experiencia[iObject].orden = Number(item.orden) + 1
+    } else {
+      for (let i = (iObject +1); i < this.experiencia.length; i++) {
+        this.experiencia[i].orden = Number(this.experiencia[i].orden) - 1;
+      }
+      this.experiencia[iObject].orden =  this.experiencia.length;
+    }
+
+    this.experiencia = this.experiencia.sort((a, b) => {
+      return a.orden > b.orden ? 1 : -1;
+    });
+    this.jobs.sort = this.sortExperiencia;
+    this.jobs.sortData(this.experiencia, this.sortExperiencia);
+  }
+
+
+  /**
+   * Crea el Path para las vista previas de las experiencias profesionales
+   * @param img
+   * @returns
+   */
+  createUrlImagePreview(img: any) {
+    if (typeof img == 'string') {
+      if (this.isInArray(this.extImages, img.split('.').pop()!)) {
+        return environment.backendApiUrl + img.replace('file.', 'filePreview.');
+      } else {
+        return environment.backendApiUrl + environment.backendPathUtils + img.split('.').pop() +'.svg'
+      }
+    }
+    return '';
+  }
+
+  /**
+   *
+   * @param img path de la imagen
+   * @returns path completo con dominio hacia el backend
+   */
+  urlFile(pathFile:string) {
+    return environment.backendApiUrl + pathFile;
+  }
+
+  /**
+   * Funcion para seleccionar el archivo del la experiencia profesional
+   * @param event
+   */
+  onFotoChange(event: any) {
+    if(event.target.files.length && event.target.files.length) {
+      const file = event.target.files[0];
+      if (this.isInArray(this.extImages, file.name.split('.').pop())) {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (e: any) => {
+          this.foto.src = e.target.result;
+          this.foto.onload = () => {
+            if (this.foto.width > this.foto.height) {
+              let pw = (150*100)/this.foto.width;
+              this.foto.width = 150;
+              this.foto.height = Math.round(this.foto.height * (pw/100) as number);
+            } else {
+              let ph = (150*100)/this.foto.height;
+              this.foto.height = 150;
+              this.foto.width = Math.round(this.foto.width * (ph/100) as number);
+            }
+          };
+        }
+        this.pProfessionalForm.controls["foto"].setValue(file);
+      } else {
+        this.openSnackBar(['Imagen Invalida, Solo se aceptan las siguientes extensiones ['+ this.extImages.join(',')+']'], 'snack-bar-error');
+      }
+    }
+  }
+
+  displayFnArea(area : Aasesoria): string {
+    return area && area.area ? area.area : '';
+  }
+
+  // private _filterArea(filtroArea : string): Aasesoria[]{
+  //   console.log('filter:', filtroArea);
+  //   const filterValue = filtroArea.toLowerCase();
+  //   return this.listAasesoria.filter(option => option.area.toLowerCase().includes(filterValue));
+  // }
+
+  activateArea(area: any) {
+    this.listAasesoriaEnabled.push(area);
+    this.listAasesoria = this.listAasesoria.filter(itemPerfil => itemPerfil.id !== area.id)
+    console.log('activaArea', area);
+
+  }
+
+  desactivateArea(area: any) {
+    this.listAasesoria.push(area);
+    this.listAasesoriaEnabled = this.listAasesoriaEnabled.filter(itemPerfil => itemPerfil.id !== area.id)
+    console.log('desactivaArea', area);
+
+  }
+
+
+  /**
+   * @param message array con los mensajes que se quieren mostrar
+   * @param classcss info|error
+   */
+  openSnackBar(message: Array<Object>, classcss: string) {
+    this._snackBar.openFromComponent(SnackBarComponent, {
+      duration: 5000,
+      data: message,
+      panelClass: [classcss],
+    });
+  }
+
+}

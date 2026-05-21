@@ -1,0 +1,66 @@
+@import '../../../../styles-declare.scss';
+ngb-carousel {
+  max-height: 90vh;
+}
+
+.image-carousel {
+  &:before {
+    content:'';
+    position: absolute;
+          top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: rgba(0,0,0,0.6);
+  }
+}
+
+.carousel-caption {
+  // bottom: 50vh;
+  justify-content: center;
+  font-family: $font_family;
+  top: 50%; /* Coloca el centro del texto en la mitad superior del contenedor */
+  left: 20%; /* Coloca el centro del texto en la mitad izquierda del contenedor */
+  transform: translate(-5%, -50%);
+  text-align: center;
+  h1 {
+    font-size: 2rem;
+    span {
+      font-weight: bold;
+      color: $color_fin;
+    }
+  }
+  p {
+    margin: 0px auto;
+  }
+}
+
+@media only screen and (max-width: 480px) {
+  .btn-fin {
+    font-size: .8rem;
+  }
+
+  .carousel-caption {
+    // bottom: 50vh;
+    justify-content: center;
+    font-family: $font_family;
+    top: 40%; /* Coloca el centro del texto en la mitad superior del contenedor */
+    left: 10%; /* Coloca el centro del texto en la mitad izquierda del contenedor */
+    transform: translate(-0%, -30%);
+    text-align: center;
+    width: 80%;
+    h4 {
+      font-size: 1rem;
+    }
+    h1 {
+      font-size: 1.5rem;
+      span {
+        font-weight: bold;
+        color: $color_fin;
+      }
+    }
+    p {
+      margin: 0px auto;
+    }
+  }
+}

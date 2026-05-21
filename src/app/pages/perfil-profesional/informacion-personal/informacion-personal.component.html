@@ -1,0 +1,50 @@
+<section class="main-banner fondo" id="info">
+  <div class="container">
+    <div class="row personal-info">
+        <div class="col-md-6">
+            <div class="main-banner-text text-center">
+                <div class="info pt-2" *ngIf="data">
+                    <img src="{{ bUrl + data.foto }}" alt="" />
+                    <br />
+                    <h4>{{ data.nombres }}<br />{{ data.apellidos }}</h4>
+                    <hr />
+                    <h5>{{ data.idprofesion.profesion }}</h5>
+                    <div class="rs w-0 p-0 text-center">
+                        <span *ngFor="let rs of data.rss">
+                            <a href="{{ rs.url }}" target="_blank"
+                                ><i
+                                    class="{{ rs.icon }} icon"
+                                    aria-hidden="true"
+                                ></i
+                            ></a>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="main-banner-text">
+                <div class="infoComplemento" *ngIf="data">
+                    <h1 class="hola">Hola</h1>
+                    <h4>Esto es lo que soy y lo que hago</h4>
+                    <div class="row m-0 p-0 text-center">
+                        <div *ngIf="data.openAgenda.length > 0" class="col-md-12">
+                            <a (click)="cita()" class="btn btn-fin"
+                                >Agendar</a
+                            >
+                        </div>
+                    </div>
+                    <div
+                        class="row m-2 descripcion"
+                        [innerHTML]="data.soy"
+                    ></div>
+                </div>
+            </div>
+        </div>
+    </div>
+  </div>
+</section>
+
+
+
+

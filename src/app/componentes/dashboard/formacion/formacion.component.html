@@ -1,0 +1,58 @@
+<form action="" class="contact-form" ngSubmit="save()" [formGroup]="formacionForm">
+    <div mat-dialog-title >
+        <h2 class="dialog-preview-course">Edicion de Formacion Academica</h2>
+    </div>
+    <div mat-dialog-content >
+        <div class="row pb-3">
+            <div class="col-md-12">
+                <div class="form-control-admin">
+                <label>Institucion Academica</label>
+                <input type="text" formControlName="institucion" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row pb-3">
+            <div class="col-md-12">
+                <div class="form-control-admin">
+                    <label>Titulo Obtenido</label>
+                    <input type="text" formControlName="titulo" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="row pb-3">
+          <div class="col-md-4">
+            <div class="form-control-admin">
+                <label>Tipo de Titulo Obtenido</label>
+                <div class="form-control">
+                    <label for="PreGrado" class="radio-inline">
+                        <input type="radio" value="E" formControlName="tipo" [checked]="data.tipo=='E'" aria-label="Radio button"> PreGrado
+                    </label>
+                    <label for="PosGrado" class="radio-inline">
+                        <input type="radio" value="O" formControlName="tipo" [checked]="data.tipo=='O'" aria-label="Radio button"> PosGrado
+                    </label>
+                </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="form-control-admin">
+                <label>Fecha de Ingreso</label>
+                <input type="text" formControlName="iniperiodo" placeholder="MM/AAAA" class="form-control">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-control-admin">
+                <label>Fecha de Culminacion</label>
+                <input type="text" formControlName="finperiodo" placeholder="MM/AAAA" class="form-control">
+            </div>
+        </div>
+        </div>
+    </div>
+    <div mat-dialog-actions>
+      <div class="col align-items-end">
+        <div class="row text-center">
+          <div class="col-6"><a (click)="save()" target="_blank" class="btn btn-fin" data-toggle="modal" data-target="#staticBackdrop">Guardar</a></div>
+          <div class="col-6"><a (click)="close()" class="btn btn-fin">Cerrar</a></div>
+        </div>
+      </div>
+    </div>
+  </form>

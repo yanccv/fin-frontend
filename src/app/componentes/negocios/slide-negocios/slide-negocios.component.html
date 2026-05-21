@@ -1,0 +1,28 @@
+<section id="slide-negocios">
+  <div id="carouselBanner" class="carousel slide slide-negocios" data-bs-ride="carousel">
+    <div class="carousel-inner">
+      <div class="carousel-item"  *ngFor="let image of listImages; let i = index; let primero = first;" [ngClass]="{active:primero}">
+        <div class="picsum-img-wrapper m-0 image-carousel">
+          <img [src]="image.src" [alt]="image.title">
+        </div>
+        <div class="container-md">
+          <div class="carousel-caption">
+            <h4>
+              {{image.subtitle}}
+            </h4>
+            <h1 [innerHTML]="sanitizer.bypassSecurityTrustHtml(image.title)"></h1>
+            <div [innerHTML]="sanitizer.bypassSecurityTrustHtml(image.content)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="carousel-control-prev" type="button" data-bs-target="#carouselBanner" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Previous</span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#carouselBanner" data-bs-slide="next">
+    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    <span class="visually-hidden">Next</span>
+  </button>
+</section>

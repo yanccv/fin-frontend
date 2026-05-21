@@ -1,0 +1,162 @@
+@import './styles-declare.scss';
+.btn-fin {
+  color: $menu_font_color;
+  background-color: $color_fin;
+  border-color: $color_fin;
+  border-radius: 25px;
+  font-weight: bold;
+  margin: 2px 2px 2px 2px;
+  font-size: .9rem;
+
+  &:hover, &:focus, &.disabled:hover, &.disabled:focus {
+    color: $color_fin;
+    background-color: $color_white;
+    border-color: $color_fin;
+    transition: 0.3s ease-in;
+  }
+  &:not(:disabled):not(.disabled).active, &:not(:disabled):not(.disabled):active {
+      color: $color_fin;
+    background-color: $menu_font_color;
+    border-color: $menu_font_color;
+  }
+  &:not(:disabled):not(.disabled).active:focus, &:not(:disabled):not(.disabled):active:focus {
+      box-shadow: none;
+  }
+  &.focus, &:focus {
+      box-shadow: none;
+  }
+  &.disabled, &:disabled {
+      color: $menu_font_color;
+      background-color: $color_fin;
+      border-color: $color_fin;
+      opacity: 1;
+  }
+}
+
+.form {
+  background: #fff;
+  box-shadow: 0 0 30px 0 rgba(67,67,67,.15);
+  padding: 30px;
+  border-top: 3px solid #ff0103;
+  border-bottom: 3px solid #ff0103;
+}
+
+.form-control, .form-control-admin {
+  border: unset;
+  label {
+    font-weight:normal;
+    margin-bottom: 0.1rem;
+  }
+  &:focus {
+    box-shadow: unset !important;
+  }
+
+  textarea, input {
+    border: 1px solid $text_color;
+    padding: .375rem .4rem;
+    transition: $transition;
+    &:focus {
+      border: 1px solid $color_fin !important;
+      box-shadow: unset;
+
+    }
+  }
+  input[type=checkbox] {
+    margin: 5px 10px;
+    vertical-align: middle;
+  }
+}
+
+.form-control-admin {
+  input, .mat-select {
+    height: 1.5rem;
+    border-radius: 4px;
+    padding: 0px 0px 0px 3px;
+    font-size: .9rem;
+  }
+}
+
+
+/* Para el autoComplete */
+// input.autocomplete {
+//   color: #333;
+//   padding-left: 10px;
+//   border-radius: 3px;
+//   border: 1px solid rgba(51, 51, 51, 0.100);
+//   &:focus {
+//       transition: $transition;
+//       border: 1px solid $color_fin;
+//   }
+// }
+
+::ng-deep .mat-autocomplete-panel {
+  border: 1px solid #ccc;
+  max-height: 200px;
+  overflow-y: auto;
+  color: #333;
+}
+
+// Da Estilo a los componentes Mat
+.mat-form-field {
+    width: 100%;
+    border-radius: 4px;
+}
+
+.mat-form-field.mat-focused.mat-primary .mat-select-arrow {
+  color: $text_color;
+}
+
+.mat-form-field-appearance-legacy .mat-form-field-label, .mat-form-field.mat-focused .mat-form-field-label {
+  margin-top: 20px;
+  margin-left: 8px;
+  top: 0.5rem;
+  color: $text_color;
+  mat-label {
+    background-color: $color_white;
+  }
+}
+
+.mat-select {
+  border: 1px solid rgba(51, 51, 51, 0.100);
+  padding: 5px;
+}
+
+.mat-select-value {
+  padding-left: 3px;
+}
+
+.mat-option, .mat-option-text{
+  line-height: 1.7rem !important;
+  height: 1.7rem !important;
+  color: $text_color;
+}
+
+//  Quita el underline debajo del mat-select
+.mat-form-field-underline {
+  display: none;
+}
+
+.input-group-text {
+  line-height: .9rem;
+}
+
+// Quitar los espacios en mat-form-field
+.mat-form-field-appearance-legacy .mat-form-field-wrapper, .mat-form-field-appearance-legacy .mat-form-field-infix {
+  padding: 0px;
+}
+
+// Alinear arriba el imput dentro del mat-formfield
+.mat-form-field-flex {
+  align-items: normal !important;
+}
+
+// Colocar el Icono dentro del campo de texto
+.mat-form-field-suffix {
+  right: 23px;
+}
+
+.mat-form-field-infix {
+  border: unset;
+  /* padding: 0.5em 0; */
+  /* border-top: 0.84375em solid transparent; */
+}

@@ -1,0 +1,88 @@
+@import "./../../../../styles-declare.scss";
+
+
+.card-course {
+  position: relative;
+  opacity: .9;
+  transition: .3s;
+  padding: 10px;
+  width: 100%;
+  border-radius: 5px;
+  img {
+    border-radius: 5px;
+    width: 100%;
+    height: auto;
+  }
+
+  .title-course-card {
+    transition: .3s;
+    padding: 2px 15px;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    color: $color_black;
+    background-color: $text_color;
+    font-weight: bold;
+    border-top-right-radius: 5px;
+    border-bottom-left-radius: 5px;
+  }
+
+  .card-body {
+    position: absolute;
+    bottom: 14px;
+    width: 94%;
+    left: 3%;
+  }
+
+  &:hover {
+    transform: .3s;
+    opacity: 1;
+    box-shadow: 0 2px 1px -1px rgba(0,0,0,.4),0 1px 1px 0 rgba(0,0,0,.6),0 1px 3px 0 rgba(0,0,0,.4);
+    .title-course-card {
+      transition: .3s;
+      color: $color_white;
+      background-color: $color_fin;
+    }
+  }
+}
+
+/*Style usando Flex */
+// .courses {
+//   display: flex;
+//   flex-wrap: wrap;
+//   justify-content: center;
+//   flex-grow: 1 1;
+//   div {
+//     max-width: 600px;
+//   }
+// }
+
+/* Style usando display grid con 2 columnas la ultima la alinea a la izquierda */
+// .courses {
+//   display: grid;
+//   grid-template-columns: repeat(auto-fit, minmax(350px, 2fr));
+//   margin: 0 auto;
+// }
+
+
+.courses {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(175px, 2fr));
+  grid-column: span 2;
+  margin: 0 auto;
+}
+
+.courses > div {
+  grid-column: span 2;
+}
+.courses div:last-child:nth-child(odd) {
+  grid-column: 2 / 4 ;
+}
+
+
+
+/* funciona si hay mas de 2 resultados */
+// .courses div:last-child {
+//   grid-column: 2 / 4 ;
+// }
+

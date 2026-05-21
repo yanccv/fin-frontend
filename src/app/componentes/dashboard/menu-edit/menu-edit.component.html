@@ -1,0 +1,77 @@
+<div class="container">
+    <form action="" class="contact-form" [formGroup]="menusForm">
+        <div mat-dialog-title >
+            <h2 class="dialog-preview-course">{{titleForm}}  Item Menu</h2>
+        </div>
+        <div mat-dialog-content>
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <div class="form-control-admin m-0 p-0">
+                        <label for="menu">Menu</label>
+                        <input type="text" id="menu" formControlName="caption" class="form-control">
+                        <input type="hidden" formControlName="id" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-control-admin m-0 p-0">
+                        <label for="link">Link</label>
+                        <input type="text" id="link" formControlName="link" class="form-control">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-control-admin m-0 p-0">
+                        <label for="target">Target</label>
+                        <input type="text" id="target" formControlName="target" class="form-control">
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3" *ngIf="permissions">
+                <div class="col-md-11">
+                    <div class="form-group" formArrayName="permisos">
+                        <label>Permisos</label>
+                        <div class="col-md " *ngFor="let permiso of permissions.controls; let i = index" >
+                            <div class="row align-items-center " [formGroupName]="i">
+                                <div class="col checkbox-full" *ngFor="let item of onlypermit(permiso).controls | keyvalue">
+                                    <mat-checkbox [formControlName]="item.key" [checked]="getChecked(item)">
+                                        {{item.key }}
+                                        <mat-icon class="button-edit" (click)="addPermiso(item.key)" matTooltip="Editar Tipo de Permiso" matTooltipPosition="right" aria-hidden="false" aria-label="icon">edit</mat-icon>
+                                        <mat-icon class="button-delete" (click)="deletePermiso(item.key)" matTooltip="Borrar Tipo de Permiso" matTooltipPosition="right" aria-hidden="false" aria-label="icon">delete</mat-icon>
+                                    </mat-checkbox>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-1 text-center col-add">
+                    <mat-icon class="button-add" (click)="addPermiso('')" matTooltip="Agregar Tipo de Permiso" matTooltipPosition="right" aria-hidden="false" aria-label="icon">add_circle</mat-icon>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <div class="form-control-admin">
+                        <label for="padre">Menu Padre</label>
+                        <input type="text" id="padre" matInput class="form-control" formControlName="padre"  [matAutocomplete]="autoPadre">
+                        <mat-autocomplete #autoPadre="matAutocomplete" [displayWith]="displayFnPadre">
+                            <mat-option value="null">Sin Menu Padre</mat-option>
+                            <mat-option *ngFor="let menuPadre of filteredPadre | async" [value]="menuPadre">
+                                {{menuPadre.caption}}
+                            </mat-option>
+                        </mat-autocomplete>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div mat-dialog-actions>
+          <div class="col align-items-end">
+            <div class="row text-center">
+              <div class="col-6"><a (click)="save()" target="_blank" class="btn btn-fin" data-toggle="modal" data-target="#staticBackdrop">Guardar</a></div>
+              <div class="col-6"><a (click)="close()" class="btn btn-fin">Cerrar</a></div>
+            </div>
+          </div>
+        </div>
+    </form>
+
+</div>

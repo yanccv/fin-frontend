@@ -1,0 +1,90 @@
+.app-sidenav {
+    width: 230px;
+}
+
+/* ─── Nivel 1: items del menu principal ─── */
+.mat-mdc-nav-list {
+  padding: 0;
+}
+
+/* Normalizar expansion panel como list-item */
+.mat-expansion-panel {
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.mat-expansion-panel .mat-expansion-panel-header {
+  height: 36px;
+  padding: 0 16px;
+  font-size: .85rem;
+  font-weight: 400;
+  border-radius: 0;
+}
+
+.mat-expansion-panel .mat-expansion-panel-header span {
+  font-size: .85rem;
+}
+
+.mat-expansion-panel .mat-expansion-panel-header:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+/* Menu items sin hijos */
+.mat-mdc-nav-list .mat-mdc-list-item {
+  height: 36px;
+  font-size: .85rem;
+  cursor: pointer;
+}
+
+.mat-mdc-nav-list .mat-mdc-list-item span {
+  font-size: .85rem;
+}
+
+.mat-mdc-nav-list .mat-mdc-list-item:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+/* Cerrar el gap entre header y body */
+.mat-expansion-panel:not(.mat-expanded) .mat-expansion-panel-header {
+  border-bottom: none;
+}
+
+.mat-expansion-panel-body {
+  padding: 0 !important;
+}
+
+.mat-mdc-expansion-panel-body {
+  padding: 0 !important;
+}
+
+/* ─── Nivel 2: sub-items ─── */
+.mat-expansion-panel-body .mat-mdc-nav-list .mat-mdc-list-item {
+  padding-left: 24px;
+  height: 30px;
+  font-size: .8rem;
+}
+
+.mat-expansion-panel-body .mat-mdc-nav-list .mat-mdc-list-item span {
+  font-size: .8rem;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.mat-expansion-panel-body .mat-mdc-nav-list .mat-mdc-list-item:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+/* ─── Profile card ─── */
+.profile-card {
+    text-align: center;
+    padding: 20px;
+
+    img {
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 50%;
+    }
+}
+
+

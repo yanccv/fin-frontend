@@ -1,0 +1,20 @@
+// .courses {
+//   display: flex;
+//   flex-wrap: wrap;
+//   align-items: center;
+//   justify-content: center;
+//   height: 100%;
+// }
+
+// .courses {
+//   display: grid;
+//   justify-content: center;
+//   grid-template-columns: 1fr 1fr;
+//   align-items: center;
+//   gap: 16px;
+// }
+
+// .courses:last-child:nth-child(2n - 1) {
+//   grid-column-end: -1;
+//   color: aqua;
+// }

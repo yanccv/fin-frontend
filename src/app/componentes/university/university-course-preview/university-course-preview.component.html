@@ -1,0 +1,22 @@
+<div *ngIf="items" class="courses" >
+  <div class="card-course" *ngFor="let item of items">
+    <div class="title-course-card">
+      {{ item.session.costo | currency : moneda : '' |  showPrice : moneda }}
+    </div>
+    <img mat-card-image [src]="item.session.image" [alt]="item.session.description" />
+    <div class="card-body">
+      <div class="row text-center p-0 m-0">
+        <div class="col-6 p-0 m-0">
+            <a class="btn btn-primary btn-fin" (click)="openRegister(item.session.id!)"
+                >Inscribirme</a
+            >
+        </div>
+        <div class="col-6 p-0 m-0">
+            <a class="btn btn-primary btn-fin"  (click)="openDetails(item.session.id!)"
+                >Ver Informacion</a
+            >
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

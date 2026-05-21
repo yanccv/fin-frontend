@@ -1,0 +1,54 @@
+$template_color: #ff0103;
+
+
+// .mat-dialog-title {
+//   h2 {
+//     font-size: 1.4rem;
+//   }
+//   h4 {
+//   font-size: .8rem;
+//   }
+// }
+
+::ng-deep .mat-dialog-content {
+  padding: 4px 24px;
+}
+
+// .mat-dialog-container {
+//   padding: 24px 12px;
+// }
+
+.info {
+    color:#212529;
+    font-size: small;
+    h3 {
+      font-size: 1rem;
+    }
+    p {
+        padding-bottom: 30px;
+        h4 {
+          font-size: unset !important;
+        }
+    }
+}
+
+mat-panel-title {
+  padding: 5px;
+  color:#212529;
+  font-weight: bold;
+}
+
+.mat-expansion-panel-header {
+  padding: 0 10px 0 5px;
+}
+
+.mat-expansion-panel-body {
+  h3 {
+    font-size: 1.2rem;
+  }
+}
+
+::ng-deep .mat-expansion-panel-header > .mat-expansion-indicator:after {
+    color: $template_color;
+}
+

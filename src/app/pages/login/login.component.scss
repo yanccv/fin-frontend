@@ -1,0 +1,8 @@
+@import "./../../../styles-declare.scss";
+a.nameCompany {
+    font-size: 1.5rem;
+    color: $color_fin;
+  &:link {
+    text-decoration: none;
+  }
+}

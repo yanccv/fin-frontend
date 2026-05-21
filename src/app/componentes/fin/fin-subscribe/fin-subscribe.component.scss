@@ -1,0 +1,19 @@
+h2 {
+  font-weight: bold;
+}
+p {
+  max-width: 600px;
+}
+input[type='email'] {
+  text-align: center;
+}
+
+#subscribeForm {
+  line-height: 50px;
+  align-items: center;
+}
+
+.captcha {
+  margin-bottom: unset;
+  // line-height: 78px;
+}

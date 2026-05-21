@@ -1,0 +1,31 @@
+.col {
+    gap: 2px;
+}
+
+.mat-checkbox {
+    padding-left: 5px;
+    padding-right: 5px;
+    border-radius: 5px;
+    background-color: rgba(226, 178, 178, 0.418);
+    height: 24px;
+}
+
+.mat-checkbox-checked {
+    background-color: rgb(186, 206, 201);
+}
+
+.hora {
+    margin-left: 2px;
+    width: 65px;
+    height: 25px;
+    border: none;
+    background-color: transparent;
+    &:disabled {
+        color: black;
+        font-weight:bold;
+    }
+}
+
+
+
+

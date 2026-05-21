@@ -1,0 +1,41 @@
+@import './styles-declare.scss';
+table {
+  width: 100%;
+}
+
+// td.mat-cell:last-of-type,
+// th.mat-header-cell:last-of-type {
+//     padding: 3px 1px 0px 0px;
+//     margin: 1px 1px 1px 1px;
+//     width: 216px;
+//     text-align: center;
+// }
+
+td.mat-column-id, th.mat-column-id {
+  text-align: center !important;
+  width: 100px;
+}
+
+td.mat-column-actionxs, th.mat-column-actionxs {
+  text-align: center !important;
+  width: 100px;
+}
+
+
+td.mat-column-actionmd, th.mat-column-actionmd {
+  text-align: center !important;
+  width: 152px;
+}
+
+td.mat-column-actionlg, th.mat-column-actionlg, td.mat-column-actionlgex, th.mat-column-actionlgex {
+  text-align: center !important;
+  width: 230px;
+}
+
+tbody > tr:hover {
+  background-color: rgba(253, 226, 226, 0.4);
+}
+
+.icon-action-table {
+  cursor: pointer;
+}

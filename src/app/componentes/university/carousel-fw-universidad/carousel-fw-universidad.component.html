@@ -1,0 +1,38 @@
+<div id="carouselExample" class="carousel slide" data-bs-ride="carousel">
+  <div class="carousel-inner">
+    <div class="carousel-item"  *ngFor="let image of listImages; let i = index; let primero = first;" [ngClass]="{active:primero}">
+      <div class="picsum-img-wrapper m-0 image-carousel">
+        <img [src]="image.src" alt="Random slide">
+      </div>
+      <div class="container-md">
+        <div class="carousel-caption">
+          <h4>
+            Somos Asesoría y Asistencia Técnica Empresarial
+          </h4>
+          <h1>
+              Aportamos <span>Soluciones Inteligentes</span>
+          </h1>
+          <br>
+          <p text-center>
+              Expertos con amplia experiencia te brindan
+              asesoría y asistencia personalizada para
+              impulsar el crecimiento de tu empresa. ¡Confía
+              en nosotros y lleva tu empresa al siguiente
+              nivel!
+          </p>
+          <br>
+          <a
+              routerLink="/"
+              class="btn btn-primary link-btn btn-fin"
+              >Universidad para Emprendedores</a
+          >
+          <a
+                            class="btn btn-primary link-btn btn-fin"
+              >Negocios
+              <span class="negociosPlus">Plus</span></a
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

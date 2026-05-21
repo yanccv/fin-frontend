@@ -1,0 +1,32 @@
+<form action="" [formGroup]="aasesoriaForm">
+  <div mat-dialog-title >
+      <h2 class="dialog-preview-course">{{titleForm}} Area de Asesoria</h2>
+  </div>
+  <div>
+    <div class="row pb-3">
+      <div class="col">
+          <div class="form-control-admin">
+              <label for="area">Area de Asesoria</label>
+              <input type="text" formControlName="area" id="area" class="form-control">
+              <input type="hidden" formControlName="id" id="id" class="form-control">
+          </div>
+      </div>
+    </div>
+    <div class="row pb-3">
+      <div class="col">
+          <div class="form-control-admin">
+              <label for="estatus" class="pr-3">Estatus</label>
+              <input type="checkbox" name="estatus" formControlName="estatus" id="estatus">
+          </div>
+      </div>
+    </div>
+  </div>
+    <div mat-dialog-actions>
+      <div class="col align-items-end">
+        <div class="row text-center">
+          <div class="col-6"><a (click)="save()" target="_blank" class="btn btn-fin" data-toggle="modal" data-target="#staticBackdrop">Guardar</a></div>
+          <div class="col-6"><a (click)="close()" class="btn btn-fin">Cerrar</a></div>
+        </div>
+      </div>
+    </div>
+</form>

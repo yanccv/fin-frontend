@@ -1,0 +1,106 @@
+// @import url('./../../../../autocomplete.scss');
+// @import url('./../../../../styles-declare.scss');
+
+$font_family: 'Poppins', sans-serif;
+$form_times: 'Times new roman';
+$template_color: #ff0103;
+$white_color: #ffffff;
+$black_color: #000000;
+$transition: .5s;
+$menu_color_slide: #ffffff;
+
+
+::ng-deep .mat-checkbox-frame {
+    border: 1px solid rgba(0, 0, 0, 0.377);
+}
+
+::ng-deep .mat-checkbox-ripple .mat-ripple-element {
+    background-color: rgb(186, 206, 201) !important;
+}
+
+::ng-deep .mat-checkbox-checked.mat-accent .mat-checkbox-background {
+    background-color: rgb(186, 206, 201) !important;
+}
+
+::ng-deep .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background {
+    background-color: rgb(186, 206, 201) !important;
+}
+
+// input.autocomplete {
+//     color: #333;
+//     padding-left: 10px;
+//     border-radius: 3px;
+//     border: 1px solid rgba(51, 51, 51, 0.100);
+//     &:focus {
+//         transition: $transition;
+//         border: 1px solid $template_color;
+//     }
+// }
+
+// ::ng-deep .mat-autocomplete-panel {
+//     // background-color: #ff0000;
+//     border: 1px solid #ccc;
+//     max-height: 200px;
+//     overflow-y: auto;
+//     color: #333;
+// }
+
+// ::ng-deep .mat-option {
+//     color: #FFF;
+// }
+
+// ::ng-deep .mat-option:hover, ::ng-deep .mat-option:focus {
+//     background-color: #007bff;
+//     border-color: $template_color;
+//     color: #FFF;
+// }
+
+// .checkbox-full {
+//     padding-left: 22px;
+//     &:hover {
+//         transform: $transition;
+//         border-radius: 5%;
+//         background-color: rgba(0, 0, 0, 0.048);
+//     }
+// }
+
+
+.button-delete, .button-edit {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  font-size: 19px;
+  line-height: 1;
+  text-align: center;
+  border: none;
+  color: $black_color;
+  cursor: pointer;
+  position:absolute;
+  top: -15px;
+  right: 0px;
+  &:hover {
+    transition: $transition;
+    color: $template_color;
+  }
+}
+
+.button-edit {
+    right: 20px;
+}
+
+.col-add {
+    width: 40px;
+}
+.button-add {
+    display: inline-block;
+    line-height: 1;
+    text-align: center;
+    background-color: white;
+    color: $black_color;
+    cursor: pointer;
+    &:hover {
+      transition: $transition;
+      color: $template_color;
+      border-radius: 50%;
+    }
+  }

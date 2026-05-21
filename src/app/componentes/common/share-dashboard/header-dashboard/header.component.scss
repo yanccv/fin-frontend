@@ -1,0 +1,23 @@
+$template_color: #ff0103;
+.example-spacer {
+  flex: 1 1 auto;
+}
+
+mat-toolbar {
+  background-color: $template_color;
+  
+  button {
+    background-color: transparent;
+    padding: 0;
+    min-width: 0;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    line-height: 20px;
+    border: transparent;
+  }
+  mat-icon-button {
+    padding-top: 10px;
+  }
+}
+

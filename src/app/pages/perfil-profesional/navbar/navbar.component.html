@@ -1,0 +1,43 @@
+<nav class="navbar navbar-expand-lg navbar-light fixed-top">
+    <div class="container">
+        <a href="http://www.fondointeractivodenegocios.com">
+            <div class="navbar-brand">
+                <img src="assets/images/logo/logo_fondo.png" aling="left" alt="" />
+                <aside class="fin">
+                    <span>
+                        <div>Fondo Interactivo de Negocios</div>
+                    </span>
+                </aside>
+            </div>
+        </a>
+
+        <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+        >
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ bUrl }}" fragmente="team">Regresar</a>
+                </li>
+                <li class="nav-item" [class.active]="itemActive=='info'">
+                    <a class="nav-link" (click)="goTo('info')"  href="{{pathName}}#info" fragmente="info">Información Personal</a>
+                </li>
+                <li class="nav-item" [class.active]="itemActive=='experiencia'">
+                    <a class="nav-link" (click)="goTo('experiencia')"  href="{{pathName}}#experiencia" fragmente="experiencia">Experiencia Laboral</a>
+                </li>
+                <li class="nav-item" [class.active]="itemActive=='formacion'">
+                    <a class="nav-link" (click)="goTo('formacion')"  href="{{pathName}}#formacion" fragmente="formacion">Formación Académica</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>

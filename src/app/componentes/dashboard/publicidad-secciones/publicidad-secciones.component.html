@@ -1,0 +1,45 @@
+
+<form action="" [formGroup]="seccionForm" class="contact-form">
+
+    <div mat-dialog-title>
+        <h2 class="dialog-preview-course">{{title}}</h2>
+    </div>
+    <div mat-dialog-content>
+      <div class="row pb-2">
+          <div class="col-md-12">
+              <div class="form-control-admin">
+                  <label>Seccion</label>
+                  <input type="hidden" formControlName="id" class="form-control">
+                  <input type="text" formControlName="seccion" class="form-control">
+              </div>
+          </div>
+      </div>
+      <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="form-control-admin">
+                <label for="pagina">Pagina</label>
+                <input type="text" id="pagina" matInput class="form-control" formControlName="pagina"  [matAutocomplete]="autoPage">
+                <mat-autocomplete #autoPage="matAutocomplete" [displayWith]="displayFnPage">
+                    <mat-option value="null">Seleccion Pagina</mat-option>
+                    <mat-option *ngFor="let menuPage of filteredPage | async" [value]="menuPage">
+                        {{menuPage.pagina}}
+                    </mat-option>
+                </mat-autocomplete>
+            </div>
+        </div>
+      </div>
+      <div class="row pb-2">
+        <div class="col">
+          <div class="form-control-admin">
+            <label for="estatus" class="pr-3">Estatus</label>
+            <input type="checkbox" name="estatus" formControlName="estatus" id="estatus">
+        </div>
+      </div>
+      </div>
+    </div>
+    <div mat-dialog-actions align="center">
+        <button *ngIf="!new" type="submit" (click) = 'save()'  class="btn btn-fin">Actualizar</button>
+        <button *ngIf="new" type="submit" (click) = 'addPage()'  class="btn btn-fin">Guardar</button>
+        <button type="submit" (click) = 'close()'  class="btn btn-fin">Cerrar</button>
+    </div>
+</form>

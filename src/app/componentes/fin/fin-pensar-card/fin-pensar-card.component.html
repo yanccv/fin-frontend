@@ -1,0 +1,7 @@
+  <div class="card">
+    <div class="card-body">
+      <i class="bi {{cardInfo.icon}}"></i>
+      <h5 class="card-title">{{cardInfo.title}}</h5>
+      <p class="card-text" [innerHTML]="sanitizer.bypassSecurityTrustHtml(this.cardInfo.body)"></p>
+    </div>
+  </div>

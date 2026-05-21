@@ -1,0 +1,55 @@
+<div mat-dialog-title>
+    <h2 class="dialog-preview-course">
+        {{ data.session.name }} ({{ data.category.name }})
+    </h2>
+    <h4 class="dialog-preview-course">
+        <span *ngIf="data.session.access_start_date!; empty"
+            ><strong>Inicia: </strong
+            >{{
+                data.session.access_start_date | date : 'dd/MM/YYYY'
+            }}
+            -</span
+        >
+        <span *ngIf="data['session'].access_end_date!; empty"
+            ><strong> Finaliza: </strong
+            >{{ data['session'].access_end_date | date : 'dd/MM/YYYY' }}</span
+        >
+    </h4>
+</div>
+<div mat-dialog-content>
+    <mat-accordion>
+        <mat-expansion-panel *ngFor="let course of data.courses; let i = index">
+            <mat-expansion-panel-header>
+                <mat-panel-title>
+                    {{ course.title }}
+                </mat-panel-title>
+            </mat-expansion-panel-header>
+            <div *ngFor="let courseInfo of course.info; let i = index" class="info">
+                <h3>{{ courseInfo.title }}</h3>
+                <p [innerHtml]="sanitizer.bypassSecurityTrustHtml(courseInfo.content)"></p>
+            </div>
+        </mat-expansion-panel>
+    </mat-accordion>
+</div>
+<div mat-dialog-actions>
+    <div class="col align-items-end">
+        <div class="row text-center">
+            <div class="col-6">
+                <a
+                    (click)="registerDialog()"
+
+                    target="_blank"
+                    class="btn btn-primary btn-fin"
+                    data-toggle="modal"
+                    data-target="#staticBackdrop"
+                    [mat-dialog-close]="true"
+                    >Inscribirme</a
+                >
+
+            </div>
+            <div class="col-6">
+                <a (click)="closeDialog()" class="btn btn-primary btn-fin">Cerrar</a>
+            </div>
+        </div>
+    </div>
+</div>

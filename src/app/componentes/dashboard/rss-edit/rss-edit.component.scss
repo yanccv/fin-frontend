@@ -1,0 +1,17 @@
+@import './../../../../styles-declare.scss';
+.input-group-text {
+  border-top: 1px solid;
+  border-right: 1px solid;
+  border-bottom: 1px solid;
+  border-color: $text_color;
+  height: 1.5rem;
+  transition: $transition;
+  border-radius: 0px 4px 4px 0px;
+}
+
+input {
+  &:focus ~ .input-group-text {
+    transition: $transition;
+    border-color: $color_fin ;
+  }
+}

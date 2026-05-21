@@ -1,0 +1,22 @@
+@import './../../../../styles-declare.scss';
+// ::ng-deep snack-bar-container.done {
+//     background: rgb(65, 252, 134);
+// }
+
+// ::ng-deep snack-bar-container.error {
+//     background: #F44336;
+// }
+
+// ::ng-deep .custom-class .mat-simple-snackbar {
+//   color: green;
+// }
+
+::ng-deep snack-bar-container.snack-bar-done {
+  background-color: rgb(65, 252, 134);
+  color: $text_color;
+}
+
+::ng-deep snack-bar-container.snack-bar-error {
+  background-color: #F44336;
+  color: $color_white;
+}

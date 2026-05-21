@@ -1,0 +1,55 @@
+import { Injectable } from '@angular/core';
+import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor, HttpErrorResponse, HttpResponse } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { AuthService } from "./auth.service";
+import { catchError, tap } from 'rxjs/operators';
+
+@Injectable()
+export class AuthInterceptor implements HttpInterceptor {
+
+  constructor(private _authService: AuthService) {}
+
+  intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
+    let loggedInUser = this._authService.loggedInUserValue;
+    if (loggedInUser) {
+      let token = localStorage.getItem('token');
+      if (token) {
+          request = request.clone({
+              setHeaders: {
+                  Authorization: `Bearer ${token}`
+              }
+          });
+        }
+    }
+    return next.handle(request).pipe(
+      tap(event => {
+        if (event instanceof HttpResponse) {
+          const renewedToken = event.headers.get('X-Renewed-Token');
+          if (renewedToken) {
+            console.log('Token renovado por el backend');
+            localStorage.setItem('token', renewedToken);
+          }
+        }
+      }),
+      catchError((error: HttpErrorResponse) => {
+        console.log('Error Https', error.status);
+
+        if (error.status === 401) {
+          console.log('Error Backend 401');
+          this._authService.logoutUser();
+          // Perform your action for 401 error here
+        }
+        if (error.status === 405 || error.status === 403) {
+          console.log('Error 405');
+          this._authService.logoutUser();
+          // Perform your action for 401 error here
+        }
+        if (error.status === 500) {
+          console.log('Error 500');
+          // Perform your action for 500 error here
+        }
+        return throwError(() => error);
+      })
+    );
+  }
+}

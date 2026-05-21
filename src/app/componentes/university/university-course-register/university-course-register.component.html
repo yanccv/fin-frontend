@@ -1,0 +1,173 @@
+<div mat-dialog-title>
+    <h2 class="dialog-preview-course">
+        {{ data.session.name }} ({{ data.category.name }})
+    </h2>
+</div>
+
+<div mat-dialog-content class="dialog-preview-course">
+    <mat-tab-group>
+        <mat-tab label="Iniciar Sessión">
+          <app-sign-in [dialog]="true" [session]="this.data.session"></app-sign-in>
+        </mat-tab>
+        <mat-tab label="Registrarme ">
+            <form action="" [formGroup]="perfilForm" class="form">
+                <div class="row pb-3">
+                    <div class="col-md-4">
+                      <div class="form-control m-0 p-0">
+                        <label for="dni" class="form-label">DNI</label>
+                        <input type="text" class="form-control" formControlName="dni" id="dni" >
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="form-control m-0 p-0">
+                        <label for="nombres" class="form-label">Nombres</label>
+                        <input type="text" class="form-control" formControlName="nombres" id="nombres" >
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="form-control m-0 p-0">
+                        <label for="apellidos" class="form-label">Apellidos</label>
+                        <input type="text" class="form-control" autocomplete="off" formControlName="apellidos" id="apellidos" >
+                      </div>
+                    </div>
+                </div>
+                <div class="row pb-3">
+                    <div class="col-md-4">
+                      <div class="form-control m-0 p-0">
+                        <label for="correo" class="form-label">Correo electronico</label>
+                        <input type="correo" class="form-control" formControlName="correo" autocomplete="username" id="correo">
+                      </div>
+                    </div>
+
+                    <div class="col-md-4">
+                      <div class="form-control m-0 p-0">
+                        <label for="clave" class="form-label">Contraseña</label>
+                        <input type="password" class="form-control" formControlName="clave" id="clave" autocomplete="current-password">
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="form-control m-0 p-0">
+                        <label for="pais" class="form-label">Pais</label>
+                        <input
+                                type="text"
+                                matInput
+                                class="form-control autocomplete"
+                                formControlName="pais"
+                                id="pais"
+                                [matAutocomplete]="autoPais"
+                                (keyup)="keyEnter($event)"
+                            />
+                            <mat-autocomplete
+                                #autoPais="matAutocomplete"
+                                [displayWith]="displayFnPais"
+                            >
+                                <mat-option
+                                    *ngFor="let pais of filteredPaises | async"
+                                    [value]="pais"
+                                    (click)="reloadCiudades(pais)"
+                                >
+                                    {{ pais.pais }}
+                                </mat-option>
+                            </mat-autocomplete>
+                      </div>
+                    </div>
+                </div>
+
+                <div class="row pb-3">
+                    <div class="col-md-4">
+                      <div class="form-control m-0 p-0">
+                        <label for="ciudad" class="form-label">Ciudad</label>
+                        <input
+                        type="text"
+                        matInput
+                        class="form-control autocomplete"
+                        formControlName="ciudad"
+                        id="ciudad"
+                        [matAutocomplete]="autoCiudad"
+                        />
+                        <mat-autocomplete
+                            #autoCiudad="matAutocomplete"
+                            [displayWith]="displayFnCiudades"
+                        >
+                            <mat-option
+                                *ngFor="
+                                    let ciudad of filteredCiudades | async
+                                "
+                                [value]="ciudad"
+                            >
+                                {{ ciudad.ciudad }}
+                            </mat-option>
+                        </mat-autocomplete>
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="form-control m-0 p-0">
+                        <label for="tmovil" class="form-label">Telefono</label>
+                        <div class="input-group">
+                          <div class="input-group-prepend">
+                              <span
+                                  class="input-group-text"
+                                  id="codigo"
+                                  >{{ cphone }}</span
+                              >
+                          </div>
+                          <input
+                              type="text"
+                              class="form-control"
+                              formControlName="tmovil"
+                              id="tmovil"
+                              placeholder="###-###-#######"
+                          />
+                      </div>
+                      </div>
+                    </div>
+                    <div class="col-md-4">
+                      <div class="form-control m-0 p-0">
+                        <label for="profesion" class="form-label">Profesion</label>
+                        <input
+                        type="text"
+                        matInput
+                        class="form-control autocomplete"
+                        formControlName="profesion"
+                        id="profesion"
+                        [matAutocomplete]="autoProfesion"
+                        />
+                        <mat-autocomplete
+                            #autoProfesion="matAutocomplete"
+                            [displayWith]="displayFnProfesiones"
+                        >
+                            <mat-option
+                                *ngFor="
+                                    let profesion of filteredProfesiones
+                                        | async
+                                "
+                                [value]="profesion"
+                            >
+                                {{ profesion.profesion }}
+                            </mat-option>
+                        </mat-autocomplete>
+                      </div>
+                    </div>
+                </div>
+
+                <div class="col">
+                  <div class="captcha">
+                    <re-captcha [siteKey]="key" formControlName="recaptchaReactive"></re-captcha>
+                  </div>
+                </div>
+
+                <div class="row text-center">
+                    <div class="col-md-12">
+                        <button
+                            type="submit"
+                            class="btn btn-primary btn-fin"
+                            (click)="add()"
+                        >
+                            Registrar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </mat-tab>
+    </mat-tab-group>
+</div>

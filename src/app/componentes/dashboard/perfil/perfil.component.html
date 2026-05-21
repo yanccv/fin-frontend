@@ -1,0 +1,164 @@
+
+<form action="" [formGroup]="perfilForm" class="contact-form">
+    <div mat-dialog-title >
+        <h2 class="dialog-preview-course">Editar Datos</h2>
+    </div>
+    <div mat-dialog-content>
+    <div class="row pb-3">
+        <div class="col-md-4">
+            <div class="form-control-admin">
+                <label for="dni">DNI</label>
+                <input type="hidden" formControlName="id" class="form-control">
+                <input type="text" formControlName="dni" id="dni" class="form-control">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-control-admin">
+                <label for="nombres">Nombres</label>
+                <input type="text" formControlName="nombres" id="nombres" class="form-control">
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="form-control-admin">
+                <label for="apellidos">Apellidos</label>
+                <input type="text" formControlName="apellidos" id="apellidos" class="form-control">
+            </div>
+        </div>
+    </div>
+    <div class="row pb-3">
+        <div class="col-md-4">
+            <div class="form-control-admin">
+                <label for="correo">Correo Electronico</label>
+                <input type="text" formControlName="correo" id="correo" class="form-control" >
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-control-admin">
+                <label for="pais">Pais</label>
+                <input type="text" matInput class="form-control" formControlName="pais" id="pais" [matAutocomplete]="autoPais" (keyup)="keyEnter($event)">
+                <mat-autocomplete #autoPais="matAutocomplete" [displayWith]="displayFnPais">
+                    <mat-option *ngFor="let pais of filteredPaises | async" [value]="pais" (click)="reloadCiudades(pais)">
+                        {{pais.pais}}
+                    </mat-option>
+                </mat-autocomplete>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-control-admin">
+                <label for="ciudad">Ciudad</label>
+                <input type="text" matInput class="form-control" formControlName="ciudad" id="ciudad" [matAutocomplete]="autoCiudad">
+                <mat-autocomplete #autoCiudad="matAutocomplete" [displayWith]="displayFnCiudades">
+                    <mat-option *ngFor="let ciudad of filteredCiudades | async" [value]="ciudad">
+                        {{ciudad.ciudad}}
+                    </mat-option>
+                </mat-autocomplete>
+
+            </div>
+        </div>
+    </div>
+    <div class="row pb-3">
+        <div class="col-md-6">
+            <div class="form-control-admin">
+                <label for="direccion">Direccion</label>
+                <input type="text" formControlName="direccion" id="direccion" class="form-control">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-control-admin">
+                <label for="tfijo">Telefono Fijo</label>
+
+                <div class="input-group">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text p-1" id="codigo">{{cphone}}</span>
+                    </div>
+                    <!-- <input type="text" class="form-control p-1" formControlName="tmovil" placeholder="###-###-#######"> -->
+                    <input type="text" formControlName="tfijo" id="tfijo" class="form-control p-1">
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-control-admin">
+                <label for="tmovil">Telefono</label>
+                <div class="input-group">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text p-1" id="codigo">{{cphone}}</span>
+                    </div>
+                    <input type="text" class="form-control p-1" formControlName="tmovil" id="tmovil" placeholder="###-###-#######">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row pb-3">
+        <div class="col-md-12">
+            <div class="form-control-admin">
+                <label for="profesion">Profesion</label>
+                <input type="text" matInput class="form-control" formControlName="profesion" id="profesion" [matAutocomplete]="autoProfesion">
+                <mat-autocomplete #autoProfesion="matAutocomplete" [displayWith]="displayFnProfesiones">
+                    <mat-option *ngFor="let profesion of filteredProfesiones | async" [value]="profesion">
+                        {{profesion.profesion}}
+                    </mat-option>
+                </mat-autocomplete>
+            </div>
+        </div>
+    </div>
+        <div class="row pb-3">
+        <div class="col-lg-12 col-md-12">
+            <div class="form-control-admin">
+                <label for="soy">Quien Soy (Maximo 470 Caracteres)<span> {{countChars()}}</span></label>
+                <textarea class="form-control" cols="30" rows="4" formControlName="soy" id="soy" #soy></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="row pb-3" *ngIf="closable">
+        <div class="col-md-6">
+            <div class="form-control-admin">
+                <label for="clave">Nueva Clave</label>
+                <div class="input-group">
+                  <input [type]="hidePass ? 'password' : 'text'" formControlName="clave" id="clave" autocomplete="new-password" class="form-control">
+                  <span class="input-group-text" (mousedown)="hidePass = false" (mouseup)="hidePass=true" (mouseout)="hidePass=true" style="cursor:pointer;">
+                    <i class="bi" [ngClass]="hidePass ? 'bi-eye-slash' : 'bi-eye'"></i>
+                  </span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-control-admin">
+                <label for="rclave">Confirmar Clave</label>
+                <div class="input-group">
+                  <input [type]="hideRPass ? 'password' : 'text'" formControlName="rclave" id="rclave" autocomplete="new-password" class="form-control">
+                  <span class="input-group-text" (mousedown)="hideRPass = false" (mouseout)="hideRPass=true" (mouseup)="hideRPass=true" style="cursor:pointer;">
+                    <i class="bi" [ngClass]="hideRPass ? 'bi-eye-slash' : 'bi-eye'"></i>
+                  </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row pb-3" *ngIf="closable">
+        <div class="col-md-6">
+            <div class="form-control-admin">
+                <label>Perfiles</label>
+                <mat-list role="list" class="p-1 m-1" >
+                    <mat-list-item role="listitem" *ngFor="let perfil of listPerfiles" style="cursor: pointer;"  [id]="perfil.id" (click)="activatePerfil(perfil)">{{perfil.perfil}}</mat-list-item>
+                </mat-list>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-control-admin">
+                <label>Perfiles Asociados</label>
+                <mat-list role="list" class="p-1 m-1">
+                    <mat-list-item role="listitem" *ngFor="let perfil of perfilesEnable"  style="cursor: pointer;" [id]="perfil.id" (click)="desactivatePerfil(perfil)">{{perfil.perfil}}</mat-list-item>
+                </mat-list>
+            </div>
+        </div>
+    </div>
+
+    </div>
+    <div mat-dialog-actions class="justify-content-center">
+        <button *ngIf="!new" type="submit" (click) = 'updateInfo()'  class="btn btn-fin">Actualizar</button>
+        <button *ngIf="new" type="submit" (click) = 'addUser()'  class="btn btn-fin">Guardar</button>
+        <button *ngIf="closable" type="submit" (click) = 'close()'  class="btn btn-fin">Cerrar</button>
+    </div>
+</form>
+

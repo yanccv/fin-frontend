@@ -1,0 +1,26 @@
+
+<form action="" [formGroup]="impuestoForm" class="contact-form">
+    <div mat-dialog-title >
+        <h2 class="dialog-preview-course">Impuestos</h2>
+    </div>
+    <div class="row ">
+        <div class="col-md-8">
+            <div class="form-control-admin">
+                <label>Descripcion</label>
+                <input type="text" formControlName="description" class="form-control">
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-control-admin">
+                <label>Tasa</label>
+                <input type="text" #tasa formControlName="tasa" placeholder="0.00" class="form-control" (click)="tasa.select()"  >
+                <input type="hidden" formControlName="id" class="form-control">
+            </div>
+        </div>
+        <div class="col-md-2">
+              <div class="d-flex align-items-end justify-content-end">
+                <button type="button" mat-raised-button class="btn btn-fin" (click)="save()">Guardar</button>
+              </div>
+        </div>
+    </div>
+</form>

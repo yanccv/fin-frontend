@@ -1,0 +1,304 @@
+@import "./styles-declare.scss";
+.section-title {
+	margin-bottom: 60px;
+	// padding-left: 30px;
+    position: relative;
+
+    &::before, &::after {
+        content: '';
+        position: absolute;
+        width: 3px;
+        height: 100%;
+        left: 10px;
+        top: 0;
+        background: $color_fin;
+        transition: $transition;
+    }
+    &::after {
+        left: 0;
+        height: 50%;
+    }
+    &:hover::before {
+        height: 50%;
+    }
+    &:hover::after {
+        height: 100%;
+    }
+    h2 {
+        margin-bottom: 20px;
+        font: {
+            size: 40px;
+            weight: 400;
+        }
+        span {
+            color: $color_fin;
+            font-weight: 600;
+        }
+    }
+    p {
+        max-width: 635px;
+        margin-top: -7px;
+        color: $text_color;
+    }
+    h4 {
+        color: $color_fin;
+        margin-bottom: 14px;
+        text-transform: capitalize;
+        font: {
+            size: 17px;
+            weight: 400;
+        }
+    }
+}
+
+p {
+  color: $text_color;
+  line-height: 1.8;
+  font-size: .97rem;
+}
+
+/*
+* Menus de Navegacion
+*/
+
+.navbar, .navbar-expand  {
+  height: 90px;
+  animation: main-bg linear both;
+  animation-timeline: scroll(root);
+  animation-range: 0 90vh;
+}
+
+.navbar-brand {
+  display: ruby;
+  max-width: 250px;
+  color: $menu_font_color;
+  font-size: .8rem;
+  font-weight: bold;
+  aside {
+    vertical-align: middle;
+    div:first-child {
+      font-size: .9rem;
+    }
+  }
+}
+
+.navbar-toggler {
+  border-color: $menu_font_color;
+}
+
+.navbar-toggler-icon {
+  background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='rgba(255, 255, 255, 1)' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+}
+
+.bg-dark {
+  background-color: rgba(44, 49, 60, 0)!important;
+}
+.navbar-collapse {
+  color: $menu_font_color;
+}
+
+.navbar {
+
+  .navbar-nav {
+    .nav-item {
+      padding: {
+        right: 5px;
+        left: 5px;
+        top: 0;
+        bottom: 0;
+      };
+      .nav-link {
+        font: $menu_font_family16;
+        color: $menu_font_color;
+        font-weight: bold;
+        font-size: .9rem;
+        position: relative;
+        transition: $transition;
+        padding: 0px;
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          bottom: 0;
+          width: 100%;
+          height: 2px;
+          background-color: $color_fin;
+          transition: $transition;
+          transform: scaleX(0);
+        }
+        .active, &.show, &:hover, &:focus {
+          color: $color_fin;
+          &::before {
+              transform: scaleX(1);
+          }
+        }
+
+      }
+    }
+    .active, &.show {
+      .nav-link {
+          color: $color_fin;
+          &::before {
+            transform: scaleX(1);
+          }
+      }
+    }
+  }
+}
+
+.goTop {
+  width: 45px;
+  height: 50px;
+  position: fixed;
+  bottom: -0.4vh;
+  right: 2vh;
+  border-radius: 5px;
+  background-color: $color_fin;
+  text-align: center;
+  animation: goTop linear both;
+  animation-timeline: scroll(root);
+  animation-range: 0 90vh;
+  z-index: 5;
+  i {
+    position: relative;
+    font-size: 1.8rem;
+    color: $color_white;
+    top:5px;
+    &:hover {
+      font-weight: bolder;
+    }
+  }
+}
+
+
+/* esta clase puede afectar la visualizacion de otros iconos */
+i.cliked {
+  cursor: pointer;
+  padding: 4px;
+  font-size: 1.5rem;
+  &:hover {
+    background-color: $color_fin;
+    transition: $transition;
+    border-radius: 5px;
+    color: $color_white;
+  }
+}
+.bi {
+  font-weight: bolder;
+  animation-duration: .2s;
+  &:hover {
+    animation: up linear both;
+    animation-duration: .2s;
+  }
+}
+
+
+/*
+.list-icon-ordens {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+  */
+
+@keyframes main-bg {
+  to {
+    background-color: rgb(44, 49, 60, 1);
+    color: white;
+  }
+}
+
+@keyframes goTop {
+  from {
+    bottom: -8vh;
+  }
+}
+
+@keyframes up {
+  to {
+    top: -5px;
+  }
+}
+
+.about-video {
+  position: relative;
+  img {
+    width: 100%;
+  }
+  .video-btn {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      text-align: center;
+      transform: translateY(-50%);
+
+      a {
+          position: relative;
+          display: inline-block;
+          width: 90px;
+          height: 90px;
+          line-height: 92px;
+          background-color: $color_white;
+          border-radius: 50%;
+          color: $color_fin;
+          z-index: 1;
+          font-size: 35px;
+
+          &::after, &::before {
+              content: '';
+              display: block;
+              position: absolute;
+              top: 0;
+              right: 0;
+              z-index: -1;
+              bottom: 0;
+              left: 0;
+              border-radius: 50%;
+              border: 1px solid $color_white;
+          }
+          &::before {
+              animation: ripple 2s linear infinite
+          }
+          &::after {
+              animation: ripple 2s linear 1s infinite
+          }
+          &:hover, &:focus {
+              background-color: $color_fin;
+              color: $color_white;
+          }
+      }
+  }
+}
+
+section {
+  h2 {
+    font-size: 1.8rem;
+    span {
+      color: $color_fin;
+    }
+  }
+}
+
+.captcha {
+  width: 302px;
+  height: 75px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 20px;
+}
+
+h2.dialog-preview-course {
+  font-size: 1.4rem !important;
+}
+
+
+/* Neutraliza scroll horizontal en modales por margenes negativos de Bootstrap */
+.mat-mdc-dialog-content .row,
+.mat-mdc-dialog-actions .row {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/*Style para los Carousel */
+
+

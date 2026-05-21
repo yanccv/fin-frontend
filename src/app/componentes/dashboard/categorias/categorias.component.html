@@ -1,0 +1,31 @@
+<form [formGroup]="categoriaForm" class="contact-form">
+    <div mat-dialog-title>
+        <h2 class="dialog-preview-course">{{ title }}</h2>
+    </div>
+
+    <div mat-dialog-content>
+        <input type="hidden" formControlName="id">
+        
+        <div class="row pb-2">
+            <div class="col-md-12">
+                <div class="form-control-admin">
+                    <label for="categoria">Categoría</label>
+                    <input id="categoria" type="text" formControlName="categoria" class="form-control">
+                </div>
+            </div>
+        </div>
+
+        <div class="row pb-2">
+            <div class="col">
+                <div class="form-control-admin">
+                    <mat-checkbox formControlName="estatus">Activo</mat-checkbox>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div mat-dialog-actions class="col-lg-12 col-md-12 text-center">
+        <button type="button" (click)="save()" class="btn btn-fin">{{ isNew ? 'Guardar' : 'Actualizar' }}</button>
+        <button type="button" (click)="close()" class="btn btn-fin">Cancelar</button>
+    </div>
+</form>

@@ -1,0 +1,25 @@
+<form [formGroup]="loginForm" class="form">
+    <div class="col-lg-12 col-md-12">
+        <div class="form-control">
+            <label for="emailLogin">Dirección de Correo</label>
+            <input type="text" formControlName="email" id="emailLogin" autocomplete="username" class="form-control">
+        </div>
+    </div>
+    <div class="col-lg-12 col-md-12">
+        <div class="form-control">
+            <label for="passLogin">Clave</label>
+            <input type="password" formControlName="pass" id="passLogin" autocomplete="current-password" class="form-control">
+        </div>
+    </div>
+    <div class="col-lg-12 col-md-12">
+      <div class="captcha">
+        <re-captcha #captchaRef [siteKey]="siteKey" formControlName="recaptchaReactive"></re-captcha>
+      </div>
+    </div>
+
+    <div class="col-lg-12 col-md-12 text-center">
+        <button type="submit" class="btn btn-primary btn-fin">Recuperar Clave</button>
+        &nbsp;
+        <button type="submit" (click)= 'login()' class="btn btn-primary btn-fin">Entrar</button>
+    </div>
+</form>

@@ -1,0 +1,97 @@
+<!-- <mat-form-field>
+    <div class="row pb-2">
+        <div class="col-md-10">
+            <mat-label>Buscar</mat-label>
+            <input matInput (keyup)="applyFilter($event)" placeholder="Parametro de Busqueda" #input>
+        </div>
+        <div class="col-md-2 text-right"><a (click)="addMenu()" class="btn btn-primary btn-fin">Agregar</a></div>
+    </div>
+
+</mat-form-field> -->
+<h4>Listado de Menus</h4>
+<div class="d-flex justify-content-end pb-2">
+  <a (click)="addMenu()" class="btn btn-fin">Agregar</a>
+    <!-- <div class="col-md-12 "></div> -->
+</div>
+
+<div class="mat-elevation-z8" *ngIf="menuInfo">
+    <table mat-table [dataSource]="menuInfo" matSort>
+
+        <!-- ID Column -->
+        <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef> ID </th>
+        <td mat-cell *matCellDef="let row"> {{row.id}} </td>
+        </ng-container>
+
+        <!--Padre Column -->
+        <ng-container matColumnDef="menu">
+            <th mat-header-cell *matHeaderCellDef> Menu </th>
+            <td mat-cell *matCellDef="let row"> {{showMenu(row)}} </td>
+        </ng-container>
+
+        <!-- Caption Column -->
+        <ng-container matColumnDef="caption">
+            <th mat-header-cell *matHeaderCellDef> SubMenu </th>
+            <td mat-cell *matCellDef="let row"> {{showSubMenu(row)}} </td>
+        </ng-container>
+
+        <!-- Link Column -->
+        <ng-container matColumnDef="link">
+            <th mat-header-cell *matHeaderCellDef> Link </th>
+            <td mat-cell *matCellDef="let row"> {{row.link}} </td>
+        </ng-container>
+
+        <!-- Target Column -->
+        <ng-container matColumnDef="target">
+            <th mat-header-cell *matHeaderCellDef> Target </th>
+            <td mat-cell *matCellDef="let row"> {{row.target}} </td>
+        </ng-container>
+
+          <!-- Permisos Column -->
+        <ng-container matColumnDef="permisos">
+            <th mat-header-cell *matHeaderCellDef class="text-center"> Permisos </th>
+            <td mat-cell *matCellDef="let row" class="text-center">
+              <mat-icon *ngFor="let permission of row.permisos | showPermissions" aria-hidden="false" aria-label="icon" [matTooltip]="permission.key" matTooltipPosition="above">{{permission.key}}</mat-icon>
+            </td>
+        </ng-container>
+
+
+        <!-- Orden Column -->
+        <ng-container matColumnDef="orden">
+            <th mat-header-cell *matHeaderCellDef class="text-center"> Orden </th>
+            <td mat-cell *matCellDef="let row" class="text-center"> {{showOrdenMenu(row)}} </td>
+        </ng-container>
+
+        <!-- OrdenSM Column -->
+        <ng-container matColumnDef="ordensm">
+            <th mat-header-cell *matHeaderCellDef class="text-center"> Orden Sub Menus </th>
+            <td mat-cell *matCellDef="let row" class="text-center"> {{showOrdenSubMenu(row)}}</td>
+        </ng-container>
+
+        <!-- End Date Column -->
+        <ng-container matColumnDef="actionlg">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let row">
+              <div class="list-icons">
+                <div class="list-icon-actions">
+                    <i class="bi bi-pencil cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Editar Menu" (click)="editMenu(row)"></i>
+                    <i class="bi bi-chevron-bar-up cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Colocar primero" (click)="move(row, 'top')"></i>
+                    <i class="bi bi-chevron-up cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Subir" (click)="move(row, 'up')"></i>
+                    <i class="bi bi-chevron-down cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Bajar" (click)="move(row, 'down')"></i>
+                    <i class="bi bi-chevron-bar-down cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Colocar ultimo" (click)="move(row, 'bottom')"></i>
+                </div>
+              </div>
+            </td>
+        </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+      <!-- Row shown when there is no matching data. -->
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="4">No data matching the filter </td>
+      </tr>
+    </table>
+
+    <!-- <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]"></mat-paginator> -->
+</div>
