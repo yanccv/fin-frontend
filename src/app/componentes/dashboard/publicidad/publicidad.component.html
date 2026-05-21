@@ -112,11 +112,11 @@
     </div>
   </form>
 </div>
-<div class="col-lg-12 col-md-12 text-center" *ngIf="!isSaved">
+<div mat-dialog-actions align="center" *ngIf="!isSaved">
   <button mat-button  (click)="save()" class="btn btn-fin">Guardar</button>
   <button *ngIf="dialog" mat-button (click)="onNoClick()" class="btn btn-fin">Cancelar</button>
 </div>
-<div class="row justify-content-md-center" *ngIf="isSaved && !edit">
+<div mat-dialog-actions align="center" *ngIf="isSaved && !edit">
     <div class="col-md-3 ">
         <ngx-paypal class="m-2 paypal" [config]="payPalConfig"></ngx-paypal>
         <button *ngIf="dialog" mat-button (click)="onNoClick()" class="btn btn-fin">Cancelar</button>
