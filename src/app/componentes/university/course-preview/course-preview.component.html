@@ -4,12 +4,13 @@
     </div>
     <course-preview-search></course-preview-search>
     <div class="cards">
+        @for (item of publishSession; track $index) {
         <course-preview-cards
-            *ngFor="let item of publishSession"
             [image]="item.session.image"
             [costo]="item.session.costo"
             [moneda]="monedaDefault"
             [sesion]="getSessionPreview(item.session)"
         ></course-preview-cards>
+        }
     </div>
 </div>

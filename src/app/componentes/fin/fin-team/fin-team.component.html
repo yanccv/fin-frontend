@@ -7,8 +7,8 @@
     <p>Conformado por profesionales de tercero, cuarto y quinto nivel, con amplia y reconocida experiencia en gestión en diferentes áreas vitales para tu negocio. Con nuestro conocimiento, experiencia y valores fundamentales, hacemos posible lo que parece imposible. Descubre cómo podemos ayudarte a alcanzar tus objetivos empresariales y agenda una cita con nuestro equipo de expertos hoy mismo.</p>
   </div>
   <owl-carousel-o [options]="customOptions">
-    <ng-container *ngFor="let asesor of asesoresList; let i = index">
-      <ng-template carouselSlide [id]="asesor.foto!" class="ps-2 pe-2">
+    @for (asesor of asesoresList; track $index; let i = $index) {
+    <ng-template carouselSlide [id]="asesor.foto!" class="ps-2 pe-2">
         <div class="single-team-box">
           <div class="image">
               <img
@@ -25,12 +25,14 @@
           </div>
           <div class="social">
               <ul class="ps-0">
-                  <li *ngFor="let rsocial of asesor.rsociales">
+                  @for (rsocial of asesor.rsociales; track $index) {
+                  <li>
                       <a
                           [href]="rsocial.url.url"
                           target="_blank"
                       ><i class="bi {{rsocial.icon}} icon-card"></i></a>
                   </li>
+                  }
                   <li>
                       <a
                           (click)="goPerfilProfesional(asesor.id)" style="cursor: pointer;"
@@ -40,6 +42,6 @@
           </div>
         </div>
       </ng-template>
-    </ng-container>
+    }
   </owl-carousel-o>
 </section>

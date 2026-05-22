@@ -28,13 +28,13 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{{ bUrl }}" fragmente="team">Regresar</a>
                 </li>
-                <li class="nav-item" [class.active]="itemActive=='info'">
+                <li class="nav-item" [class.active]="itemActive==='info'">
                     <a class="nav-link" (click)="goTo('info')"  href="{{pathName}}#info" fragmente="info">Información Personal</a>
                 </li>
-                <li class="nav-item" [class.active]="itemActive=='experiencia'">
+                <li class="nav-item" [class.active]="itemActive==='experiencia'">
                     <a class="nav-link" (click)="goTo('experiencia')"  href="{{pathName}}#experiencia" fragmente="experiencia">Experiencia Laboral</a>
                 </li>
-                <li class="nav-item" [class.active]="itemActive=='formacion'">
+                <li class="nav-item" [class.active]="itemActive==='formacion'">
                     <a class="nav-link" (click)="goTo('formacion')"  href="{{pathName}}#formacion" fragmente="formacion">Formación Académica</a>
                 </li>
             </ul>

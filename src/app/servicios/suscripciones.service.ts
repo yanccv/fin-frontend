@@ -1,30 +1,36 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { environment } from './../../environments/environment';
 import { RestApi } from '../interfaces/common/rest-api';
-import { catchError, retry, map } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
+import { handleError } from '@utils/error-handler';
 
 
 @Injectable({
   providedIn: 'root'
 })
 export class SuscripcionesService {
-  private url: string = 'suscripciones';
-  constructor(private _http: HttpClient) { }
+  private _http = inject(HttpClient);
+
+  private url = 'suscripciones';
 
   /**
    * agrega correo para subscripción
    */
-  registerMail(form: any) {
-    let apiURL = `${environment.backendApiUrl}${this.url}`;
-    return this._http.post<any>(`${apiURL}/add`, JSON.stringify(form))
-    .pipe(map(response=> {
-      console.log('respuesta registerMail subscribe ', response);
-      if (response.success) {
-        console.log('sessionService registerMail subscribe',response);
-      }
-      return response;
-    }));
+  registerMail(form: unknown) {
+    const apiURL = `${environment.backendApiUrl}${this.url}`;
+    return this._http.post<RestApi>(`${apiURL}/add`, form)
+    .pipe(
+      map(response => {
+        console.log('respuesta registerMail subscribe ', response);
+        if (response.success) {
+          console.log('sessionService registerMail subscribe',response);
+        }
+        return response;
+      }),
+      catchError(handleError)
+    );
   }
+
+
 }

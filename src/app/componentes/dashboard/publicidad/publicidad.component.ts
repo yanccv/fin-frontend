@@ -1,12 +1,13 @@
-import { Component, Inject, OnInit, ViewChild, ElementRef, Optional } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, DestroyRef, inject, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Publicidad } from '@interfaces/publicity/publicidad';
 import { PublicidadService } from '@servicios/publicidad.service';
 import { CategoriasService } from '@servicios/categorias.service';
 import { SubcategoriasService } from '@servicios/subcategorias.service';
 import { PublicidadPrecioService } from '@servicios/publicidad-precio.service';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Categoria } from '@interfaces/categoria/categoria';
 import { Subcategoria } from '@interfaces/categoria/subcategoria';
 import { PublicidadPrecioFormateado } from '@interfaces/publicity/publicidad-precio';
@@ -16,8 +17,7 @@ import { SnackBarComponent } from '@componentes/common/snack-bar/snack-bar.compo
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { environment } from '@entornos/environment';
 import { CustonValidator } from '@utils/custon-validators';
-import { MatAutocomplete } from '@angular/material/autocomplete';
-import { IPayPalConfig, ICreateOrderRequest } from 'ngx-paypal';
+import { IPayPalConfig } from 'ngx-paypal';
 import { PaymentService } from '@servicios/payment.service';
 
 @Component({
@@ -26,16 +26,26 @@ import { PaymentService } from '@servicios/payment.service';
   styleUrls: ['./publicidad.component.scss']
 })
 export class PublicidadComponent implements OnInit {
+  private _fb = inject(FormBuilder);
+  private _publicidadService = inject(PublicidadService);
+  private _categoriasService = inject(CategoriasService);
+  private _subcategoriasService = inject(SubcategoriasService);
+  private _publicidadPrecioService = inject(PublicidadPrecioService);
+  private _snackBar = inject(MatSnackBar);
+  private _payService = inject(PaymentService);
+  dialogRef = inject<MatDialogRef<PublicidadComponent>>(MatDialogRef, { optional: true });
+  data = inject<Publicidad>(MAT_DIALOG_DATA, { optional: true });
+
   @ViewChild('fileInput') fileInput!: ElementRef;
   @ViewChild('previewContainer') previewContainer!: ElementRef;
 
   public selectedFiles: File[] = [];
   public selectedPrice!: PublicidadPrecioFormateado;
-  public previews: any[] = [];
-  public invalidFiles: any[] = [];
-  public form!: UntypedFormGroup;
-  public edit: boolean = false;
-  public dialog: boolean = false;
+  public previews: string[] = [];
+  public invalidFiles: { file: File; error: string }[] = [];
+  public form!: FormGroup;
+  public edit = false;
+  public dialog = false;
 
   public dataTypePublicity!: string;
 
@@ -52,8 +62,9 @@ export class PublicidadComponent implements OnInit {
   private isBackspaceSubCategoria = false;
   public isSaved = false;
   public payPalConfig!: IPayPalConfig;
+  private destroyRef = inject(DestroyRef);
 
-  public fields : Array < Object > = [
+  public fields : object[] = [
       {   field: 'titulo',        alias: 'Titulo' },
       {   field: 'subtitulo',     alias: 'Subtitulo' },
       {   field: 'info',          alias: 'Informacion' },
@@ -68,20 +79,9 @@ export class PublicidadComponent implements OnInit {
 
   public itemPublicidadAdds: Publicidad[] = [];
 
-  constructor(
-    private _fb: UntypedFormBuilder,
-    private _publicidadService: PublicidadService,
-    private _categoriasService: CategoriasService,
-    private _subcategoriasService: SubcategoriasService,
-    private _publicidadPrecioService: PublicidadPrecioService,
-    private _snackBar : MatSnackBar,
-    private _payService: PaymentService,
-    @Optional() public dialogRef: MatDialogRef<PublicidadComponent>,
-    @Optional() @Inject(MAT_DIALOG_DATA) public data: Publicidad
-  ) {
-    if (this.dialogRef) {
-      this.dialog = true;
-    }
+  constructor() {
+    const data = this.data;
+
     console.log({dialogRef: this.dialogRef, typeofDialogRef: typeof this.dialogRef});
 
     console.log({data:data});
@@ -98,7 +98,7 @@ export class PublicidadComponent implements OnInit {
     }
     this.updateConditionalValidators();
 
-    this.form.get('idppublicidad')?.valueChanges.subscribe(idppublicidad => {
+    this.form.get('idppublicidad')?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(idppublicidad => {
       console.log({idp:this.form.get('idppublicidad')?.value});
 
       if (idppublicidad !== null  && typeof idppublicidad === 'object') {
@@ -112,12 +112,13 @@ export class PublicidadComponent implements OnInit {
         }
         this.updateConditionalValidators();
       } else {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         this.selectedPrice = null as any;
       }
 
     });
 
-    this.form.get('idcategoria')?.valueChanges.subscribe(idcategoria => {
+    this.form.get('idcategoria')?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(idcategoria => {
 
       if (idcategoria !== null && idcategoria !== undefined && typeof idcategoria === 'object') {
         this._subcategoriasService.getByCategoria(idcategoria.id)
@@ -193,8 +194,8 @@ export class PublicidadComponent implements OnInit {
   loadDropdownData() {
     this._categoriasService.list().subscribe((res) => {
       this.categoryList = res.data;
-      if (this.edit && this.data.idsubcategoria?.idcategoria) {
-        const categoryAux = this.categoryList.find(cat => cat.id === this.data.idsubcategoria.idcategoria);
+      if (this.edit && this.data?.idsubcategoria?.idcategoria) {
+        const categoryAux = this.categoryList.find(cat => cat.id === this.data?.idsubcategoria?.idcategoria);
         this.setCategoria(categoryAux!);
       }
       this.filteredCategory$ = this.form.get('idcategoria')!.valueChanges
@@ -214,7 +215,7 @@ export class PublicidadComponent implements OnInit {
     });
     this._publicidadPrecioService.listFormatted().subscribe((res) => {
       this.priceList = res.data;
-      this.filteredPrice$ = this.form.get('idppublicidad')!.valueChanges.pipe(startWith(''), map(value => (typeof value === 'string' ? value : value.caption)), map(pp => (pp ? this._filterPrice(pp) : this.priceList.slice())),);
+      this.filteredPrice$ = this.form.get('idppublicidad')!.valueChanges.pipe(startWith(''), map(value => (typeof value === 'string' ? value : value?.caption ?? '')), map(pp => (pp ? this._filterPrice(pp) : this.priceList.slice())),);
     });
   }
 
@@ -275,16 +276,16 @@ export class PublicidadComponent implements OnInit {
     return this.priceList.filter(option => option.descripcion.toLowerCase().includes(filterValue));
   }
 
-  async onFileSelected(event: any): Promise<void> {
-    const files = Array.from(event.target.files) as File[];
-    // this.previews = [];
+  async onFileSelected(event: Event): Promise<void> {
+    const target = event.target as HTMLInputElement;
+    const files = Array.from(target.files ?? []) as File[];
     this.invalidFiles = [];
     const errorMessages: string[] = [];
 
     if (!this.selectedPrice) {
       this.openSnackBar([`Debe seleccionar un precio de publicidad.`], 'snack-bar-error');
       this.selectedFiles = [];
-      event.target.value = '';
+      target.value = '';
       return;
     }
 
@@ -293,7 +294,7 @@ export class PublicidadComponent implements OnInit {
       errorMessages.push(`No puede seleccionar más de ${this.selectedPrice.maxfiles} archivos.`);
       this.selectedFiles = [];
       this.openSnackBar(errorMessages, 'snack-bar-error');
-      event.target.value = '';
+      target.value = '';
       return;
     }
 
@@ -348,7 +349,7 @@ export class PublicidadComponent implements OnInit {
     if (errorMessages.length > 0) {
       this.selectedFiles = [];
       this.previews = [];
-      event.target.value = '';
+      target.value = '';
       this.openSnackBar(errorMessages, 'snack-bar-error');
       return;
     }
@@ -361,8 +362,8 @@ export class PublicidadComponent implements OnInit {
 
     for (const file of this.selectedFiles) {
       const reader = new FileReader();
-      reader.onload = (e: any) => {
-        this.previews.push(e.target.result);
+      reader.onload = (e: ProgressEvent<FileReader>) => {
+        this.previews.push(e.target?.result as string);
         console.log({preview: this.previews});
 
       };
@@ -375,7 +376,7 @@ export class PublicidadComponent implements OnInit {
   }
 
   loadImages() {
-    if (this.data.imagen && this.data.imagen.length > 0) {
+    if (this.data?.imagen && this.data.imagen.length > 0) {
           this.previews = this.data.imagen
       .split(',')
       .map(url => environment.backendApiUrl + url.trim())
@@ -385,7 +386,7 @@ export class PublicidadComponent implements OnInit {
     }
   }
 
-  removeFile(index: number, preview: any): void {
+  removeFile(index: number, preview: string): void {
     if (this.edit) {
       const image = this.form.get('imagen')!.value;
       const newImage = image.replace(preview.replace(environment.backendApiUrl, ''), '').replace(/(^,)|(,$)/g, '');
@@ -401,8 +402,8 @@ export class PublicidadComponent implements OnInit {
 
   save() {
     if (this.form.invalid) {
-      let errors = calculateErrors(this.form, this.fields);
-      this.openSnackBar(errors, 'snack-bar-error');
+      const errors = calculateErrors(this.form, this.fields);
+      this.openSnackBar(errors.map(e => e.message), 'snack-bar-error');
       return;
     }
 
@@ -414,12 +415,12 @@ export class PublicidadComponent implements OnInit {
           if (this.selectedFiles.length > 0) {
             this._publicidadService.uploadFiles(publicidadId, this.selectedFiles).subscribe(
               (uploadRes) => {
-                this.openSnackBar([res.message, uploadRes.message], 'snack-bar-done');
+                this.openSnackBar([...(res.message ?? []), ...(uploadRes.message ?? [])], 'snack-bar-done');
                 res.data.imagen = uploadRes.data.imagen;
               }
             );
           } else {
-            this.openSnackBar([res.message], 'snack-bar-done');
+            this.openSnackBar(res.message, 'snack-bar-done');
             console.log({uploadRetorno: { ...res }});
           }
 
@@ -429,22 +430,21 @@ export class PublicidadComponent implements OnInit {
           }
           this.clearForm();
         } else {
-          this.openSnackBar([res.message], 'error');
-          // this.dialogRef.close(res);
+          this.openSnackBar(res.message, 'error');
         }
       }
     );
   }
 
   onNoClick(): void {
-    this.dialogRef.close(this.itemPublicidadAdds);
+    this.dialogRef?.close(this.itemPublicidadAdds);
   }
 
   /**
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message : any[], classcss : string) {
+  openSnackBar(message : string[] | undefined, classcss : string) {
     console.log({openSnackBar: message});
 
       this._snackBar.openFromComponent(SnackBarComponent, {

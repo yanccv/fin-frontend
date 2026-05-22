@@ -7,10 +7,8 @@ import { InformacionPersonalComponent } from './informacion-personal/informacion
 import { MatIconModule } from '@angular/material/icon';
 import { ExperienciaLaboralComponent } from './experiencia-laboral/experiencia-laboral.component';
 import { FormacionAcademicaComponent } from './formacion-academica/formacion-academica.component';
-import { AgendarComponent } from './agendar/agendar.component';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { ReactiveFormsModule } from '@angular/forms';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDialogModule } from '@angular/material/dialog';
 import { CarouselModule } from 'ngx-owl-carousel-o';
@@ -24,7 +22,6 @@ import { SharedModule } from '../../modules/shared.module';
         InformacionPersonalComponent,
         ExperienciaLaboralComponent,
         FormacionAcademicaComponent,
-        AgendarComponent,
     ],
     // schemas: [CUSTOM_ELEMENTS_SCHEMA],
     imports: [
@@ -32,7 +29,6 @@ import { SharedModule } from '../../modules/shared.module';
         MatIconModule,
         MatSnackBarModule,
         ReactiveFormsModule,
-        MatAutocompleteModule,
         MatSelectModule,
         MatDialogModule,
         CarouselModule,

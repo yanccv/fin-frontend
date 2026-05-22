@@ -1,38 +1,40 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 
-import { Observable, of, throwError } from 'rxjs';
-import { catchError, retry, map } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { RestApi } from '../interfaces/common/rest-api';
+import { handleError } from '@utils/error-handler';
 
 @Injectable({
   providedIn: 'root'
 })
 export class MenusService {
-  private url: string = 'menu/';
-  constructor(private _http: HttpClient) { }
+  private _http = inject(HttpClient);
+
+  private url = 'menu/';
 
   list(): Observable<RestApi> {
-    let apiURL = `${environment.backendApiUrl}${this.url}list`;
+    const apiURL = `${environment.backendApiUrl}${this.url}list`;
     return this._http.get<RestApi>(apiURL)
     .pipe(
-      catchError(this.handleError)
+      catchError(handleError)
     );
   }
 
   listByUser(id: number): Observable<RestApi> {
-    let apiURL = `${environment.backendApiUrl}${this.url}listByUser/${id}`;
+    const apiURL = `${environment.backendApiUrl}${this.url}listByUser/${id}`;
     return this._http.get<RestApi>(apiURL)
     .pipe(
-      catchError(this.handleError)
+      catchError(handleError)
     );
   }
 
 
-  save(form:any, type: string) {
-    let apiURL = type === 'New' ? `${environment.backendApiUrl}${this.url}add` : `${environment.backendApiUrl}${this.url}edit`;
-    return this._http.post<any>(`${apiURL}`, JSON.stringify(form))
+  save(form:Record<string, unknown>, type: string) {
+    const apiURL = type === 'New' ? `${environment.backendApiUrl}${this.url}add` : `${environment.backendApiUrl}${this.url}edit`;
+    return this._http.post<RestApi>(`${apiURL}`, form)
     .pipe(map(response=> {
       console.log('respuesta add menus ', response);
       if (response.success) {
@@ -43,8 +45,8 @@ export class MenusService {
   }
 
   move(id:number, type:string) {
-    let apiURL = `${environment.backendApiUrl}${this.url}move`;
-    return this._http.post<any>(`${apiURL}`, JSON.stringify({"id": id, "type": type}))
+    const apiURL = `${environment.backendApiUrl}${this.url}move`;
+    return this._http.post<RestApi>(`${apiURL}`, JSON.stringify({"id": id, "type": type}))
     .pipe(map(response => {
       console.log('respuesta menu > move ', response);
       if (response.success) {
@@ -60,7 +62,7 @@ export class MenusService {
 
   // edit(form) {
   //   let apiURL = `${environment.backendApiUrl}${this.url}edit`;
-  //   return this._http.post<any>(`${apiURL}`, JSON.stringify(form))
+  //   return this._http.post<any>(`${apiURL}`, form)
   //   .pipe(map(response=> {
   //     console.log('respuesta add menus ', response);
   //     if (response.success) {
@@ -70,19 +72,5 @@ export class MenusService {
   //   }));
   // }
 
-  private handleError(error: HttpErrorResponse) {
-    if (error.status === 0) {
-      // A client-side or network error occurred. Handle it accordingly.
-      console.error('An error occurred:', error.error);
-    } else {
-      // The backend returned an unsuccessful response code.
-      // The response body may contain clues as to what went wrong.
-      console.error(
-        `Backend returned code ${error.status}, ` +
-        `body was: ${error.error}`);
-    }
-    // Return an observable with a user-facing error message.
-    return throwError(() => 
-      'Something bad happened; please try again later.');
-  }
+
 }

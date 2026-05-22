@@ -38,9 +38,11 @@
                 <label for="pais">Pais</label>
                 <input type="text" matInput class="form-control" formControlName="pais" id="pais" [matAutocomplete]="autoPais" (keyup)="keyEnter($event)">
                 <mat-autocomplete #autoPais="matAutocomplete" [displayWith]="displayFnPais">
-                    <mat-option *ngFor="let pais of filteredPaises | async" [value]="pais" (click)="reloadCiudades(pais)">
+                    @for (pais of filteredPaises | async; track $index) {
+                    <mat-option [value]="pais" (click)="reloadCiudades(pais)">
                         {{pais.pais}}
                     </mat-option>
+                    }
                 </mat-autocomplete>
             </div>
         </div>
@@ -49,9 +51,11 @@
                 <label for="ciudad">Ciudad</label>
                 <input type="text" matInput class="form-control" formControlName="ciudad" id="ciudad" [matAutocomplete]="autoCiudad">
                 <mat-autocomplete #autoCiudad="matAutocomplete" [displayWith]="displayFnCiudades">
-                    <mat-option *ngFor="let ciudad of filteredCiudades | async" [value]="ciudad">
+                    @for (ciudad of filteredCiudades | async; track $index) {
+                    <mat-option [value]="ciudad">
                         {{ciudad.ciudad}}
                     </mat-option>
+                    }
                 </mat-autocomplete>
 
             </div>
@@ -95,9 +99,11 @@
                 <label for="profesion">Profesion</label>
                 <input type="text" matInput class="form-control" formControlName="profesion" id="profesion" [matAutocomplete]="autoProfesion">
                 <mat-autocomplete #autoProfesion="matAutocomplete" [displayWith]="displayFnProfesiones">
-                    <mat-option *ngFor="let profesion of filteredProfesiones | async" [value]="profesion">
+                    @for (profesion of filteredProfesiones | async; track $index) {
+                    <mat-option [value]="profesion">
                         {{profesion.profesion}}
                     </mat-option>
+                    }
                 </mat-autocomplete>
             </div>
         </div>
@@ -111,13 +117,14 @@
         </div>
     </div>
 
-    <div class="row pb-3" *ngIf="closable">
+    @if (closable) {
+    <div class="row pb-3">
         <div class="col-md-6">
             <div class="form-control-admin">
                 <label for="clave">Nueva Clave</label>
                 <div class="input-group">
                   <input [type]="hidePass ? 'password' : 'text'" formControlName="clave" id="clave" autocomplete="new-password" class="form-control">
-                  <span class="input-group-text" (mousedown)="hidePass = false" (mouseup)="hidePass=true" (mouseout)="hidePass=true" style="cursor:pointer;">
+                  <span class="input-group-text" (mousedown)="hidePass = false" (mouseup)="hidePass=true" (mouseout)="hidePass=true" (blur)="hidePass=true" style="cursor:pointer;">
                     <i class="bi" [ngClass]="hidePass ? 'bi-eye-slash' : 'bi-eye'"></i>
                   </span>
                 </div>
@@ -128,19 +135,21 @@
                 <label for="rclave">Confirmar Clave</label>
                 <div class="input-group">
                   <input [type]="hideRPass ? 'password' : 'text'" formControlName="rclave" id="rclave" autocomplete="new-password" class="form-control">
-                  <span class="input-group-text" (mousedown)="hideRPass = false" (mouseout)="hideRPass=true" (mouseup)="hideRPass=true" style="cursor:pointer;">
+                  <span class="input-group-text" (mousedown)="hideRPass = false" (mouseout)="hideRPass=true" (mouseup)="hideRPass=true" (blur)="hideRPass=true" style="cursor:pointer;">
                     <i class="bi" [ngClass]="hideRPass ? 'bi-eye-slash' : 'bi-eye'"></i>
                   </span>
                 </div>
             </div>
         </div>
     </div>
-    <div class="row pb-3" *ngIf="closable">
+    <div class="row pb-3">
         <div class="col-md-6">
             <div class="form-control-admin">
                 <label>Perfiles</label>
                 <mat-list role="list" class="p-1 m-1" >
-                    <mat-list-item role="listitem" *ngFor="let perfil of listPerfiles" style="cursor: pointer;"  [id]="perfil.id" (click)="activatePerfil(perfil)">{{perfil.perfil}}</mat-list-item>
+                    @for (perfil of listPerfiles; track $index) {
+                    <mat-list-item role="listitem" style="cursor: pointer;" [id]="perfil.id" (click)="activatePerfil(perfil)">{{perfil.perfil}}</mat-list-item>
+                    }
                 </mat-list>
             </div>
         </div>
@@ -148,17 +157,26 @@
             <div class="form-control-admin">
                 <label>Perfiles Asociados</label>
                 <mat-list role="list" class="p-1 m-1">
-                    <mat-list-item role="listitem" *ngFor="let perfil of perfilesEnable"  style="cursor: pointer;" [id]="perfil.id" (click)="desactivatePerfil(perfil)">{{perfil.perfil}}</mat-list-item>
+                    @for (perfil of perfilesEnable; track $index) {
+                    <mat-list-item role="listitem" style="cursor: pointer;" [id]="perfil.id" (click)="desactivatePerfil(perfil)">{{perfil.perfil}}</mat-list-item>
+                    }
                 </mat-list>
             </div>
         </div>
     </div>
+    }
 
     </div>
     <div mat-dialog-actions align="center">
-        <button *ngIf="!new" type="submit" (click) = 'updateInfo()'  class="btn btn-fin">Actualizar</button>
-        <button *ngIf="new" type="submit" (click) = 'addUser()'  class="btn btn-fin">Guardar</button>
-        <button *ngIf="closable" type="submit" (click) = 'close()'  class="btn btn-fin">Cerrar</button>
+        @if (!new) {
+        <button type="submit" (click) = 'updateInfo()'  class="btn btn-fin">Actualizar</button>
+        }
+        @if (new) {
+        <button type="submit" (click) = 'addUser()'  class="btn btn-fin">Guardar</button>
+        }
+        @if (closable) {
+        <button type="submit" (click) = 'close()'  class="btn btn-fin">Cerrar</button>
+        }
     </div>
 </form>
 

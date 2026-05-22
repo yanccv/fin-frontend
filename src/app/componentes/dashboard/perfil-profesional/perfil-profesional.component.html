@@ -2,11 +2,13 @@
   <div mat-dialog-title >
       <h2 class="dialog-preview-course">Perfil Profesional</h2>
   </div>
-  <div class="row" *ngIf="foto.src != ''">
+  @if (foto.src !== '') {
+  <div class="row">
     <div class="col-md-12 text-center">
-      <img class="foto" [src]="foto.src" [width]="foto.width" [height]="foto.height">
+      <img class="foto" [src]="foto.src" [width]="foto.width" [height]="foto.height" alt="">
     </div>
   </div>
+  }
 
   <div class="row">
     <div class="col-md-12">
@@ -192,7 +194,9 @@
       <div class="form-group">
           <label>Areas de Asesoria</label>
           <mat-list role="list" class="p-1 m-1" >
-              <mat-list-item role="listitem" *ngFor="let area of listAasesoria" style="cursor: pointer;"  [id]="area.id" (click)="activateArea(area)">{{area.area}}</mat-list-item>
+              @for (area of listAasesoria; track $index) {
+              <mat-list-item role="listitem" style="cursor: pointer;"  [id]="area.id" (click)="activateArea(area)">{{area.area}}</mat-list-item>
+              }
           </mat-list>
       </div>
   </div>
@@ -200,7 +204,9 @@
       <div class="form-group">
           <label>Asesora en </label>
           <mat-list role="list" class="p-1 m-1">
-              <mat-list-item role="listitem" *ngFor="let area of listAasesoriaEnabled"  style="cursor: pointer;" [id]="area.id" (click)="desactivateArea(area)">{{area.area}}</mat-list-item>
+              @for (area of listAasesoriaEnabled; track $index) {
+              <mat-list-item role="listitem" style="cursor: pointer;" [id]="area.id" (click)="desactivateArea(area)">{{area.area}}</mat-list-item>
+              }
           </mat-list>
       </div>
   </div>

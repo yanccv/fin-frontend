@@ -1,5 +1,5 @@
-import { Component, Inject, OnInit, Optional } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Profesion } from '@interfaces/profesion/profesion';
 import { ProfesionesService } from '@servicios/profesiones.service';
@@ -13,30 +13,25 @@ import { calculateErrors } from 'src/app/utils/get-error-validators';
   styleUrls: ['./profesiones-edit.component.scss']
 })
 export class ProfesionesEditComponent implements OnInit {
+    data = inject<Profesion>(MAT_DIALOG_DATA, { optional: true });
+    private _formBuilder = inject(FormBuilder);
+    _dialogRef = inject<MatDialogRef<ProfesionesEditComponent>>(MatDialogRef);
+    private _profesionesService = inject(ProfesionesService);
+    private _snackBar = inject(MatSnackBar);
 
-    public profesionesForm!: UntypedFormGroup;
-    public new: boolean = true;
-    public updated: boolean = false;
-    public fields : Array < Object > = [
+
+    public profesionesForm!: FormGroup;
+    public new = true;
+    public updated = false;
+    public fields : object[] = [
         {   field: 'id',            alias: 'Id del Registro' },
         {   field: 'profesion',   alias: 'Profesion' },
         {   field: 'sigla',         alias: 'Siglas' },
         {   field: 'estatus',       alias: 'Estatus' },
     ];
-    constructor(
-        @Optional() @Inject(MAT_DIALOG_DATA) public data: Profesion,
-        private _formBuilder: UntypedFormBuilder,
-        public _dialogRef: MatDialogRef<ProfesionesEditComponent>,
-        private _profesionesService: ProfesionesService,
-        private _snackBar : MatSnackBar,
-    ) {
-        console.log('Data Insertada en ProfesionesComponent',data);
-
-        this.createForm();
-
-    }
 
     ngOnInit(): void {
+        this.createForm();
         if (this.data !== null) {
             this.new = false;
             this.setValuesForm(this.data);
@@ -71,7 +66,6 @@ export class ProfesionesEditComponent implements OnInit {
         if (this.profesionesForm.valid) {
             this._profesionesService.save(this.profesionesForm.value).subscribe( (res) => {
                 if (res.success === true) {
-                    // this.updated = true;
                     this.openSnackBar(res.message, 'snack-bar-done');
                     this.profesionesForm.get('id')?.setValue(res.data.id);
                     this._dialogRef.close({'result': true, 'data': this.profesionesForm.value});
@@ -80,8 +74,8 @@ export class ProfesionesEditComponent implements OnInit {
                 }
             })
         } else {
-            let errors = calculateErrors(this.profesionesForm, this.fields);
-            let message: Array < Object > = errors.map(error => error.message);
+            const errors = calculateErrors(this.profesionesForm, this.fields);
+            let message = errors.map(error => error.message);
             if (message.length > 4) {
                 message = ['Hay Muchos Campos <strong>Vacios o Invalidos</strong>'];
             }
@@ -97,7 +91,7 @@ export class ProfesionesEditComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-    openSnackBar(message : Array < Object >, classcss : string) {
+    openSnackBar(message : unknown, classcss : string) {
         this._snackBar.openFromComponent(SnackBarComponent, {
             duration: 5000,
             data: message,

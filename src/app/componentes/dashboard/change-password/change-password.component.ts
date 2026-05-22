@@ -1,15 +1,12 @@
-import { Component, OnInit } from '@angular/core';
-import { EmailValidator, FormArray, UntypedFormBuilder, FormControl, UntypedFormGroup, Validators} from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators} from '@angular/forms';
 import { Router } from '@angular/router';
-import { Observable } from 'rxjs';
-import { map, startWith} from 'rxjs/operators';
 
 import { UsuariosService } from '@servicios/usuarios.service';
 
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
 
-import { CustonValidator } from './../../../utils/custon-validators';
 import { calculateErrors } from './../../../utils/get-error-validators';
 
 import { Usuario } from './../../../interfaces/usuario/usuario';
@@ -21,25 +18,24 @@ import { Usuario } from './../../../interfaces/usuario/usuario';
   styleUrls: ['./change-password.component.scss']
 })
 export class ChangePasswordComponent implements OnInit {
+  private formBuilder = inject(FormBuilder);
+  private _snackBar = inject(MatSnackBar);
+  private _router = inject(Router);
+  private _usuariosService = inject(UsuariosService);
 
-  public fields: Array<Object> = [
+
+  public fields: object[] = [
     { field: 'id', alias: 'ID'},
     { field: 'correo', alias: 'Correo Electronico'},
     { field: 'clave', alias: 'Clave Actual'},
     { field: 'nclave', alias: 'Nueva Clave'},
     { field: 'cclave', alias: 'Confirme Nueva Clave'},
   ];
-  public changePassForm!: UntypedFormGroup;
+  public changePassForm!: FormGroup;
   public hide = true;
   public userInfo: Usuario;
 
-  constructor(
-    private formBuilder: UntypedFormBuilder,
-    //private reCaptchaV3Service: ReCaptchaV3Service,
-    private _snackBar: MatSnackBar,
-    private _router: Router,
-    private _usuariosService: UsuariosService
-  ) {
+  constructor() {
     this.userInfo = JSON.parse(localStorage.getItem('userInfo')!);
   }
 
@@ -51,19 +47,19 @@ export class ChangePasswordComponent implements OnInit {
         Validators.required,
         Validators.minLength(8),
         Validators.maxLength(20),
-        Validators.pattern("^[a-zA-Z0-9\!\$\%\&\*\+]+$")
+        Validators.pattern("^[a-zA-Z0-9!$%&*+]+$")
       ]],
       nclave: ['', [
         Validators.required,
         Validators.minLength(8),
         Validators.maxLength(20),
-        Validators.pattern("^[a-zA-Z0-9\!\$\%\&\*\+]+$")
+        Validators.pattern("^[a-zA-Z0-9!$%&*+]+$")
       ]],
       cclave: ['', [
         Validators.required,
         Validators.minLength(8),
         Validators.maxLength(20),
-        Validators.pattern("^[a-zA-Z0-9\!\$\%\&\*\+]+$")
+        Validators.pattern("^[a-zA-Z0-9!$%&*+]+$")
       ]
       ]
     });
@@ -80,7 +76,7 @@ export class ChangePasswordComponent implements OnInit {
             if (data.success) {
               this.openSnackBar(data.message, 'snack-bar-success');
               this.changePassForm.reset();
-              this,this.changePassForm.get('correo')!.setValue(this.userInfo.correo);
+              this.changePassForm.get('correo')!.setValue(this.userInfo.correo);
             } else {
               this.openSnackBar(data.message, 'snack-bar-error');
             }
@@ -91,15 +87,15 @@ export class ChangePasswordComponent implements OnInit {
         );
       }
     } else {
-      let errors = calculateErrors(this.changePassForm, this.fields);
-      let message:Array<Object> = errors.map(error => error.message);
+      const errors = calculateErrors(this.changePassForm, this.fields);
+      const message = errors.map(error => error.message);
       this.openSnackBar(message, 'snack-bar-error');
     }
     console.log(this.changePassForm.value);
   }
 
 
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: message,

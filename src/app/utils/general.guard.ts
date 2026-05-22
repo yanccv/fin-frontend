@@ -1,23 +1,23 @@
-import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, RouterStateSnapshot, UrlTree, Router } from '@angular/router';
+import { Injectable, inject } from '@angular/core';
+import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot, UrlTree, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { AuthService } from '../servicios/auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class GeneralGuard  {
-  constructor(private _authService: AuthService, private _router: Router) {}
+export class GeneralGuard implements CanActivate {
+  private _authService = inject(AuthService);
+  private _router = inject(Router);
+
   canActivate(
-    route: ActivatedRouteSnapshot,
-    state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-      // console.log('generalguard authService', this._authService.loggedInUserValue);
-      if (this._authService.loggedInUserValue !== null) {
+    _route: ActivatedRouteSnapshot,
+    _state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
+      if (this._authService.loggedInUserValue) {
         return true;
-      } else {
-        this._router.navigate(['login']);
-        return false;
       }
+      this._router.navigate(['login']);
+      return false;
   }
 
 }

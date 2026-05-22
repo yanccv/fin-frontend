@@ -1,47 +1,49 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from './../../environments/environment';
 import { RestApi } from '../interfaces/common/rest-api';
-import { catchError, retry, map } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
+import { handleError } from '@utils/error-handler';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProfesionesService {
+  private _http = inject(HttpClient);
 
-  private url: string = 'profesiones/';
-  constructor(private _http: HttpClient) { }
+
+  private url = 'profesiones/';
 
   list(): Observable<RestApi> {
-    let apiURL = `${environment.backendApiUrl}${this.url}list`;
+    const apiURL = `${environment.backendApiUrl}${this.url}list`;
     console.log(' ApiUrl:',apiURL);
     return this._http.get<RestApi>(apiURL)
     .pipe(
-      catchError(this.handleError)
+      catchError(handleError)
     );
   }
 
   listall(): Observable<RestApi> {
-    let apiURL = `${environment.backendApiUrl}${this.url}listall`;
+    const apiURL = `${environment.backendApiUrl}${this.url}listall`;
     console.log('listall apiUrl', apiURL);
     return this._http.get<RestApi>(apiURL)
     .pipe(
-      catchError(this.handleError)
+      catchError(handleError)
     );
   }
 
-  save(form:any) {
-    let apiURL = `${environment.backendApiUrl}${this.url}save`;
-    return this._http.post<any>(`${apiURL}`, form)
+  save(form:Record<string, unknown>) {
+    const apiURL = `${environment.backendApiUrl}${this.url}save`;
+    return this._http.post<RestApi>(`${apiURL}`, form)
     .pipe(map(response=> {
       return response;
     }));
   }
 
 
-  search(form:any) {
-    let apiURL = `${environment.backendApiUrl}${this.url}search`;
+  search(form:{searchFrase:string; page:number; numRows:number}) {
+    const apiURL = `${environment.backendApiUrl}${this.url}search`;
     return this._http.get<RestApi>(
       apiURL,
       {
@@ -53,7 +55,7 @@ export class ProfesionesService {
       }
     )
     .pipe(
-      catchError(this.handleError)
+      catchError(handleError)
     );
   }
 
@@ -62,8 +64,8 @@ export class ProfesionesService {
    * @param id
    */
   delete(id: number) {
-    let apiURL = `${environment.backendApiUrl}${this.url}delete/${id}`;
-    return this._http.delete<any>(`${apiURL}`)
+    const apiURL = `${environment.backendApiUrl}${this.url}delete/${id}`;
+    return this._http.delete<RestApi>(`${apiURL}`)
     .pipe(map(response=> {
       console.log('respuesta remove profesiones ', response);
       if (response.success) {
@@ -73,19 +75,5 @@ export class ProfesionesService {
     }));
   }
 
-  private handleError(error: HttpErrorResponse) {
-    if (error.status === 0) {
-      // A client-side or network error occurred. Handle it accordingly.
-      console.error('An error occurred:', error.error);
-    } else {
-      // The backend returned an unsuccessful response code.
-      // The response body may contain clues as to what went wrong.
-      console.error(
-        `Backend returned code ${error.status}, ` +
-        `body was: ${error.error}`);
-    }
-    // Return an observable with a user-facing error message.
-    return throwError(() => 
-      'Something bad happened; please try again later.');
-  }
+
 }

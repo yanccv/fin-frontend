@@ -1,27 +1,29 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { RestApi } from '@interfaces/common/rest-api';
-import { Observable, throwError } from 'rxjs';
+import { Observable } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
+import { handleError } from '@utils/error-handler';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AasesoriaService {
-  private url : string = 'aasesoria/';
-  constructor(private _http : HttpClient) {}
+  private _http = inject(HttpClient);
+
+  private url  = 'aasesoria/';
 
   listall(): Observable < RestApi > {
-      let apiURL = `${environment.backendApiUrl}${this.url}listall`;
-      return this._http.get<RestApi>(apiURL).pipe(catchError(this.handleError));
+      const apiURL = `${environment.backendApiUrl}${this.url}listall`;
+      return this._http.get<RestApi>(apiURL).pipe(catchError(handleError));
   }
 
   list(): Observable < RestApi > {
 
-      let apiURL = `${environment.backendApiUrl}${this.url}list`;
+      const apiURL = `${environment.backendApiUrl}${this.url}list`;
       console.log('apiUrl aasesoria', apiURL);
-      return this._http.get<RestApi>(apiURL).pipe(catchError(this.handleError));
+      return this._http.get<RestApi>(apiURL).pipe(catchError(handleError));
   }
 
   // list(id = null, filter = 0): Observable < RestApi > {
@@ -33,12 +35,12 @@ export class AasesoriaService {
   //     let apiURL = `${environment.backendApiUrl}${this.url}list?${user}${filtro}`;
   //     console.log('apiUrl aasesoria', apiURL, 'user:',user, 'filtro:', filtro);
 
-  //     return this._http.get<RestApi>(apiURL).pipe(catchError(this.handleError));
+  //     return this._http.get<RestApi>(apiURL).pipe(catchError(handleError));
   // }
 
-  add(form: any) {
-    let apiURL = `${environment.backendApiUrl}${this.url}add`;
-    return this._http.post<any>(`${apiURL}`, form).pipe(map(response => {
+  add(form: unknown) {
+    const apiURL = `${environment.backendApiUrl}${this.url}add`;
+    return this._http.post<RestApi>(`${apiURL}`, form).pipe(map(response => {
         console.log('respuesta add Area de Asesoria ', response);
         if (response.success) {
             console.log('Asesoria add', response);
@@ -47,9 +49,9 @@ export class AasesoriaService {
     }));
   }
 
-  save(form: any, type: string) {
-    let apiURL = type === 'Nueva' ? `${environment.backendApiUrl}${this.url}add` : `${environment.backendApiUrl}${this.url}edit`;
-    return this._http.post<any>(`${apiURL}`, JSON.stringify(form))
+  save(form: unknown, type: string) {
+    const apiURL = type === 'Nueva' ? `${environment.backendApiUrl}${this.url}add` : `${environment.backendApiUrl}${this.url}edit`;
+    return this._http.post<RestApi>(`${apiURL}`, form)
     .pipe(map(response=> {
       console.log('respuesta add asesoria ', response);
       if (response.success) {
@@ -60,8 +62,8 @@ export class AasesoriaService {
   }
 
   remove(id: number) {
-    let apiURL = `${environment.backendApiUrl}${this.url}delete/${id}`;
-    return this._http.delete<any>(`${apiURL}`)
+    const apiURL = `${environment.backendApiUrl}${this.url}delete/${id}`;
+    return this._http.delete<RestApi>(`${apiURL}`)
     .pipe(map(response=> {
       console.log('respuesta remove perfiles ', response);
       if (response.success) {
@@ -70,17 +72,4 @@ export class AasesoriaService {
       return response;
     }));
   }
-
-
-  private handleError(error : HttpErrorResponse) {
-    if (error.status === 0) { // A client-side or network error occurred. Handle it accordingly.
-        console.error('An error occurred:', error.error);
-    } else {
-        // The backend returned an unsuccessful response code.
-        // The response body may contain clues as to what went wrong.
-        console.error(`Backend returned code ${error.status}, ` + `body was: ${error.error}`);
-    }
-    // Return an observable with a user-facing error message.
-    return throwError(() => 'Something bad happened; please try again later.');
-}
 }

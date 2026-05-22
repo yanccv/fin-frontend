@@ -1,41 +1,42 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from './../../environments/environment';
 import { RestApi } from '../interfaces/common/rest-api';
 import { catchError, map } from 'rxjs/operators';
 import { Subcategoria } from '@interfaces/categoria/subcategoria';
+import { handleError } from '@utils/error-handler';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SubcategoriasService {
+  private _http = inject(HttpClient);
 
-  private url: string = 'subcategorias/';
 
-  constructor(private _http: HttpClient) { }
+  private url = 'subcategorias/';
 
   listall(): Observable<RestApi> {
     const apiURL = `${environment.backendApiUrl}${this.url}listall`;
     return this._http.post<RestApi>(apiURL, null)
       .pipe(
-        catchError(this.handleError)
+        catchError(handleError)
       );
   }
 
-  delete(id: number): Observable<any> {
+  delete(id: number): Observable<RestApi> {
     const apiURL = `${environment.backendApiUrl}${this.url}delete/${id}`;
-    return this._http.delete<any>(apiURL)
+    return this._http.delete<RestApi>(apiURL)
       .pipe(map(response => {
         return response;
       }));
   }
 
-  save(form: Subcategoria, isNew: boolean): Observable<any> {
+  save(form: Subcategoria, isNew: boolean): Observable<RestApi> {
     const apiURL = isNew
       ? `${environment.backendApiUrl}${this.url}add`
       : `${environment.backendApiUrl}${this.url}edit`;
-    return this._http.post<any>(apiURL, JSON.stringify(form))
+    return this._http.post<RestApi>(apiURL, form)
       .pipe(map(response => {
         return response;
       }));
@@ -43,26 +44,16 @@ export class SubcategoriasService {
 
   search(idcategoria: number): Observable<RestApi> {
     const apiURL = `${environment.backendApiUrl}${this.url}search`;
-    return this._http.post<RestApi>(apiURL, JSON.stringify({ idcategoria }))
+    return this._http.post<RestApi>(apiURL, { idcategoria })
       .pipe(
-        catchError(this.handleError)
+        catchError(handleError)
       );
   }
 
-  private handleError(error: HttpErrorResponse) {
-    if (error.status === 0) {
-      console.error('An error occurred:', error.error);
-    } else {
-      console.error(`Backend returned code ${error.status}, body was: ${error.error}`);
-    }
-        return throwError(() => 
-          'Something bad happened; please try again later.');
-      }
-    
-      getByCategoria(id: number): Observable<RestApi> {
-        const apiURL = `${environment.backendApiUrl}${this.url}getByCategoria/${id}`;
-        return this._http.get<RestApi>(apiURL).pipe(
-          catchError(this.handleError)
-        );
-      }
+  getByCategoria(id: number): Observable<RestApi> {
+    const apiURL = `${environment.backendApiUrl}${this.url}getByCategoria/${id}`;
+    return this._http.get<RestApi>(apiURL).pipe(
+      catchError(handleError)
+    );
+  }
 }

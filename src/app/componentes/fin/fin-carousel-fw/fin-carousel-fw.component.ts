@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnInit, Renderer2 } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, Renderer2, inject } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { InfoCarrousel } from 'src/app/interfaces/info-carrousel';
@@ -9,6 +9,11 @@ import { InfoCarrousel } from 'src/app/interfaces/info-carrousel';
   styleUrls: ['./fin-carousel-fw.component.scss']
 })
 export class FinCarouselFwComponent implements OnInit, AfterViewInit {
+  sanitizer = inject(DomSanitizer);
+  private el = inject(ElementRef);
+  private renderer = inject(Renderer2);
+  private route = inject(Router);
+
   public listImages: InfoCarrousel[] = [
     {
       id:1,
@@ -116,15 +121,6 @@ export class FinCarouselFwComponent implements OnInit, AfterViewInit {
       `
     }
   ];
-
-
-  constructor(
-    public sanitizer: DomSanitizer,
-    private el: ElementRef,
-    private renderer: Renderer2,
-    private route: Router
-
-  ) { }
 
   ngOnInit(): void {
   }

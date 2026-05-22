@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -7,6 +7,7 @@ import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { PublicidadSeccion } from '@interfaces/publicity/publicidad-seccion';
 import { PublicidadSeccionesService } from '@servicios/publicidad-seccion.service';
+import { RestApi } from '@interfaces/common/rest-api';
 import { PublicidadSeccionesComponent } from '../publicidad-secciones/publicidad-secciones.component';
 import { SnackBarComponent } from '@componentes/common/snack-bar/snack-bar.component';
 import { DialogDeleteComponent } from '@componentes/common/dialog-delete/dialog-delete.component';
@@ -16,22 +17,21 @@ import { DialogDeleteComponent } from '@componentes/common/dialog-delete/dialog-
   templateUrl: './publicidad-secciones-list.component.html',
 })
 export class PublicidadSeccionesListComponent implements OnInit {
+    private _formBuilder = inject(FormBuilder);
+    private _publicidadSeccionService = inject(PublicidadSeccionesService);
+    private _snackBar = inject(MatSnackBar);
+    private _dialog = inject(MatDialog);
 
-    public searchForm!: UntypedFormGroup;
+
+    public searchForm!: FormGroup;
     displayedColumns: string[] = ['id','Seccion', 'Pagina', 'Status', 'actionxs'];
     public listSeccion!:PublicidadSeccion[];
-    public listSeccionSource: MatTableDataSource<PublicidadSeccion> = new MatTableDataSource();
+    public listSeccionSource = new MatTableDataSource<PublicidadSeccion>();
     public pageEvent!: PageEvent;
     public totalRows!: number;
-    public nRows: number = 25;
+    public nRows = 25;
     @ViewChild(MatPaginator) paginator: MatPaginator = {} as MatPaginator;
     @ViewChild(MatSort) sort!: MatSort;
-  constructor(
-    private _formBuilder: UntypedFormBuilder,
-    private _publicidadSeccionService: PublicidadSeccionesService,
-    private _snackBar: MatSnackBar,
-    private _dialog: MatDialog,
-  ) { }
 
   ngOnInit(): void {
         this._publicidadSeccionService.listall().subscribe( (data) => {
@@ -88,7 +88,7 @@ export class PublicidadSeccionesListComponent implements OnInit {
     });
   }
 
-  searchSeccion($event: any) {
+  searchSeccion($event: PageEvent) {
     if ($event) {
       if ($event.previousPageIndex !== $event.pageIndex) {
         this.searchForm.get('page')!.setValue($event.pageIndex) ;
@@ -105,7 +105,7 @@ export class PublicidadSeccionesListComponent implements OnInit {
     }
     this._publicidadSeccionService
     .search(this.searchForm.value)
-    .subscribe( (res: any) => {
+    .subscribe( (res: RestApi) => {
       if (res.success) {
         this.listSeccion = res.data as PublicidadSeccion[];
         this.totalRows = Number(res.total);
@@ -154,7 +154,7 @@ export class PublicidadSeccionesListComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
       this._snackBar.openFromComponent(SnackBarComponent, {
           duration: 5000,
           data: message,

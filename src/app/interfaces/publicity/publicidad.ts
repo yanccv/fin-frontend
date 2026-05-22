@@ -1,4 +1,4 @@
-import { PublicidadPrecio, PublicidadPrecioFormateado } from "./publicidad-precio";
+import { PublicidadPrecioFormateado } from "./publicidad-precio";
 import { Subcategoria } from "../categoria/subcategoria";
 import { Usuario } from "../usuario/usuario";
 

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute } from '@angular/router';
@@ -15,15 +15,15 @@ import { SeoService } from 'src/app/servicios/seo.service';
   styleUrls: ['./perfil-profesional.component.scss']
 })
 export class PerfilProfesionalComponent implements OnInit, OnDestroy {
-  public id: number = 0;
+  private _usuariosService = inject(UsuariosService);
+  private _route = inject(ActivatedRoute);
+  private _snackBar = inject(MatSnackBar);
+  private _dialog = inject(MatDialog);
+  private seoService = inject(SeoService);
+
+  public id = 0;
   public perfilProfesional!: PerfilProfesional;
-  constructor(
-    private _usuariosService: UsuariosService,
-    private _route: ActivatedRoute,
-    private _snackBar: MatSnackBar,
-    private _dialog: MatDialog,
-    private seoService: SeoService,
-  ) {
+  constructor() {
     window.scrollTo(0, 0);
   }
 
@@ -44,7 +44,7 @@ export class PerfilProfesionalComponent implements OnInit, OnDestroy {
 
   }
 
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: message,
@@ -55,18 +55,13 @@ export class PerfilProfesionalComponent implements OnInit, OnDestroy {
   agendar() {
     const dialogRef = this._dialog.open(AgendarComponent, {
       width: '750px',
-      data: <Agenda> { idusuario: JSON.parse(localStorage.getItem('userInfo')!).id}
+      data: { idusuario: JSON.parse(localStorage.getItem('userInfo')!).id} as Agenda
     });
-    dialogRef.afterClosed().subscribe((res: Agenda[]) => {
-      // if (typeof res !== 'undefined') {
-      //   this.data = = res;
-      // }
+    dialogRef.afterClosed().subscribe(() => {
     });
   }
 
   ngOnDestroy() {
-    this.perfilProfesional = {} as any;
-    // this.perfilProfesional = {};
-    // this.perfilProfesional.unsubscribe()
+    this.perfilProfesional = null!;
   }
 }

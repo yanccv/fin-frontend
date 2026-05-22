@@ -1,11 +1,12 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { MenuView } from '@interfaces/menu/menu';
 
 @Pipe({
   name: 'showMenuInSelect'
 })
 export class ShowMenuInSelectPipe implements PipeTransform {
 
-  transform(value: any, ...args: unknown[]): unknown {
+  transform(value: { padre: MenuView | null; caption: string }): unknown {
     if (typeof value.padre !== 'undefined' && value.padre !== null) {
       return Number(value.padre.id) > 0 ? ' >> '  + value.caption : value.caption;
     } else {

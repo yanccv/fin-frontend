@@ -1,5 +1,11 @@
 // Custom Theming for Angular Material
 @use '@angular/material' as mat;
+@use './styles-declare' as *;
+@use './styles-form-controls';
+@use './styles-margin-padding';
+@use './styles-custom';
+@use './styles-grid';
+@use './styles-responsives';
 // For more information: https://material.angular.io/guide/theming
 // Plus imports for other components in your app.
 
@@ -41,12 +47,6 @@ $finplus-theme: mat.m2-define-light-theme((
 @include mat.all-component-themes($finplus-theme);
 
 /* You can add global styles to this file, and also import other style files */
-@import "./styles-declare.scss";
-@import "./styles-form-controls.scss";
-@import "./styles-margin-padding.scss";
-@import "./styles-custom.scss";
-@import "./styles-grid.scss";
-@import "./styles-responsives.scss";
 // body {
 //   font-family: $font_family;
 // }

@@ -1,5 +1,5 @@
-import { Component, Inject, OnInit, Optional } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
@@ -13,27 +13,24 @@ import { CategoriasService } from '@servicios/categorias.service';
   styleUrls: ['./categorias.component.scss']
 })
 export class CategoriasComponent implements OnInit {
+  data = inject<Categoria>(MAT_DIALOG_DATA, { optional: true });
+  private _formBuilder = inject(FormBuilder);
+  _dialogRef = inject<MatDialogRef<CategoriasComponent>>(MatDialogRef);
+  private _categoriasService = inject(CategoriasService);
+  private _snackBar = inject(MatSnackBar);
 
-  public categoriaForm!: UntypedFormGroup;
-  public isNew: boolean = true;
-  public title: string = 'Nueva Categoría';
-  private fields: Array<Object> = [
+
+  public categoriaForm!: FormGroup;
+  public isNew = true;
+  public title = 'Nueva Categoría';
+  private fields: object[] = [
     { field: 'id', alias: 'Id del Registro' },
     { field: 'categoria', alias: 'Categoría' },
     { field: 'estatus', alias: 'Estatus' },
   ];
 
-  constructor(
-    @Optional() @Inject(MAT_DIALOG_DATA) public data: Categoria,
-    private _formBuilder: UntypedFormBuilder,
-    public _dialogRef: MatDialogRef<CategoriasComponent>,
-    private _categoriasService: CategoriasService,
-    private _snackBar: MatSnackBar,
-  ) {
-    this.createForm();
-  }
-
   ngOnInit(): void {
+    this.createForm();
     if (this.data) {
       this.isNew = false;
       this.title = 'Editar Categoría';
@@ -78,7 +75,7 @@ export class CategoriasComponent implements OnInit {
     this._dialogRef.close({ success: false });
   }
 
-  private openSnackBar(message: string | string[], classcss: string) {
+  private openSnackBar(message: string | string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: Array.isArray(message) ? message : [message],

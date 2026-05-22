@@ -1,6 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { PensarCard } from '@interfaces/pensar-card/pensar-card';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
 import { AgendarComponent } from '@pages/perfil-profesional/agendar/agendar.component';
 
@@ -10,8 +9,8 @@ import { AgendarComponent } from '@pages/perfil-profesional/agendar/agendar.comp
   styleUrls: ['./fin-pensar.component.scss']
 })
 export class FinPensarComponent implements OnInit {
+  private _dialog = inject(MatDialog);
 
-  constructor(private _dialog : MatDialog) { }
 
   ngOnInit(): void {
   }
@@ -46,13 +45,8 @@ export class FinPensarComponent implements OnInit {
   cita() {
     const dialogRef = this._dialog.open(AgendarComponent, {
         width: '750px',
-        //data: <any> []
     });
-    dialogRef.afterClosed().subscribe(res => {
-        // if (typeof res !== 'undefined') {
-        // this.formacion = res;
-        // this.estudios.data = this.formacion;
-        // }
+    dialogRef.afterClosed().subscribe(() => {
     });
 }
 }

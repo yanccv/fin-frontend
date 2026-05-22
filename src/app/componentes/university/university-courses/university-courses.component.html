@@ -4,7 +4,9 @@
       Nuestro <span>Catalogo de Cursos</span>
     </h2>
   </div>
-  <div *ngIf="publishSession">
-    <university-course-preview [items]="publishSession"></university-course-preview>
+  @if (publishSession) {
+  <div>
+    <app-university-course-preview [items]="publishSession"></app-university-course-preview>
   </div>
+  }
 </section>

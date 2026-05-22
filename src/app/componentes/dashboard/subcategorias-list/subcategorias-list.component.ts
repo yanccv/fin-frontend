@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -17,24 +17,22 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   templateUrl: './subcategorias-list.component.html',
 })
 export class SubcategoriasListComponent implements OnInit {
+  private _route = inject(ActivatedRoute);
+  private _subcategoriasSrv = inject(SubcategoriasService);
+  private _categoriasSrv = inject(CategoriasService);
+  private _dialog = inject(MatDialog);
+  private _snackBar = inject(MatSnackBar);
+
 
   @ViewChild(MatPaginator) paginator: MatPaginator = {} as MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  public listSubcategoriasSource: MatTableDataSource<Subcategoria> = new MatTableDataSource();
+  public listSubcategoriasSource = new MatTableDataSource<Subcategoria>();
   displayedColumns: string[] = ['id', 'subcategoria', 'estatus', 'actionxs'];
   nRows = 0;
   totalRows = 0;
   public idcategoria!: number;
   public categoria!: string;
-
-  constructor(
-    private _route: ActivatedRoute,
-    private _subcategoriasSrv: SubcategoriasService,
-    private _categoriasSrv: CategoriasService,
-    private _dialog: MatDialog,
-    private _snackBar: MatSnackBar
-  ) { }
 
   ngOnInit(): void {
     this.idcategoria = this._route.snapshot.params.idcategoria;
@@ -120,7 +118,7 @@ export class SubcategoriasListComponent implements OnInit {
     });
   }
 
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
         duration: 5000,
         data: message,

@@ -21,9 +21,11 @@
                 <input type="text" id="pagina" matInput class="form-control" formControlName="pagina"  [matAutocomplete]="autoPage">
                 <mat-autocomplete #autoPage="matAutocomplete" [displayWith]="displayFnPage">
                     <mat-option value="null">Seleccion Pagina</mat-option>
-                    <mat-option *ngFor="let menuPage of filteredPage | async" [value]="menuPage">
+                    @for (menuPage of filteredPage | async; track $index) {
+                    <mat-option [value]="menuPage">
                         {{menuPage.pagina}}
                     </mat-option>
+                    }
                 </mat-autocomplete>
             </div>
         </div>
@@ -38,8 +40,12 @@
       </div>
     </div>
     <div mat-dialog-actions align="center">
-        <button *ngIf="!new" type="submit" (click) = 'save()'  class="btn btn-fin">Actualizar</button>
-        <button *ngIf="new" type="submit" (click) = 'addPage()'  class="btn btn-fin">Guardar</button>
+        @if (!new) {
+        <button type="submit" (click) = 'save()'  class="btn btn-fin">Actualizar</button>
+        }
+        @if (new) {
+        <button type="submit" (click) = 'addPage()'  class="btn btn-fin">Guardar</button>
+        }
         <button type="submit" (click) = 'close()'  class="btn btn-fin">Cerrar</button>
     </div>
 </form>

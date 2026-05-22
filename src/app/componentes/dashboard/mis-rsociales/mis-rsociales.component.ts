@@ -1,10 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SnackBarComponent } from '@componentes/common/snack-bar/snack-bar.component';
 import { URSocial } from "@interfaces/rsocial/rsocial";
 
-import { UntypedFormArray, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RsocialesService } from '@servicios/rsociales.service';
 import { AuthService } from '@servicios/auth.service';
 @Component({
@@ -13,17 +13,15 @@ import { AuthService } from '@servicios/auth.service';
   styleUrls: ['./mis-rsociales.component.scss']
 })
 export class MisRsocialesComponent implements OnInit {
-    public rsocialesForm! : UntypedFormGroup;
+    private formBuilder = inject(FormBuilder);
+    private _snackBar = inject(MatSnackBar);
+    private _rss = inject(RsocialesService);
+    private _authService = inject(AuthService);
+
+    public rsocialesForm! : FormGroup;
     public panelOpenState = false;
     public publishSession! : MatTableDataSource < URSocial >;
     public listRSS! : URSocial[];
-
-    constructor(
-      private formBuilder : UntypedFormBuilder,
-      private _snackBar : MatSnackBar,
-      private _rss : RsocialesService,
-      private _authService : AuthService
-    ) {}
 
     ngOnInit(): void {
         this.rsocialesForm = this.formBuilder.group({
@@ -31,7 +29,7 @@ export class MisRsocialesComponent implements OnInit {
         });
         this._rss.listRssByUser().subscribe((res) => {
             if (res.success) {
-              this.listRSS = <URSocial[]> res.data;
+              this.listRSS = res.data as URSocial[];
               Object.values(this.listRSS).forEach(valrs => {
                   if (Object.values(valrs.url).length == 0) {
                       valrs.url = {
@@ -52,12 +50,12 @@ export class MisRsocialesComponent implements OnInit {
                   this.rssList.push(itemRSS);
               });
             } else {
-              this.openSnackBar(['Fallo la Carga de las Redes Sociales'], 'snack-bar-error');
+              this.openSnackBar(['Fallo la Carga de las Redes Sociales'] as unknown as object[], 'snack-bar-error');
             }
         });
     }
 
-    createUrlRs(url : any) {
+    createUrlRs(url : URSocial['url']) {
         return this.formBuilder.group({
             idrsocial: url.idrsocial,
             idusuario: url.idusuario,
@@ -69,22 +67,18 @@ export class MisRsocialesComponent implements OnInit {
     }
 
     get rssList() {
-      return this.rsocialesForm.get('rss') as UntypedFormArray;
+      return this.rsocialesForm.get('rss') as FormArray;
     }
 
-    rssUrlList(rss: any) {
-      return rss.controls.Url as UntypedFormArray;
+    rssUrlList(rss: FormGroup) {
+      return rss.controls.Url as FormArray;
     }
 
     save() {
         if (this.rsocialesForm.valid) {
           // console.log(this.rsocialesForm.value);
 
-            // const formnew = (this.rssList.value).filter((item: any) => {
-            //   console.log({"item": item});
-
-            // });
-            const formnew = (this.rssList.value).filter((item: any) => item.Url[0].url.length > 0 || item.Url[0].idrsocial != 0);
+            const formnew = (this.rssList.value).filter((item: { Url: { url: string; idrsocial: number }[] }) => item.Url[0].url.length > 0 || item.Url[0].idrsocial != 0);
             this._rss.updateRSS(formnew).subscribe((data) => {
                 if (data.success) {
                     this.openSnackBar([data.message], 'snack-bar-done');
@@ -103,7 +97,7 @@ export class MisRsocialesComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-        openSnackBar(message : Array < Object >, classcss : string) {
+        openSnackBar(message : unknown[] | string, classcss : string) {
           this._snackBar.openFromComponent(SnackBarComponent, {
               duration: 5000,
               data: message,

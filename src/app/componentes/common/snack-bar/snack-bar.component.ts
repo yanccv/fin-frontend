@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { MAT_SNACK_BAR_DATA } from '@angular/material/snack-bar';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
@@ -8,14 +8,12 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
   styleUrls: ['./snack-bar.component.scss']
 })
 export class SnackBarComponent implements OnInit {
+  data = inject(MAT_SNACK_BAR_DATA);
+  private sanitizer = inject(DomSanitizer);
+
 
   public messages: string[] = ['Default message'];
   public safeMessages: SafeHtml[] = [];
-
-  constructor(
-    @Inject(MAT_SNACK_BAR_DATA) public data: any,
-    private sanitizer: DomSanitizer,
-  ) {}
 
 
 
@@ -24,11 +22,12 @@ export class SnackBarComponent implements OnInit {
 
     if (Array.isArray(this.data)) {
       if (this.data.length > 0) {
-        if (typeof this.data[0] === 'string') {
-          console.log('Es array de strings', this.data[0]);
-          this.messages = this.data;
-        } else if (typeof this.data[0] === 'object' && this.data[0].hasOwnProperty('message')) {
-          this.messages = this.data.map(item => item.message);
+        const first = this.data[0] as string | { message: string };
+        if (typeof first === 'string') {
+          console.log('Es array de strings', first);
+          this.messages = this.data as string[];
+        } else if (typeof first === 'object' && 'message' in first) {
+          this.messages = (this.data as { message: string }[]).map(item => item.message);
         }
       }
       this.safeMessages = this.messages.map(message => this.sanitizer.bypassSecurityTrustHtml(message));

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -15,20 +15,20 @@ import { DialogDeleteComponent } from '@componentes/common/dialog-delete/dialog-
   templateUrl: './rss-list.component.html',
 })
 export class RssListComponent implements OnInit {
+  private _rss = inject(RsocialesService);
+  private _snackBar = inject(MatSnackBar);
+  private _matDialog = inject(MatDialog);
+
 
   RSocial = [];
   displayedColumns: string[] = ['id','Red','Icono', 'Estatus', 'actionxs'];
   public rssList: RSocial[] = [];
-  public rssListSource: MatTableDataSource<RSocial> = new MatTableDataSource();
+  public rssListSource = new MatTableDataSource<RSocial>();
   public pageEvent!: PageEvent;
   public totalRows!: number;
   @ViewChild(MatPaginator) paginator: MatPaginator = {} as MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
-  constructor(
-    private _rss: RsocialesService,
-    private _snackBar: MatSnackBar,
-    private _matDialog: MatDialog
-  ) {
+  constructor() {
     this._rss.listallRSS().subscribe( (res) => {
       if (res.success) {
         this.rssList = res.data as RSocial[];
@@ -49,7 +49,7 @@ export class RssListComponent implements OnInit {
   addRss() {
     const dialogRef = this._matDialog.open(RssEditComponent, {
       maxWidth: '750px',
-      data: <RSocial> {}
+      data: {} as RSocial
     });
     dialogRef.afterClosed().subscribe(res => {
       if (typeof res === 'object' ) {
@@ -78,11 +78,9 @@ export class RssListComponent implements OnInit {
    * @param arrayData
    * @param newData
    */
-  updateArrayData(arrayData: any[], newData: any) {
+  updateArrayData(arrayData: RSocial[], newData: RSocial) {
     const i = arrayData.findIndex(item => item.id === newData.id)
-    for (const key in newData) {
-      arrayData[i][key] = newData[key]
-    }
+    Object.assign(arrayData[i], newData)
   }
 
   /**
@@ -92,7 +90,7 @@ export class RssListComponent implements OnInit {
   editRss(row: RSocial) {
     const dialogRef = this._matDialog.open(RssEditComponent, {
       maxWidth: '750px',
-      data: <RSocial> row
+      data: row as RSocial
     });
     dialogRef.afterClosed().subscribe(res => {
       if (typeof res === 'object' ) {
@@ -139,7 +137,7 @@ export class RssListComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
         duration: 5000,
         data: message,

@@ -1,4 +1,4 @@
-@import './../../../../styles-declare.scss';
+@use './../../../../styles-declare' as *;
 .personal-info {
   padding-top: 150px;
 }

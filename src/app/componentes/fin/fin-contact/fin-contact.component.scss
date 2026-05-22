@@ -1,4 +1,4 @@
-@import "./../../../../styles-declare.scss";
+@use './../../../../styles-declare' as *;
 .form {
   vertical-align: middle;
   height: 100%;

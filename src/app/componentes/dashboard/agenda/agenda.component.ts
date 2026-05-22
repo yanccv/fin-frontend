@@ -1,25 +1,28 @@
-import {Component, OnInit } from '@angular/core';
-import { UntypedFormArray, UntypedFormBuilder, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SnackBarComponent } from '@componentes/common/snack-bar/snack-bar.component';
-import { Agenda } from '@interfaces/agenda/agenda';
+import { Agenda, Day } from '@interfaces/agenda/agenda';
 import { AgendaService } from '@servicios/agenda.service';
+import { RestApi } from '@interfaces/common/rest-api';
 
 @Component({selector: 'app-agenda', templateUrl: './agenda.component.html', styleUrls: ['./agenda.component.scss']})
-export class AgendaComponent implements OnInit { // @Pipe({name: 'MultiColByRowsPipe'})
-    public agendaForm! : UntypedFormGroup;
+export class AgendaComponent implements OnInit {
+    private formBuilder = inject(FormBuilder);
+    private _snackBar = inject(MatSnackBar);
+    private _agendaService = inject(AgendaService);
+ // @Pipe({name: 'MultiColByRowsPipe'})
+    public agendaForm! : FormGroup;
     public agendas! : Agenda;
     private today! : Date;
-    constructor(private formBuilder : UntypedFormBuilder, private _snackBar : MatSnackBar, private _agendaService : AgendaService,
-    // private datePipe: DatePipe
-    ) {}
 
     ngOnInit(): void {
         this.createForm();
-        this._agendaService.listActiva(JSON.parse(localStorage.getItem('userInfo')!).id).subscribe((data : any) => {
+        this._agendaService.listActiva(JSON.parse(localStorage.getItem('userInfo')!).id).subscribe((data : RestApi) => {
             if (data.success) { // this.agendas = data.data as Agenda;
-                let mounth = data.hoy.substr(5, 2) - 1;
-                this.today = new Date(data.hoy.substr(0, 4), mounth, data.hoy.substr(8, 2));
+                const hoy = data.hoy!;
+                const mounth = Number(hoy.substr(5, 2)) - 1;
+                this.today = new Date(Number(hoy.substr(0, 4)), mounth, Number(hoy.substr(8, 2)));
                 this.createAgenda(data.data)
             }
         })
@@ -35,16 +38,16 @@ export class AgendaComponent implements OnInit { // @Pipe({name: 'MultiColByRows
     }
 
     get fechasArray() {
-        return this.agendaForm.controls['fechas'] as UntypedFormArray;
+        return this.agendaForm.controls['fechas'] as FormArray;
     }
 
-    horasList(fechas: any) {
-      return fechas.get('horas') as UntypedFormArray;
+    horasList(fechas: FormGroup) {
+      return fechas.get('horas') as FormArray;
     }
 
     get horasFechasArray() {
         // return this.agendaForm.controls['fechas']['horas'] as FormArray;
-        return this.fechasArray.get('horas') as UntypedFormArray;
+        return this.fechasArray.get('horas') as FormArray;
     }
 
     createForm() {
@@ -55,10 +58,10 @@ export class AgendaComponent implements OnInit { // @Pipe({name: 'MultiColByRows
 
     save() {
         const formulario = this.agendaForm.getRawValue();
-        formulario.fechas.filter((fecha: any, index: number, arrayFormulario: Object[]) => {
+        formulario.fechas.filter((fecha: { fecha: string; horas: { check: boolean }[] }, index: number, arrayFormulario: object[]) => {
             arrayFormulario[index] = {
                 fecha: fecha.fecha,
-                horas: fecha.horas.filter((hora:any) => {
+                horas: fecha.horas.filter((hora: { check: boolean }) => {
                     return hora.check === true;
                 })
             }
@@ -72,18 +75,10 @@ export class AgendaComponent implements OnInit { // @Pipe({name: 'MultiColByRows
         })
     }
 
-    createAgenda(fechas: any, days = 5) {
+    createAgenda(fechas: Day[], days = 5) {
         if (typeof this.today !== 'undefined') {
           for (let i = 1; i <= days; i++) {
-              let currentDate = this.getDateDay(i);
-              const year = currentDate!.getFullYear();
-              const month = (`0${
-                  currentDate!.getMonth() + 1
-              }`).slice(-2); // add leading zero and get last 2 characters
-              const day = (`0${
-                  currentDate!.getDate()
-              }`).slice(-2); // add leading zero and get last 2 characters
-              const formattedDate = `${year}/${month}/${day}`;
+              const currentDate = this.getDateDay(i);
               const fechaForm = this.formBuilder.group({
                   fecha: currentDate,
                   horas: this.getHoursInDate(fechas, currentDate!)
@@ -94,12 +89,12 @@ export class AgendaComponent implements OnInit { // @Pipe({name: 'MultiColByRows
     }
 
     maxDate(currentTime : Date) {
-        let timeDay = new Date(currentTime);
+        const timeDay = new Date(currentTime);
         timeDay.setMinutes(30);
         return timeDay;
     }
 
-    getHoursInDate(fechas:any, currentDate : Date) {
+    getHoursInDate(fechas: Day[], currentDate : Date) {
         const year = currentDate.getFullYear();
         const month = (`0${
             currentDate.getMonth() + 1
@@ -109,13 +104,12 @@ export class AgendaComponent implements OnInit { // @Pipe({name: 'MultiColByRows
         }`).slice(-2); // add leading zero and get last 2 characters
         const formattedDate = `${year}-${month}-${day}`;
         // Extraer las horas que vienen de la bd para dicha fecha
-        const hora = [];
-        const horaForm = this.formBuilder.array([]);
-        const hoursInDateDefined: any = [];
+        const horaForm = new FormArray<FormGroup<{ hora: FormControl<Date | null>; check: FormControl<boolean | null>; ocupado: FormControl<boolean | null> }>>([]);
+        const hoursInDateDefined: unknown[] = [];
         let checked = true;
         if (fechas.length > 0) {
-            const fechaFound = fechas.filter((obj: any) => {
-                return obj.fecha === formattedDate;
+            const fechaFound = fechas.filter((obj: Day) => {
+                return String(obj.fecha) === formattedDate;
             });
             if (fechaFound.length > 0) {
                 hoursInDateDefined.push(fechaFound[0].horas);
@@ -135,11 +129,11 @@ export class AgendaComponent implements OnInit { // @Pipe({name: 'MultiColByRows
                 ocupado: false
             };
             if (typeof hoursInDateDefined !== 'undefined' && hoursInDateDefined.length > 0) {
-                const resultset = JSON.parse(hoursInDateDefined[0]).filter((item:any) => item.hora.includes(timeDay.toISOString().substring(0, 13)));
+                const resultset = (JSON.parse(hoursInDateDefined[0] as string) as { hora: string; ocupado?: boolean }[]).filter((item) => item.hora.includes(timeDay.toISOString().substring(0, 13)));
                 if (resultset.length > 0) {
                     hora = {
                         hora: new Date(resultset[0].hora),
-                        ocupado: typeof resultset[0].ocupado == undefined ? false : resultset[0].ocupado,
+                        ocupado: resultset[0].ocupado ?? false,
                         check: true
                     };
                 }
@@ -149,15 +143,15 @@ export class AgendaComponent implements OnInit { // @Pipe({name: 'MultiColByRows
         return horaForm;
     }
 
-    createHour(hora: any) {
+    createHour(hora: { hora: Date; check: boolean; ocupado: boolean }) {
         return this.formBuilder.group({
-            hora: new UntypedFormControl(
+            hora: new FormControl(
                 {value: hora.hora, disabled: hora.ocupado}
             ),
-            check: new UntypedFormControl(
+            check: new FormControl(
                 {value: hora.check, disabled: hora.ocupado}
             ),
-            ocupado: new UntypedFormControl(
+            ocupado: new FormControl(
                 {value: hora.ocupado, disabled: true}
             )
         });
@@ -167,7 +161,7 @@ export class AgendaComponent implements OnInit { // @Pipe({name: 'MultiColByRows
      * @param message array con los mensajes que se quieren mostrar
      * @param classcss info|error
      */
-    openSnackBar(message: Array<Object>, classcss: string) {
+    openSnackBar(message: string[] | undefined, classcss: string) {
       this._snackBar.openFromComponent(SnackBarComponent, {
         duration: 5000,
         data: message,

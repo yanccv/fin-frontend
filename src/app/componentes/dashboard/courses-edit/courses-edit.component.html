@@ -5,7 +5,8 @@
         </h2>
     </div>
     <div mat-dialog-content formArrayName="Cursos">
-        <div class="row itemcourse p-2" *ngFor="let course of cursosList.controls;let i = index" [formGroupName]="i">
+        @for (course of cursosList.controls; track $index; let i = $index) {
+          <div class="row itemcourse p-2" [formGroupName]="i">
             <div class="col-md-10 m-0 p-0">
               {{ course.get('id')?.value }} - {{ course.get('titulo')?.value }}
             </div>
@@ -20,6 +21,7 @@
                 </div>
             </div>
         </div>
+        }
     </div>
     <div mat-dialog-actions align="center">
         <div class="col align-items-end">

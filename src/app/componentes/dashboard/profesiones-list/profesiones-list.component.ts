@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -7,6 +7,7 @@ import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { Profesion } from '@interfaces/profesion/profesion';
 import { ProfesionesService } from '@servicios/profesiones.service';
+import { RestApi } from '@interfaces/common/rest-api';
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
 import { ProfesionesEditComponent } from '../profesiones-edit/profesiones-edit.component';
 import { DialogDeleteComponent } from '@componentes/common/dialog-delete/dialog-delete.component';
@@ -16,23 +17,23 @@ import { DialogDeleteComponent } from '@componentes/common/dialog-delete/dialog-
   templateUrl: './profesiones-list.component.html',
 })
 export class ProfesionesListComponent implements OnInit {
+  private _formBuilder = inject(FormBuilder);
+  private _profesionesService = inject(ProfesionesService);
+  private _snackBar = inject(MatSnackBar);
+  private _dialog = inject(MatDialog);
 
-  public searchForm!: UntypedFormGroup;
+
+  public searchForm!: FormGroup;
   displayedColumns: string[] = ['id','Profesion','Siglas', 'Status', 'actionxs'];
   public listProfesiones!:Profesion[];
-  public listProfesionesSource: MatTableDataSource<Profesion> = new MatTableDataSource();
+  public listProfesionesSource = new MatTableDataSource<Profesion>();
   public pageEvent!: PageEvent;
   public totalRows!: number;
-  public nRows: number = 25;
+  public nRows = 25;
   @ViewChild(MatPaginator) paginator: MatPaginator = {} as MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  constructor(
-    private _formBuilder: UntypedFormBuilder,
-    private _profesionesService:ProfesionesService,
-    private _snackBar: MatSnackBar,
-    private _dialog: MatDialog,
-  ) {
+  constructor() {
     this._profesionesService.listall().subscribe( (data) => {
       this.listProfesiones = data.data as Profesion[];
       this.listProfesionesSource = new MatTableDataSource(this.listProfesiones as Profesion[]) ;
@@ -74,13 +75,13 @@ export class ProfesionesListComponent implements OnInit {
 
   editProfesion(row: Profesion) {
     const dialogRef = this._dialog.open(ProfesionesEditComponent, {
-        data: <Profesion> row
+        data: row as Profesion
       });
       dialogRef.afterClosed().subscribe(res => {
         if (typeof res === 'object') {
           console.log({'retorno': res});
 
-          let iObject = this.listProfesionesSource.data.findIndex ( ( obj => obj. id == res.data.id ) ) ;
+          const iObject = this.listProfesionesSource.data.findIndex ( ( obj => obj. id == res.data.id ) ) ;
           this.listProfesiones[iObject].profesion = res.data.profesion;
           this.listProfesiones[iObject].estatus = res.data.estatus;
           this.listProfesiones[iObject].sigla = res.data.sigla;
@@ -115,7 +116,7 @@ export class ProfesionesListComponent implements OnInit {
     })
   }
 
-  searchPage($event: any) {
+  searchPage($event: PageEvent) {
     console.log($event);
 
     if ($event) {
@@ -135,7 +136,7 @@ export class ProfesionesListComponent implements OnInit {
     }
     this._profesionesService
     .search(this.searchForm.value)
-    .subscribe( (res: any) => {
+    .subscribe( (res: RestApi) => {
       if (res.success) {
         this.listProfesiones = res.data as Profesion[];
         this.totalRows = Number(res.total);
@@ -153,7 +154,7 @@ export class ProfesionesListComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
       this._snackBar.openFromComponent(SnackBarComponent, {
           duration: 5000,
           data: message,

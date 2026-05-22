@@ -1,5 +1,5 @@
-import { Component, Inject, OnInit, Optional } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -13,31 +13,28 @@ import { SubcategoriasService } from '@servicios/subcategorias.service';
   styleUrls: ['./subcategorias.component.scss']
 })
 export class SubcategoriasComponent implements OnInit {
+  data = inject<Subcategoria>(MAT_DIALOG_DATA, { optional: true });
+  private _formBuilder = inject(FormBuilder);
+  _dialogRef = inject<MatDialogRef<SubcategoriasComponent>>(MatDialogRef);
+  private _subcategoriaService = inject(SubcategoriasService);
+  private _snackBar = inject(MatSnackBar);
 
-  public subcategoryForm!: UntypedFormGroup;
-  public new: boolean = true;
-  public updated: boolean = false;
-  public fields : Array < Object > = [
+
+  public subcategoryForm!: FormGroup;
+  public new = true;
+  public updated = false;
+  public fields : object[] = [
       {   field: 'id',            alias: 'Id del Registro' },
       {   field: 'subcategoria',       alias: 'Subcategoria' },
       {   field: 'estatus',       alias: 'Estatus' },
   ];
-  public title: string = 'Nueva Subcategoria';
+  public title = 'Nueva Subcategoria';
   private idcategoria!: number;
 
-  constructor(
-    @Optional() @Inject(MAT_DIALOG_DATA) public data: any,
-    private _formBuilder: UntypedFormBuilder,
-    public _dialogRef: MatDialogRef<SubcategoriasComponent>,
-    private _subcategoriaService: SubcategoriasService,
-    private _snackBar : MatSnackBar,
-  ) {
-    this.createForm();
-  }
-
   ngOnInit(): void {
-    this.idcategoria = this.data.idcategoria;
-    if (this.data.id) {
+    this.createForm();
+    this.idcategoria = this.data?.idcategoria ?? 0;
+    if (this.data?.id) {
       this.new = false;
       this.title = 'Editar Subcategoria';
       this.setValuesForm(this.data);
@@ -80,8 +77,8 @@ export class SubcategoriasComponent implements OnInit {
             }
         })
     } else {
-        let errors = calculateErrors(this.subcategoryForm, this.fields);
-        let message: Array < Object > = errors.map(error => error.message);
+        const errors = calculateErrors(this.subcategoryForm, this.fields);
+        const message = errors.map(error => error.message);
         this.openSnackBar(message, 'snack-bar-error');
     }
   }
@@ -90,7 +87,7 @@ export class SubcategoriasComponent implements OnInit {
       this._dialogRef.close(this.updated);
   }
 
-  openSnackBar(message : Array < Object >, classcss : string) {
+  openSnackBar(message : unknown, classcss : string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
         duration: 5000,
         data: message,

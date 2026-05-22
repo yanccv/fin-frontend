@@ -1,3 +1,5 @@
+@use './styles-declare' as *;
+
 @media screen and (max-width: 480px) and (max-height: 768px) {
   .carousel-caption {
     top: 20vh !important; /* Coloca el centro del texto en la mitad superior del contenedor */

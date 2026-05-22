@@ -1,18 +1,18 @@
-import { Injectable } from '@angular/core';
-import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor, HttpErrorResponse, HttpResponse } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor, HttpResponse, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { AuthService } from "./auth.service";
 import { catchError, tap } from 'rxjs/operators';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
+  private _authService = inject(AuthService);
 
-  constructor(private _authService: AuthService) {}
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    let loggedInUser = this._authService.loggedInUserValue;
+    const loggedInUser = this._authService.loggedInUserValue;
     if (loggedInUser) {
-      let token = localStorage.getItem('token');
+      const token = localStorage.getItem('token');
       if (token) {
           request = request.clone({
               setHeaders: {

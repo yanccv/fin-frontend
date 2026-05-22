@@ -1,5 +1,5 @@
-import { Component, Input, OnInit, Optional, ViewChild, ElementRef } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, input, OnInit, ViewChild, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthService } from '@servicios/auth.service';
 import { environment } from '@entornos/environment';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -18,13 +18,19 @@ import { RecaptchaComponent } from 'ng-recaptcha';
   styleUrls: ['./sign-in.component.scss'],
 })
 export class SignInComponent implements OnInit {
+  private formBuilder = inject(FormBuilder);
+  private _authService = inject(AuthService);
+  private _snackBar = inject(MatSnackBar);
+  private _router = inject(Router);
+  dialogRef = inject<MatDialogRef<UniversityCourseRegisterComponent>>(MatDialogRef, { optional: true });
 
-  @Optional() @Input() dialog: boolean = false;
-  @Optional() @Input() session: object = {};
-  public loginForm: UntypedFormGroup = new UntypedFormGroup({});
+
+  dialog = input(false);
+  session = input<object>({});
+  public loginForm: FormGroup = new FormGroup({});
   public siteKey: string = environment.captcha.key;
   hide = true;
-  public fields: Array<Object> = [
+  public fields: object[] = [
     { field:'email', alias:'Email'},
     { field:'pass' , alias:'Clave' },
     { field:'recaptchaReactive', alias:'Captcha', message: 'Debe resolverse para continuar' },
@@ -32,20 +38,11 @@ export class SignInComponent implements OnInit {
 
   @ViewChild('captchaRef') captchaRef!: RecaptchaComponent;
 
-  constructor(
-    private formBuilder: UntypedFormBuilder,
-    private _authService: AuthService,
-    private _snackBar: MatSnackBar,
-    private _router: Router,
-    @Optional()  public dialogRef: MatDialogRef<UniversityCourseRegisterComponent>,
-
-  ) {
-    console.log({'DataSessionIn: ': this.session});
+  constructor() {
+    console.log({'DataSessionIn: ': this.session()});
 
     if (this._authService.loggedInUserValue !== false) {
-      // console.log('redireccionando ' , environment.urlWeb);
-      // console.log('login => authService',this._authService.loggedInUserValue);
-      if (this.dialog === false) {
+      if (this.dialog() === false) {
         this._router.navigateByUrl('/dashboard');
       } else {
         this._router.navigateByUrl('/dashboard/usuarios/payment-pending');
@@ -60,7 +57,7 @@ export class SignInComponent implements OnInit {
         Validators.required,
         Validators.minLength(3),
         Validators.maxLength(70),
-        Validators.pattern("^[a-z0-9!#$%&'*+\/=?^_`{|}~.-]+@[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$")
+        Validators.pattern("^[a-z0-9!#$%&'*+/=?^_`{|}~.-]+@[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$")
       ]],
       pass:  ['', [
         Validators.required,
@@ -84,13 +81,13 @@ export class SignInComponent implements OnInit {
       .subscribe(
         data => {
           if (data.success) {
-            if (this.dialog) {
-              this.dialogRef.close();
+            if (this.dialog()) {
+              this.dialogRef?.close();
             }
-            if (this.dialog === false) {
+            if (this.dialog() === false) {
               this._router.navigate(['dashboard']);
             } else {
-              localStorage.setItem('subscribe', JSON.stringify(this.session));
+              localStorage.setItem('subscribe', JSON.stringify(this.session()));
               this._router.navigate(['dashboard/usuarios/payment-pending']);
             }
             console.log('Logueo Correctamente');
@@ -105,14 +102,14 @@ export class SignInComponent implements OnInit {
         }
       );
     } else {
-      let errors = calculateErrors(this.loginForm, this.fields);
-      let message:Array<Object> = errors.map(error => error.message);
+      const errors = calculateErrors(this.loginForm, this.fields);
+      const message = errors.map(error => error.message);
       this.openSnackBar(message, 'snack-bar-error');
       this.captchaRef.reset(); // Reset captcha if form is invalid
     }
   }
 
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: message,

@@ -1,5 +1,5 @@
-import { AfterViewInit, Component, Inject, OnInit, Optional } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SnackBarComponent } from '@componentes/common/snack-bar/snack-bar.component';
@@ -12,24 +12,26 @@ import { RsocialesService } from '@servicios/rsociales.service';
   styleUrls: ['./rss-edit.component.scss']
 })
 export class RssEditComponent implements OnInit {
-  public new: boolean = false;
-  public rssForm: UntypedFormGroup = new UntypedFormGroup({});
-  constructor(
-    @Optional() @Inject(MAT_DIALOG_DATA) public data: RSocial,
-    private _fb: UntypedFormBuilder,
-    private _dialog: MatDialog,
-    private _snackBar: MatSnackBar,
-    private _rssService: RsocialesService,
-    public _dialogRef: MatDialogRef<RssEditComponent>,
-  ) {
-    if (Object.keys(this.data).length === 0) {
+  data = inject<RSocial>(MAT_DIALOG_DATA, { optional: true });
+  private _fb = inject(FormBuilder);
+  private _dialog = inject(MatDialog);
+  private _snackBar = inject(MatSnackBar);
+  private _rssService = inject(RsocialesService);
+  _dialogRef = inject<MatDialogRef<RssEditComponent>>(MatDialogRef);
+
+  public new = false;
+  public rssForm: FormGroup = new FormGroup({});
+  constructor() {
+    if (this.data && Object.keys(this.data).length === 0) {
       this.new = true;
     }
   }
 
   ngOnInit(): void {
     this.createForm();
-    this.setValuesToForm(this.data);
+    if (this.data) {
+      this.setValuesToForm(this.data);
+    }
   }
 
   /**
@@ -85,7 +87,7 @@ export class RssEditComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
         duration: 5000,
         data: message,

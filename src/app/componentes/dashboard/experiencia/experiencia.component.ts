@@ -1,5 +1,5 @@
-import { Component, OnInit, Inject } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
@@ -16,7 +16,7 @@ import { UsuariosService } from '@servicios/usuarios.service';
 import { calculateErrors } from './../../../utils/get-error-validators';
 import { environment } from './../../../..//environments/environment';
 import { ResModal } from '@interfaces/res-modal/res-modal';
-import { RestApi } from '@interfaces/common/data-response';
+import { RestApi } from '@interfaces/common/rest-api';
 
 @Component({
   selector: 'app-experiencia',
@@ -24,17 +24,23 @@ import { RestApi } from '@interfaces/common/data-response';
   styleUrls: ['./experiencia.component.scss']
 })
 export class ExperienciaComponent implements OnInit {
+  private formBuilder = inject(FormBuilder);
+  _dialog = inject<MatDialogRef<ExperienciaComponent>>(MatDialogRef);
+  private _usuariosService = inject(UsuariosService);
+  private _snackBar = inject(MatSnackBar);
+  data = inject<ExperienciaLaboral>(MAT_DIALOG_DATA);
 
-  public experienciaForm!: UntypedFormGroup;
+
+  public experienciaForm!: FormGroup;
   public foto = new Image;
   private extImages: string[] = ['jpg', 'png', 'gif', 'jpeg'];
   private extDocs: string[] = ['pdf'];
   public dataFull: ExperienciaLaboral[] = [];
-  public icon: string = '';
+  public icon = '';
   public infoOpen: ResModal = { estatus: false, data: [] };
 
 
-  public fields: Array<Object> = [
+  public fields: object[] = [
     {field:'id', alias:'Identificador'},
     {field:'iniperiodo', alias:'Fecha de Ingreso', message: 'Formato Valido MM/AAAA'},
     {field:'finperiodo', alias:'Fecha de Egreso', message: 'Formato Valido MM/AAAA'},
@@ -47,18 +53,11 @@ export class ExperienciaComponent implements OnInit {
     {field:'estatus' , alias:'Estatus' },
   ];
 
-  constructor(
-    private formBuilder: UntypedFormBuilder,
-    public _dialog: MatDialogRef<ExperienciaComponent>,
-    private _usuariosService: UsuariosService,
-    private _snackBar: MatSnackBar,
-    @Inject(MAT_DIALOG_DATA) public data: ExperienciaLaboral) { }
-
   ngOnInit(): void {
     this.experienciaForm = this.formBuilder.group({
       id: [(typeof this.data.id == 'undefined' ? '' : this.data.id)],
-      iniperiodo: [typeof this.data.iniperiodo == 'undefined' ? '' : this.data.iniperiodo, [Validators.required, Validators.pattern("^([0]?[0-9]|[1][0-2])\/([0-9]{4})$")]],
-      finperiodo: [typeof this.data.finperiodo == 'undefined' ? '' : this.data.finperiodo, [Validators.pattern("^([0]?[0-9]|[1][0-2])\/([0-9]{4})$")]],
+      iniperiodo: [typeof this.data.iniperiodo == 'undefined' ? '' : this.data.iniperiodo, [Validators.required, Validators.pattern("^([0]?[0-9]|[1][0-2])/([0-9]{4})$")]],
+      finperiodo: [typeof this.data.finperiodo == 'undefined' ? '' : this.data.finperiodo, [Validators.pattern("^([0]?[0-9]|[1][0-2])/([0-9]{4})$")]],
       idusuario: typeof this.data.idusuario == 'undefined' ? '' : this.data.idusuario,
       imagen: typeof this.data.imagen == 'undefined' ? '' : this.createUrlImagePreview(this.data.imagen),
       experiencia: [typeof this.data.experiencia == 'undefined' ? '' : this.data.experiencia, Validators.required ],
@@ -74,7 +73,7 @@ export class ExperienciaComponent implements OnInit {
    * @param img path de la imagen
    * @returns path completo con dominio hacia el backend
    */
-  createUrlImagePreview(img: any) {
+  createUrlImagePreview(img: string | null) {
     this.foto = new Image();
     if (img === null) {
         return undefined;
@@ -87,21 +86,23 @@ export class ExperienciaComponent implements OnInit {
    * Funcion para seleccionar la imagen del logo
    * @param event
    */
-  onFotoChange(event: any) {
-    if(event.target.files.length && event.target.files.length) {
-      const file = event.target.files[0];
-      if (this.isInArray(this.extImages, file.name.split('.').pop())) {
+  onFotoChange(event: Event) {
+    const target = event.target as HTMLInputElement;
+    if(target.files?.length) {
+      const file = target.files[0];
+      const ext = file.name.split('.').pop() ?? '';
+      if (this.isInArray(this.extImages, ext)) {
         const reader = new FileReader();
         reader.readAsDataURL(file);
-        reader.onload = (e: any) => {
-          this.foto.src = e.target.result;
+        reader.onload = (e: ProgressEvent<FileReader>) => {
+          this.foto.src = e.target?.result as string;
           this.foto.onload = () => {
             if (this.foto.width > this.foto.height) {
-              let pw = (150*100)/this.foto.width;
+              const pw = (150*100)/this.foto.width;
               this.foto.width = Math.round(this.foto.width * (pw/100) as number);
               this.foto.height = Math.round(this.foto.height * (pw/100) as number);
             } else {
-              let ph = (150*100)/this.foto.height;
+              const ph = (150*100)/this.foto.height;
               this.foto.height = Math.round(this.foto.height * (ph/100) as number);
               this.foto.width = Math.round(this.foto.width * (ph/100) as number);
             }
@@ -109,7 +110,7 @@ export class ExperienciaComponent implements OnInit {
           };
         }
         this.experienciaForm.controls["imagen"].setValue(file);
-      } else if (this.isInArray(this.extDocs, file.name.split('.').pop())) {
+      } else if (this.isInArray(this.extDocs, ext)) {
         this.experienciaForm.controls["imagen"].setValue(file);
         console.log('es un archivo pdf');
         this.icon = 'picture_as_pdf';
@@ -134,18 +135,18 @@ export class ExperienciaComponent implements OnInit {
    */
   save() {
     if (this.experienciaForm.valid) {
-      this._usuariosService.addExperiencias(this.createFormData()).subscribe( (res: any) => {
+      this._usuariosService.addExperiencias(this.createFormData()).subscribe( (res: RestApi) => {
         if (res.success) {
           if (this.experienciaForm.get('id')!.value != '') {
             this._dialog.close(res.data);
           } else {
             this.infoOpen.estatus = true;
             this.infoOpen.data = res.data;
-            this.openSnackBar([res.message], 'done');
+            this.openSnackBar(res.message, 'done');
             this.icon = '';
-            this.dataFull = res.data;
-            let idusuario = this.experienciaForm.get('idusuario')!.value;
-            let orden =  this.experienciaForm.get('orden')!.value + 1;
+            this.dataFull = res.data as ExperienciaLaboral[];
+            const idusuario = this.experienciaForm.get('idusuario')!.value;
+            const orden =  this.experienciaForm.get('orden')!.value + 1;
 
             this.experienciaForm.reset();
             this.experienciaForm.get('id')!.setValue('');
@@ -159,8 +160,8 @@ export class ExperienciaComponent implements OnInit {
         }
       })
     } else {
-      let errors = calculateErrors(this.experienciaForm, this.fields);
-      let message:Array<Object> = errors.map(error => error.message);
+      const errors = calculateErrors(this.experienciaForm, this.fields);
+      let message = errors.map(error => error.message);
       if (message.length > 4) {
         message = ['Hay Muchos Campos <strong>Vacios o Invalidos</strong>'];
       }
@@ -174,7 +175,7 @@ export class ExperienciaComponent implements OnInit {
    */
   private createFormData() : FormData {
     const uploadData = new FormData();
-    for (let input_name in this.experienciaForm.controls) {
+    for (const input_name in this.experienciaForm.controls) {
 
       if (input_name == 'imagen' && typeof this.experienciaForm.controls[input_name].value == 'object') {
         console.log('typeof imagen:',typeof this.experienciaForm.controls[input_name].value, ' value.name', this.experienciaForm.controls[input_name].value);
@@ -202,7 +203,7 @@ export class ExperienciaComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: message,

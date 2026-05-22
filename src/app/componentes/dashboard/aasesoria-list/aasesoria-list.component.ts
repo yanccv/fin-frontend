@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
@@ -17,6 +17,10 @@ import { AasesoriaComponent } from '../aasesoria/aasesoria.component';
   templateUrl: './aasesoria-list.component.html',
 })
 export class AasesoriaListComponent implements OnInit {
+  private _aasesoriaService = inject(AasesoriaService);
+  _dialog = inject(MatDialog);
+  private _snackBar = inject(MatSnackBar);
+
 
   displayedColumns: string[] = ['id', 'area','estatus','actionxs'];
   public aasesoriaInfo!: MatTableDataSource<Aasesoria>;
@@ -25,11 +29,7 @@ export class AasesoriaListComponent implements OnInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  constructor(
-    private _aasesoriaService: AasesoriaService,
-    public _dialog: MatDialog,
-    private _snackBar: MatSnackBar
-  ) {
+  constructor() {
     this._aasesoriaService.listall().subscribe( (data) => {
       this.aasesoria = data.data as Aasesoria[];
       this.aasesoriaInfo = new MatTableDataSource(this.aasesoria as Aasesoria[]) ;
@@ -56,14 +56,14 @@ export class AasesoriaListComponent implements OnInit {
     });
   }
 
-  editAsesoria(row: any) {
+  editAsesoria(row: Aasesoria) {
     const dialogRef = this._dialog.open(AasesoriaComponent, {
       width: '750px',
       data:  row as Aasesoria
     });
     dialogRef.afterClosed().subscribe(res => {
       if (typeof res === 'object') {
-        let iObject = this.aasesoriaInfo.data.findIndex ( ( obj => obj. id == res.data.id ) ) ;
+        this.aasesoriaInfo.data.findIndex ( ( obj => obj. id == res.data.id ) ) ;
         this.aasesoriaInfo.data = res.data as Aasesoria[];
       }
     });
@@ -93,7 +93,7 @@ export class AasesoriaListComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: message,

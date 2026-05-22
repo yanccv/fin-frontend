@@ -42,9 +42,11 @@
                 <label for="idPais">Pais</label>
                     <input type="text" matInput id="idPais" class="form-control" formControlName="idPais" [matAutocomplete]="autoPais" (keyup)="keyEnter($event)">
                     <mat-autocomplete #autoPais="matAutocomplete" [displayWith]="displayFnPais">
-                        <mat-option *ngFor="let pais of filteredPaises | async" [value]="pais" (click)="reloadCiudades(pais)">
+                        @for (pais of filteredPaises | async; track $index) {
+                        <mat-option [value]="pais" (click)="reloadCiudades(pais)">
                             {{pais.pais}}
                         </mat-option>
+                        }
                     </mat-autocomplete>
             </div>
         </div>

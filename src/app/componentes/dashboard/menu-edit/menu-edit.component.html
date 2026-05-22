@@ -26,28 +26,33 @@
                 </div>
             </div>
 
-            <div class="row mb-3" *ngIf="permissions">
+            @if (permissions) {
+            <div class="row mb-3">
                 <div class="col-md-11">
                     <div class="form-group" formArrayName="permisos">
                         <label>Permisos</label>
-                        <div class="col-md " *ngFor="let permiso of permissions.controls; let i = index" >
-                            <div class="row align-items-center " [formGroupName]="i">
-                                <div class="col checkbox-full" *ngFor="let item of onlypermit(permiso).controls | keyvalue">
+                        @for (permiso of permissions.controls; track $index; let i = $index) {
+                        <div class="col-md">
+                            <div class="row align-items-center" [formGroupName]="i">
+                                @for (item of onlypermit(permiso).controls | keyvalue; track $index) {
+                                <div class="col checkbox-full">
                                     <mat-checkbox [formControlName]="item.key" [checked]="getChecked(item)">
                                         {{item.key }}
                                         <mat-icon class="button-edit" (click)="addPermiso(item.key)" matTooltip="Editar Tipo de Permiso" matTooltipPosition="right" aria-hidden="false" aria-label="icon">edit</mat-icon>
                                         <mat-icon class="button-delete" (click)="deletePermiso(item.key)" matTooltip="Borrar Tipo de Permiso" matTooltipPosition="right" aria-hidden="false" aria-label="icon">delete</mat-icon>
                                     </mat-checkbox>
                                 </div>
-
+                                }
                             </div>
                         </div>
+                        }
                     </div>
                 </div>
                 <div class="col-md-1 text-center col-add">
                     <mat-icon class="button-add" (click)="addPermiso('')" matTooltip="Agregar Tipo de Permiso" matTooltipPosition="right" aria-hidden="false" aria-label="icon">add_circle</mat-icon>
                 </div>
             </div>
+            }
 
             <div class="row mb-3">
                 <div class="col-md-12">
@@ -56,9 +61,11 @@
                         <input type="text" id="padre" matInput class="form-control" formControlName="padre"  [matAutocomplete]="autoPadre">
                         <mat-autocomplete #autoPadre="matAutocomplete" [displayWith]="displayFnPadre">
                             <mat-option value="null">Sin Menu Padre</mat-option>
-                            <mat-option *ngFor="let menuPadre of filteredPadre | async" [value]="menuPadre">
+                            @for (menuPadre of filteredPadre | async; track $index) {
+                            <mat-option [value]="menuPadre">
                                 {{menuPadre.caption}}
                             </mat-option>
+                            }
                         </mat-autocomplete>
                     </div>
                 </div>

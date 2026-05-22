@@ -1,4 +1,4 @@
 export interface ResModal {
     estatus: boolean,
-    data: any[]
+    data: object[]
 }

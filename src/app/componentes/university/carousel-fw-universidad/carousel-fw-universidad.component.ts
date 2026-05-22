@@ -46,7 +46,7 @@ export class CarouselFwUniversidadComponent implements OnInit {
   ngOnInit(): void {
   }
 
-  go (path:string) {
+  go (_path:string) {
 
   }
 

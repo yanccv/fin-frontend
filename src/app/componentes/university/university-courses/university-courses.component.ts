@@ -1,8 +1,6 @@
-import { AfterViewInit, Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnInit, inject } from '@angular/core';
 import { DetailsSession } from '@interfaces/session/details-session';
 import { PublishSession } from '@interfaces/session/publish-session';
-import { Session } from '@interfaces/session/session';
-import { SessionCard } from '@interfaces/session/session-card';
 import { SessionsService } from '@servicios/sessions.service';
 
 @Component({
@@ -11,14 +9,14 @@ import { SessionsService } from '@servicios/sessions.service';
   styleUrls: ['./university-courses.component.scss']
 })
 export class UniversityCoursesComponent implements OnInit, AfterViewInit {
+  private _sessionService = inject(SessionsService);
+
 
   public publishSession: PublishSession[] = [];
   public detailsSession: DetailsSession[] = [];
-  public monedaDefault: string = 'USD';
+  public monedaDefault = 'USD';
 
-  constructor(
-    private _sessionService: SessionsService,
-    // public _dialog: MatDialog
+  constructor(  // public _dialog: MatDialog
   ) {
     this._sessionService.publish().subscribe( ({data}) => {
       // data.pop();

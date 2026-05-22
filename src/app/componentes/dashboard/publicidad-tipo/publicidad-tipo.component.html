@@ -47,11 +47,13 @@
             <div class="form-control-admin">
                 <label for="servicio">Tipo de Servicio</label>
                 <input type="text" id="servicio" matInput class="form-control" formControlName="servicio"  [matAutocomplete]="autoServicio">
-                <mat-autocomplete #autoServicio="matAutocomplete" [displayWith]="displayFnService">
+                    <mat-autocomplete #autoServicio="matAutocomplete" [displayWith]="displayFnService">
                     <mat-option value="null">Seleccione Servicio</mat-option>
-                    <mat-option *ngFor="let menuService of filteredService | async" [value]="menuService">
+                    @for (menuService of filteredService | async; track $index) {
+                    <mat-option [value]="menuService">
                         {{menuService.servicio}}
                     </mat-option>
+                    }
                 </mat-autocomplete>
             </div>
         </div>
@@ -66,8 +68,12 @@
       </div>
     </div>
     <div mat-dialog-actions align="center">
-        <button *ngIf="!new" type="submit" (click) = 'save()'  class="btn btn-fin">Actualizar</button>
-        <button *ngIf="new" type="submit" (click) = 'addPublicidadTipo()'  class="btn btn-fin">Guardar</button>
+        @if (!new) {
+        <button type="submit" (click) = 'save()'  class="btn btn-fin">Actualizar</button>
+        }
+        @if (new) {
+        <button type="submit" (click) = 'addPublicidadTipo()'  class="btn btn-fin">Guardar</button>
+        }
         <button type="submit" (click) = 'close()'  class="btn btn-fin">Cerrar</button>
     </div>
 </form>

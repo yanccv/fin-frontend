@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, Renderer2 } from '@angular/core';
+import { Component, ElementRef, OnInit, Renderer2, inject } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { InfoCarrousel } from '@interfaces/info-carrousel';
@@ -9,6 +9,11 @@ import { InfoCarrousel } from '@interfaces/info-carrousel';
   styleUrls: ['./slide-negocios.component.scss']
 })
 export class SlideNegociosComponent implements OnInit {
+  sanitizer = inject(DomSanitizer);
+  private el = inject(ElementRef);
+  private renderer = inject(Renderer2);
+  private route = inject(Router);
+
   public listImages: InfoCarrousel[] = [
     {
       id:1,
@@ -116,12 +121,6 @@ export class SlideNegociosComponent implements OnInit {
       `
     }
   ];
-  constructor(
-    public sanitizer: DomSanitizer,
-    private el: ElementRef,
-    private renderer: Renderer2,
-    private route: Router
-  ) { }
 
   ngOnInit(): void {
   }

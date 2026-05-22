@@ -1,4 +1,4 @@
-@import "./../../../../styles-declare.scss";
+@use './../../../../styles-declare' as *;
 
 h5.card-title {
   font-weight: bold;

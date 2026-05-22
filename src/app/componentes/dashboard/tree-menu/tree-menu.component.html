@@ -1,13 +1,13 @@
 <mat-tree [dataSource]="dataSource" [treeControl]="treeControl">
     <mat-tree-node *matTreeNodeDef="let node" matTreeNodeToggle matTreeNodePadding>
-      <button mat-icon-button disabled></button>
+      <button mat-icon-button disabled aria-label="Toggle node"></button>
       <mat-checkbox class="checklist-leaf-node"
                     [checked]="checklistSelection.isSelected(node)"
                     (change)="todoLeafItemSelectionToggle(node)">{{node.item}}</mat-checkbox>
     </mat-tree-node>
   
     <mat-tree-node *matTreeNodeDef="let node; when: hasNoContent" matTreeNodePadding>
-      <button mat-icon-button disabled></button>
+      <button mat-icon-button disabled aria-label="New item"></button>
       <mat-form-field>
         <mat-label>New item...</mat-label>
         <input matInput #itemValue placeholder="Ex. Lettuce">

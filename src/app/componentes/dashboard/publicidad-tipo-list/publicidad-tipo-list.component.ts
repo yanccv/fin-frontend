@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -9,6 +9,7 @@ import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
 import { PublicidadTipoService } from '@servicios/publicidad-tipo.service';
 import { PublicidadTipo } from '@interfaces/publicity/publicidad-tipo';
 import { DialogDeleteComponent } from '@componentes/common/dialog-delete/dialog-delete.component';
+import { RestApi } from '@interfaces/common/rest-api';
 import { PublicidadTipoComponent } from '../publicidad-tipo/publicidad-tipo.component';
 
 @Component({
@@ -16,23 +17,23 @@ import { PublicidadTipoComponent } from '../publicidad-tipo/publicidad-tipo.comp
   templateUrl: './publicidad-tipo-list.component.html'
 })
 export class PublicidadTipoListComponent implements OnInit {
+  private _formBuilder = inject(FormBuilder);
+  private _publicidadTipoService = inject(PublicidadTipoService);
+  private _snackBar = inject(MatSnackBar);
+  private _dialog = inject(MatDialog);
 
-  public searchForm!: UntypedFormGroup;
+
+  public searchForm!: FormGroup;
   displayedColumns: string[] = ['id','tpublicidad', 'Servicio', 'maxfiles', 'maxweightmb', 'maxwidth', 'maxheight', 'Status', 'actionxs'];
   public listPublicidadTipo!:PublicidadTipo[];
-  public listPublicidadTipoSource: MatTableDataSource<PublicidadTipo> = new MatTableDataSource();
+  public listPublicidadTipoSource = new MatTableDataSource<PublicidadTipo>();
   public pageEvent!: PageEvent;
   public totalRows!: number;
-  public nRows: number = 25;
+  public nRows = 25;
   @ViewChild(MatPaginator) paginator: MatPaginator = {} as MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  constructor(
-        private _formBuilder: UntypedFormBuilder,
-        private _publicidadTipoService: PublicidadTipoService,
-        private _snackBar: MatSnackBar,
-        private _dialog: MatDialog,
-  ) {
+  constructor() {
     this._publicidadTipoService.listall().subscribe( (data) => {
           this.listPublicidadTipo = data.data as PublicidadTipo[];
           this.listPublicidadTipoSource = new MatTableDataSource(this.listPublicidadTipo as PublicidadTipo[]) ;
@@ -90,7 +91,7 @@ export class PublicidadTipoListComponent implements OnInit {
     });
   }
 
-  searchPage($event: any) {
+  searchPage($event: PageEvent) {
     if ($event) {
       if ($event.previousPageIndex !== $event.pageIndex) {
         this.searchForm.get('page')!.setValue($event.pageIndex) ;
@@ -107,7 +108,7 @@ export class PublicidadTipoListComponent implements OnInit {
     }
     this._publicidadTipoService
     .search(this.searchForm.value)
-    .subscribe( (res: any) => {
+    .subscribe( (res: RestApi) => {
       if (res.success) {
         this.listPublicidadTipo = res.data as PublicidadTipo[];
         this.totalRows = Number(res.total);
@@ -156,7 +157,7 @@ export class PublicidadTipoListComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
       this._snackBar.openFromComponent(SnackBarComponent, {
           duration: 5000,
           data: message,

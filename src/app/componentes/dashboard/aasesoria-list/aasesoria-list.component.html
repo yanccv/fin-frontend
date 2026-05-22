@@ -4,7 +4,8 @@
     <!-- <div class="col-md-12 "></div> -->
 </div>
 
-<div class="mat-elevation-z8" *ngIf="aasesoriaInfo">
+@if (aasesoriaInfo) {
+<div class="mat-elevation-z8">
     <table mat-table [dataSource]="aasesoriaInfo" matSort>
 
         <!-- ID Column -->
@@ -22,7 +23,7 @@
         <!--Estatus Column -->
         <ng-container matColumnDef="estatus">
           <th mat-header-cell *matHeaderCellDef> Estatus </th>
-          <td mat-cell *matCellDef="let row"> <i [title]="row.estatus == 1 ? 'Activo' : 'Eliminado'" [class]="row.estatus == 1 ? 'bi bi-check-lg' : 'bi bi-x'" ></i> </td>
+          <td mat-cell *matCellDef="let row"> <i [title]="row.estatus === 1 ? 'Activo' : 'Eliminado'" [class]="row.estatus === 1 ? 'bi bi-check-lg' : 'bi bi-x'" ></i> </td>
       </ng-container>
 
         <!-- End Date Column -->
@@ -47,5 +48,6 @@
       </tr>
     </table>
 </div>
+}
 
 

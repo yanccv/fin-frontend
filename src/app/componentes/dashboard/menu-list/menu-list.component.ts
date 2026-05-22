@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
@@ -15,39 +15,38 @@ import { RestApi } from '@interfaces/common/rest-api';
 })
 
 export class MenuListComponent implements OnInit {
+  private _serviceMenu = inject(MenusService);
+  _dialog = inject(MatDialog);
+
   displayedColumns: string[] = ['id', 'menu','caption', 'link', 'target', 'permisos', 'orden', 'ordensm', 'actionlg'];
   public menuInfo!: MatTableDataSource<Menu>;
   public menuParents!: Menu[];
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
-  constructor(private _serviceMenu: MenusService, public _dialog: MatDialog) {
+  constructor() {
     this._serviceMenu.list().subscribe( (data: RestApi) => {
       // const menuList = data.data as Menu[];
       this.menuInfo = new MatTableDataSource<Menu>(data.data as Menu[]) ;
       this.menuInfo.paginator = this.paginator;
       this.menuInfo.sort = this.sort;
 
-      this.menuParents = data.data.filter( (menu:any) => Number(menu.ordensm) === 0) as Menu[];
+      this.menuParents = data.data.filter( (menu: Menu) => Number(menu.ordensm) === 0) as Menu[];
       console.log(this.menuParents);
 
-      // this.menuParents = data.data.filter( (menu) => {
-      //   console.log('ordensm', menu);
-      //   return menu;
-      // }) as Menu[];
     })
   }
 
   ngOnInit(): void {
   }
 
-  applyFilter(event: any) {
+  applyFilter(_event: Event) {
     return true;
   }
 
   addMenu() {
     const dialogRef = this._dialog.open(MenuEditComponent, {
       width: '750px',
-      data: <Menu> Object.assign({}, { 'parents': this.menuParents})
+      data: Object.assign({}, { 'parents': this.menuParents}) as Menu
     });
     dialogRef.afterClosed().subscribe(res => {
       if (typeof res === 'object') {
@@ -60,7 +59,7 @@ export class MenuListComponent implements OnInit {
   editMenu(data: Menu) {
     const dialogRef = this._dialog.open(MenuEditComponent, {
       width: '750px',
-      data: <Menu> Object.assign(data, { 'parents': this.menuParents})
+      data: Object.assign(data, { 'parents': this.menuParents}) as Menu
     });
     dialogRef.afterClosed().subscribe(res => {
       if (typeof res === 'object') {
@@ -70,7 +69,7 @@ export class MenuListComponent implements OnInit {
     });
   }
 
-  move(item: any, type: string) {
+  move(item: Menu, type: string) {
     this._serviceMenu.move(item.id, type).subscribe( (res) => {
       if (res.success) {
         if (res.data.length > 0) {
@@ -85,7 +84,7 @@ export class MenuListComponent implements OnInit {
     return (Number(row.ordensm) !== 0) ? '' : row.caption;
   }
 
-  showOrdenMenu(row: Menu): any {
+  showOrdenMenu(row: Menu): number | string {
     return (Number(row.ordensm) === 0) ? row.ordenm : '-';
   }
 
@@ -93,7 +92,7 @@ export class MenuListComponent implements OnInit {
     return (Number(row.ordensm) === 0) ? '' : row.caption;
   }
 
-  showOrdenSubMenu(row: Menu): any {
+  showOrdenSubMenu(row: Menu): number | string {
     return (Number(row.ordensm) === 0) ? '-' : row.ordensm;
   }
 

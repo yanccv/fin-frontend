@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Title, Meta } from '@angular/platform-browser';
 import { environment } from '../../environments/environment';
 
@@ -6,9 +6,10 @@ import { environment } from '../../environments/environment';
   providedIn: 'root'
 })
 export class SeoService {
-  private baseUrl = environment.urlWeb;
+  private title = inject(Title);
+  private meta = inject(Meta);
 
-  constructor(private title: Title, private meta: Meta) { }
+  private baseUrl = environment.urlWeb;
 
   updateMetaTags(title: string, description: string, imageUrl: string) {
     const fullImageUrl = `${this.baseUrl}/${imageUrl}`;

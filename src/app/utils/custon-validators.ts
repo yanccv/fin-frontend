@@ -3,9 +3,9 @@ import { AbstractControl, ValidatorFn, ValidationErrors } from '@angular/forms';
 
 export class CustonValidator {
 
-    static minLenghtName: number = 3;
-    static maxLenghtName: number = 15;
-    static nameValidator: Object = {
+    static minLenghtName = 3;
+    static maxLenghtName = 15;
+    static nameValidator: object = {
         minLength: 3,
         maxLength: 15,
         required: true,
@@ -13,8 +13,8 @@ export class CustonValidator {
     };
 
     static isMail(control: AbstractControl) {
-        let EMAIL_REGEXP = /^[a-z0-9!#$%&'*+\/=?^_`{|}~.-]+@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/i;
-        let campo = control.value;
+        const EMAIL_REGEXP = /^[a-z0-9!#$%&'*+/=?^_`{|}~.-]+@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/i;
+        const campo = control.value;
 
         // if (campo === '') {
         //     return { isMail: 'Campo Invalido' };
@@ -26,8 +26,8 @@ export class CustonValidator {
     }
 
     static isName(control: AbstractControl) {
-        let NAME_REGEXP = /^[a-zA-ZñÑÁÉÍÓÚÀÈÌÒÙÂÊÎÔÛáéíóúàèìòùâêîôû ]+$/i;
-        let campo = control.value;
+        const NAME_REGEXP = /^[a-zA-ZñÑÁÉÍÓÚÀÈÌÒÙÂÊÎÔÛáéíóúàèìòùâêîôû ]+$/i;
+        const campo = control.value;
 
         return NAME_REGEXP.test(campo) ? null : { pattern: { 'requiredPattern': NAME_REGEXP.toString().replace('/', ''), actualValue: campo }};
     }

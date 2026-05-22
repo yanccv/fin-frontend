@@ -1,6 +1,7 @@
 <div id="carouselExample" class="carousel slide" data-bs-ride="carousel">
   <div class="carousel-inner">
-    <div class="carousel-item"  *ngFor="let image of listImages; let i = index; let primero = first;" [ngClass]="{active:primero}">
+    @for (image of listImages; track $index; let i = $index, primero = $first) { 
+    <div class="carousel-item" [ngClass]="{active:primero}">
       <div class="picsum-img-wrapper m-0 image-carousel">
         <img [src]="image.src" alt="Random slide">
       </div>
@@ -34,5 +35,6 @@
         </div>
       </div>
     </div>
+    }
   </div>
 </div>

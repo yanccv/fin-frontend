@@ -11,18 +11,20 @@
       rápido y proactivo, preparado para brindarte asistencia estratégica y operativa en un mundo en constante cambio.</p>
   </div>
   <div class="row">
-    <ng-container *ngFor="let card of getCards(); let i = index; let last = last">
-      <ng-container *ngTemplateOutlet="templateCrds; context: {$implicit: card}"></ng-container>
-      <div *ngIf="last" class="col-lg-4 col-md-6 col-sx-6">
-        <div  class="card">
-          <div class="card-body">
-            <i class="bi bi-life-preserver"></i>
-            <h5 class="card-title"></h5>
-            <p class="card-text"><a (click)="cita()" class="btn btn-primary btn-fin">Agende su Cita</a></p>
-          </div>
+    @for (card of getCards(); track $index; let last = $last) {
+    <ng-container *ngTemplateOutlet="templateCrds; context: {$implicit: card}"></ng-container>
+    @if (last) {
+    <div class="col-lg-4 col-md-6 col-sx-6">
+      <div class="card">
+        <div class="card-body">
+          <i class="bi bi-life-preserver"></i>
+          <h5 class="card-title" aria-label="Cita"></h5>
+          <p class="card-text"><a (click)="cita()" class="btn btn-primary btn-fin">Agende su Cita</a></p>
         </div>
       </div>
-    </ng-container>
+    </div>
+    }
+    }
 
     <ng-template #templateCrds let-card>
       <div class="col-lg-4 col-md-6 col-sx-6">

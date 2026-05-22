@@ -1,4 +1,4 @@
-@import "./../../../../styles-declare.scss";
+@use './../../../../styles-declare' as *;
 footer {
   background-color: $color_black;
   color: $color_white;

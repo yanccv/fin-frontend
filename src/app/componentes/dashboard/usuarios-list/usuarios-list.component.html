@@ -24,7 +24,8 @@
     </mat-form-field>
 </form>
 
-<div class="mat-elevation-z8" *ngIf="usuariosInfo">
+@if (usuariosInfo) {
+<div class="mat-elevation-z8">
     <table mat-table [dataSource]="usuariosInfo" matSort>
 
         <!-- ID Column -->
@@ -80,4 +81,5 @@
 
     <mat-paginator [pageSize]="5" [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons (page)="searchPage($event)" [length]="totalRows"></mat-paginator>
 </div>
+}
 

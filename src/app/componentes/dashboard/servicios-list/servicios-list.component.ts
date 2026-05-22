@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -9,6 +9,7 @@ import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
 import { DialogDeleteComponent } from '@componentes/common/dialog-delete/dialog-delete.component';
 import { Servicio } from '@interfaces/servicio/servicio';
 import { ServiciosService } from '@servicios/servicios.service';
+import { RestApi } from '@interfaces/common/rest-api';
 import { ServiciosComponent } from '../servicios/servicios.component';
 
 
@@ -17,23 +18,21 @@ import { ServiciosComponent } from '../servicios/servicios.component';
   templateUrl: './servicios-list.component.html',
 })
 export class ServiciosListComponent implements OnInit {
+    private _formBuilder = inject(FormBuilder);
+    private _serviciosService = inject(ServiciosService);
+    private _snackBar = inject(MatSnackBar);
+    private _dialog = inject(MatDialog);
 
-    public searchForm!: UntypedFormGroup;
+
+    public searchForm!: FormGroup;
     displayedColumns: string[] = ['id','Servicio', 'Status', 'actionxs'];
     public listService!:Servicio[];
-    public listServiceSource: MatTableDataSource<Servicio> = new MatTableDataSource();
+    public listServiceSource = new MatTableDataSource<Servicio>();
     public pageEvent!: PageEvent;
     public totalRows!: number;
-    public nRows: number = 25;
+    public nRows = 25;
     @ViewChild(MatPaginator) paginator: MatPaginator = {} as MatPaginator;
     @ViewChild(MatSort) sort!: MatSort;
-
-  constructor(
-        private _formBuilder: UntypedFormBuilder,
-        private _serviciosService: ServiciosService,
-        private _snackBar: MatSnackBar,
-        private _dialog: MatDialog,
-  ) { }
 
   ngOnInit(): void {
         this._serviciosService.listall().subscribe( (data) => {
@@ -90,9 +89,9 @@ export class ServiciosListComponent implements OnInit {
       });
   }
 
-  searchService($event: any) {
+  searchService($event: PageEvent) {
     if ($event) {
-      if ($event.previousServiceIndex !== $event.pageIndex) {
+      if ($event.previousPageIndex !== $event.pageIndex) {
         this.searchForm.get('page')!.setValue($event.pageIndex) ;
         this.searchForm.get('numRows')!.setValue($event.pageSize);
         this.search();
@@ -107,7 +106,7 @@ export class ServiciosListComponent implements OnInit {
     }
     this._serviciosService
     .search(this.searchForm.value)
-    .subscribe( (res: any) => {
+    .subscribe( (res: RestApi) => {
       if (res.success) {
         this.listService = res.data as Servicio[];
         this.totalRows = Number(res.total);
@@ -156,7 +155,7 @@ export class ServiciosListComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
         duration: 5000,
         data: message,

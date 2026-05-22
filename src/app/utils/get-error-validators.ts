@@ -1,9 +1,9 @@
-import { UntypedFormArray, UntypedFormGroup } from '@angular/forms';
+import { FormArray, FormGroup } from '@angular/forms';
 import { ErrorType, ErrorForm, FieldForm } from '../interfaces/common/error-validator';
 
 export function calculateErrors(
-    form: UntypedFormGroup | UntypedFormArray,
-    fields: Array<Object>
+    form: FormGroup | FormArray,
+    fields: object[]
 ) {
     let errors: ErrorForm[] = [];
     const typeErrors: ErrorType[] = [
@@ -21,9 +21,9 @@ export function calculateErrors(
     Object.keys(form.controls).forEach((fieldName) => {
 
       const control = form.get(fieldName);
-      const fieldInfo: FieldForm | undefined =  fields.find((campo: any) => campo.field === fieldName) as FieldForm;
+      const fieldInfo: FieldForm | undefined =  fields.find((campo) => (campo as { field: string }).field === fieldName) as FieldForm;
 
-      let fieldLabel: string = '';
+      let fieldLabel = '';
       if (typeof fieldInfo === 'undefined') {
           console.log('Campo: [',  fieldName, '] no definido en los alias del form' );
       } else {
@@ -34,7 +34,7 @@ export function calculateErrors(
       if (control?.errors != null) {
         Object.entries(control?.errors).forEach(([errorKey, Error]) => {
           let param = 0;
-          let messageType = null;
+          let messageType;
           let messageError = null ;
 
           switch (errorKey) {
@@ -90,9 +90,4 @@ export function calculateErrors(
     );
 
     return errors;
-}
-
-
-function limpiarEspacios(campo: any) {
-  return campo.replace(/^\s+|\s+$/g, '');
 }

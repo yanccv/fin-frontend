@@ -1,25 +1,34 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map } from 'rxjs/operators';
+import {}  from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { environment } from './../../environments/environment';
+import { RestApi } from '../interfaces/common/rest-api';
+import { handleError } from '@utils/error-handler';
 
 
 @Injectable({
   providedIn: 'root'
 })
 export class UniversitiesService {
+  private _http = inject(HttpClient);
 
-  private url: string = 'university/';
-  constructor(private _http: HttpClient) { }
 
-  saveUniversity(form) {
-    let apiURL = `${environment.backendApiUrl}${this.url}update`;
-    return this._http.put<any>(`${apiURL}`, JSON.stringify(form))
-      .pipe(map(response=> {
-        if (response.success) {
-          console.log('saveUniversity', response);
-        }
-        return response;
-      }));
+  private url = 'university/';
+
+  saveUniversity(form: unknown) {
+    const apiURL = `${environment.backendApiUrl}${this.url}update`;
+    return this._http.put<RestApi>(`${apiURL}`, form)
+      .pipe(
+        map(response => {
+          if (response.success) {
+            console.log('saveUniversity', response);
+          }
+          return response;
+        }),
+        catchError(handleError)
+      );
   }
+
+
 }

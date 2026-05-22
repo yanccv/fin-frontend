@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ViewChild, inject } from '@angular/core';
 
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
@@ -11,8 +11,9 @@ import { UsuariosService } from '@servicios/usuarios.service';
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 // import { PerfilComponent } from '../perfil/perfil.component';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { PerfilComponent } from '../perfil/perfil.component';
+import { RestApi } from '@interfaces/common/rest-api';
 
 @Component({
   selector: 'app-usuarios-list',
@@ -20,21 +21,21 @@ import { PerfilComponent } from '../perfil/perfil.component';
   styleUrls: ['./usuarios-list.component.scss']
 })
 export class UsuariosListComponent implements AfterViewInit {
+  private _usuariosService = inject(UsuariosService);
+  private _snackBar = inject(MatSnackBar);
+  private _matDialog = inject(MatDialog);
+  private _formBuilder = inject(FormBuilder);
+
   displayedColumns: string[] = ['id','Nombres','Apellidos', 'Correo', 'Telefono',  'actionxs'];
   public listUsers!: Usuario[];
-  public usuariosInfo: MatTableDataSource<Usuario> = new MatTableDataSource();
+  public usuariosInfo = new MatTableDataSource<Usuario>();
   public pageEvent!: PageEvent;
-  public searchForm!: UntypedFormGroup;
+  public searchForm!: FormGroup;
   public totalRows!: number;
   @ViewChild(MatPaginator) paginator: MatPaginator = {} as MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  constructor(
-    private _usuariosService: UsuariosService,
-    private _snackBar: MatSnackBar,
-    private _matDialog: MatDialog,
-    private _formBuilder: UntypedFormBuilder
-  ) {
+  constructor() {
     this.createForm();
   }
 
@@ -53,7 +54,7 @@ export class UsuariosListComponent implements AfterViewInit {
     });
   }
 
-  searchPage($event: any) {
+  searchPage($event: PageEvent) {
     if ($event) {
       if ($event.previousPageIndex !== $event.pageIndex) {
         this.searchForm.get('page')!.setValue($event.pageIndex) ;
@@ -73,7 +74,7 @@ export class UsuariosListComponent implements AfterViewInit {
     }
     this._usuariosService
     .searchUsers(this.searchForm.value)
-    .subscribe( (res: any) => {
+    .subscribe( (res: RestApi) => {
       if (res.success) {
         this.listUsers = res.data as Usuario[];
         this.totalRows = Number(res.total);
@@ -87,7 +88,7 @@ export class UsuariosListComponent implements AfterViewInit {
   editUser(row: Usuario) {
     const dialogRef = this._matDialog.open(PerfilComponent, {
         width: '750px',
-        data: <Usuario> row
+        data: row as Usuario
       });
       dialogRef.afterClosed().subscribe(res => {
         this.search();
@@ -98,7 +99,7 @@ export class UsuariosListComponent implements AfterViewInit {
   newUser() {
     const dialogRef = this._matDialog.open(PerfilComponent, {
         width: '750px',
-        data: <Usuario> {}
+        data: {} as Usuario
       });
       dialogRef.afterClosed().subscribe(res => {
         this.search();
@@ -107,11 +108,11 @@ export class UsuariosListComponent implements AfterViewInit {
   }
 
 
-  editPerfiles(row:any ) {
+  editPerfiles(_row:Record<string, unknown> ) {
 
   }
 
-  applyFilter(event:any){
+  applyFilter(event:Event){
     const filterValue = (event.target as HTMLInputElement).value;
     this.usuariosInfo.filter= filterValue.trim().toLowerCase();
     if (this.usuariosInfo.paginator) {
@@ -128,7 +129,7 @@ export class UsuariosListComponent implements AfterViewInit {
      * @param message array con los mensajes que se quieren mostrar
      * @param classcss info|error
      */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
         duration: 5000,
         data: message,

@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SnackBarComponent } from '@componentes/common/snack-bar/snack-bar.component';
 import { environment } from '@entornos/environment';
@@ -12,9 +12,13 @@ import { calculateErrors } from '@utils/get-error-validators';
   styleUrls: ['./fin-contact.component.scss']
 })
 export class FinContactComponent implements OnInit {
+    private formBuilder = inject(FormBuilder);
+    private _snackBar = inject(MatSnackBar);
+    private contactService = inject(ContactService);
 
-    public contactForm!: UntypedFormGroup;
-    public fields: Array<Object> = [
+
+    public contactForm!: FormGroup;
+    public fields: object[] = [
         {field: 'nombre',               alias: 'Nombre',                message: 'Solo se aceptan letras'},
         {field: 'correo',               alias: 'Correo Electronico',    message: 'Ejemplo valido: usuario@dominio.com'},
         {field: 'phone',                alias: 'Telefono',              message: 'Ejemplo de un Telefono Valido (058)999-99-99'},
@@ -23,13 +27,8 @@ export class FinContactComponent implements OnInit {
     ];
     protected _keyForm!: string;
     public siteKey: string = environment.captcha.key;
-    public buttonSend:string = 'Enviar';
-    public sending: boolean= false;
-    constructor(
-        private formBuilder: UntypedFormBuilder,
-        private _snackBar: MatSnackBar,
-        private contactService: ContactService
-    ) { }
+    public buttonSend = 'Enviar';
+    public sending= false;
 
     ngOnInit(): void {
         this.contactForm = this.formBuilder.group({
@@ -43,7 +42,7 @@ export class FinContactComponent implements OnInit {
             ]],
             phone: ['', [
               Validators.required,
-              Validators.pattern("[0-9\(\)\+\-]{7,17}")
+              Validators.pattern("[0-9()+-]{7,17}")
             ]],
             mensaje: ['', [
               Validators.required,
@@ -81,8 +80,8 @@ export class FinContactComponent implements OnInit {
                 this.sending = false;
             });
         } else {
-            let errors = calculateErrors(this.contactForm, this.fields);
-            let message:Array<Object> = errors.map(error => error.message);
+            const errors = calculateErrors(this.contactForm, this.fields);
+            const message = errors.map(error => error.message);
             this.openSnackBar(message, 'snack-bar-error');
         }
     }
@@ -91,7 +90,7 @@ export class FinContactComponent implements OnInit {
     * @param message array con los mensajes que se quieren mostrar
     * @param classcss info|error
     */
-    openSnackBar(message : Array < Object >, classcss : string) {
+    openSnackBar(message : unknown, classcss : string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
         duration: 5000,
         data: message,

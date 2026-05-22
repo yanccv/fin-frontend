@@ -1,10 +1,11 @@
-import { Component, Inject, OnInit, Optional } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { PublicidadTipo } from '@interfaces/publicity/publicidad-tipo';
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { calculateErrors } from 'src/app/utils/get-error-validators';
+import { ErrorForm } from '@interfaces/common/error-validator';
 import { PublicidadTipoService } from '@servicios/publicidad-tipo.service';
 import { Servicio } from '@interfaces/servicio/servicio';
 import { ServiciosService } from '@servicios/servicios.service';
@@ -19,13 +20,20 @@ import { map, startWith } from 'rxjs/operators';
   styleUrls: ['./publicidad-tipo.component.scss']
 })
 export class PublicidadTipoComponent implements OnInit {
+data = inject<PublicidadTipo>(MAT_DIALOG_DATA, { optional: true });
+private _formBuilder = inject(FormBuilder);
+_dialogRef = inject<MatDialogRef<PublicidadTipoComponent>>(MatDialogRef);
+private _publicidadTipoService = inject(PublicidadTipoService);
+private _servicioService = inject(ServiciosService);
+private _snackBar = inject(MatSnackBar);
 
-public publicidadTipoForm!: UntypedFormGroup;
-    public new: boolean = true;
-    public updated: boolean = false;
+
+public publicidadTipoForm!: FormGroup;
+    public new = true;
+    public updated = false;
       public serviceList!: Servicio[];
       public filteredService!: Observable < Servicio[] >;
-    public fields : Array < Object > = [
+    public fields : object[] = [
         {   field: 'id',            alias: 'Id del Registro' },
         {   field: 'tpublicidad',   alias: 'Tipo de Publicidad' },
         {   field: 'maxfiles',      alias: 'Maximo de Archivos' },
@@ -35,25 +43,15 @@ public publicidadTipoForm!: UntypedFormGroup;
         {   field: 'estatus',       alias: 'Estatus' },
     ];
 
-  constructor(
-    @Optional() @Inject(MAT_DIALOG_DATA) public data: PublicidadTipo,
-            private _formBuilder: UntypedFormBuilder,
-            public _dialogRef: MatDialogRef<PublicidadTipoComponent>,
-            private _publicidadTipoService: PublicidadTipoService,
-            private _servicioService: ServiciosService,
-            private _snackBar : MatSnackBar,
-  ) {
-    this.createForm();
-  }
-
   ngOnInit(): void {
+    this.createForm();
     if (this.data !== null) {
       this.new = false;
       this.setValuesForm(this.data);
     }
     console.log('Tipo de Publicidad Nuevo:', this.new);
     this._servicioService.list().subscribe((res) => {
-      this.serviceList = <Servicio[]>res.data;
+      this.serviceList = res.data as Servicio[];
       this.filteredService = this.publicidadTipoForm.get('servicio')!.valueChanges.pipe(startWith(''), map(value => (typeof value === 'string' ? value : value.caption)), map(menu => (menu ? this._filterService(menu) : this.serviceList.slice())),);
       console.log('Pages List:', this.serviceList);
     });
@@ -104,7 +102,6 @@ public publicidadTipoForm!: UntypedFormGroup;
     if (this.publicidadTipoForm.valid) {
         this._publicidadTipoService.save(this.publicidadTipoForm.value, this.new).subscribe( (res) => {
             if (res.success === true) {
-                // this.updated = true;
                 this.openSnackBar(res.message, 'snack-bar-done');
                 this.publicidadTipoForm.get('id')?.setValue(res.data.id);
                 this._dialogRef.close({'result': true, 'data': res.data});
@@ -114,7 +111,7 @@ public publicidadTipoForm!: UntypedFormGroup;
         })
     } else {
         const errors = calculateErrors(this.publicidadTipoForm, this.fields);
-        const message: Array<object> = errors.map((error: any) => error.message);
+        const message = errors.map((error: ErrorForm) => error.message);
         this.openSnackBar(message, 'snack-bar-error');
     }
   }
@@ -127,7 +124,7 @@ public publicidadTipoForm!: UntypedFormGroup;
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  public openSnackBar(message: Array<object>, classcss: string): void {
+  public openSnackBar(message: string[] | undefined, classcss: string): void {
         this._snackBar.openFromComponent(SnackBarComponent, {
             duration: 5000,
             data: message,

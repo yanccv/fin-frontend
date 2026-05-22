@@ -1,5 +1,5 @@
-import { Component, Inject, OnInit } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Aasesoria } from '@interfaces/aasesoria/aasesoria';
@@ -12,16 +12,16 @@ import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
   styleUrls: ['./aasesoria.component.scss']
 })
 export class AasesoriaComponent implements OnInit {
-  aasesoriaForm!: UntypedFormGroup;
+  private _aasesoriaService = inject(AasesoriaService);
+  data = inject<Aasesoria>(MAT_DIALOG_DATA);
+  private formBuilder = inject(FormBuilder);
+  _dialogRef = inject<MatDialogRef<AasesoriaComponent>>(MatDialogRef);
+  _dialog = inject(MatDialog);
+  private _snackBar = inject(MatSnackBar);
+
+  aasesoriaForm!: FormGroup;
   public titleForm = 'Editar';
-  constructor(
-    private _aasesoriaService: AasesoriaService,
-    @Inject(MAT_DIALOG_DATA) public data: Aasesoria,
-    private formBuilder: UntypedFormBuilder,
-    public _dialogRef: MatDialogRef<AasesoriaComponent>,
-    public _dialog: MatDialog,
-    private _snackBar: MatSnackBar,
-  ) {
+  constructor() {
     console.log({"DataRecibida in aasesoria-edit": this.data});
 
     if (typeof this.data.area === 'undefined') {
@@ -42,7 +42,7 @@ export class AasesoriaComponent implements OnInit {
     .subscribe( (res) => {
       if (res.success) {
         this.openSnackBar(res.message, 'snack-bar-done');
-        let data = {
+        const data = {
           type: this.titleForm,
           data: res.data as Aasesoria
         }
@@ -61,7 +61,7 @@ export class AasesoriaComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: message,

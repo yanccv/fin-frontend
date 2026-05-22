@@ -30,7 +30,7 @@ export interface MenuView {
 export class MenuParent {
     children: MenuParent[] =[];
     menu: Menu = {} as Menu;
-    item: string = '';
+    item = '';
     link?: string;
     caption?: string;
   }
@@ -38,8 +38,8 @@ export class MenuParent {
   /** Flat to-do item node with expandable and level information */
   export class MenuChild {
     menu: Menu = {} as Menu;
-    item: string = '';
-    level: number = 0;
-    expandable: boolean = false;
+    item = '';
+    level = 0;
+    expandable = false;
   }
 // ['id', 'caption', 'link', 'target', 'permisos', 'padre', 'orden']

@@ -1,4 +1,4 @@
-@import '../../../../styles-declare.scss';
+@use '../../../../styles-declare' as *;
 .image-carousel {
   &:before {
     content:'';

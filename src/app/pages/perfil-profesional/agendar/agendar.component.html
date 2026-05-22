@@ -1,15 +1,18 @@
 <h1 mat-dialog-title>Agendar Cita</h1>
 <div mat-dialog-content>
     <form action="" [formGroup]="agendarForm" class="contact-form">
-        <div *ngIf="!data" class="row pb-2">
+        @if (!data) {
+        <div class="row pb-2">
             <div class="col-md-6">
               <div class="form-control m-0 p-0">
                   <label>Area de Asesoria</label>
                   <input type="text" matInput class="form-control" formControlName="area" [matAutocomplete]="autoAreas">
-                  <mat-autocomplete #autoAreas="matAutocomplete" [displayWith]="displayFnArea">
-                    <mat-option *ngFor="let area of filteredAreas | async" [value]="area" (click)="searchAsesor(area.id)">
+                  <mat-autocomplete #autoAreas="matAutocomplete" [displayWith]="displayFnArea" (optionSelected)="onAreaSelected($event)">
+                    @for (area of filteredAreas | async; track area.id) {
+                    <mat-option [value]="area">
                         {{area.area}}
                     </mat-option>
+                    }
                 </mat-autocomplete>
               </div>
           </div>
@@ -17,14 +20,17 @@
             <div class="form-control m-0 p-0">
                 <label>Asesor</label>
                 <input type="text" matInput class="form-control" formControlName="asesor" [matAutocomplete]="autoAsesor">
-                <mat-autocomplete #autoAsesor="matAutocomplete" [displayWith]="displayFnAsesores">
-                  <mat-option *ngFor="let asesor of filteredAsesores | async" [value]="asesor" (click)="loadAgenda(asesor)">
+                <mat-autocomplete #autoAsesor="matAutocomplete" [displayWith]="displayFnAsesores" (optionSelected)="onAsesorSelected($event)">
+                  @for (asesor of filteredAsesores | async; track asesor.id) {
+                  <mat-option [value]="asesor">
                     {{asesor.apellidos}} {{asesor.nombres}}
                   </mat-option>
+                  }
               </mat-autocomplete>
             </div>
           </div>
         </div>
+        }
         <div class="row pb-2 ">
             <div class="col-md-6">
                 <div class="form-control m-0 p-0">
@@ -45,10 +51,12 @@
                 <div class="form-control m-0 p-0">
                     <label>Pais</label>
                     <input type="text" matInput class="form-control" formControlName="pais" [matAutocomplete]="autoPais" (keyup)="keyEnter($event)">
-                    <mat-autocomplete #autoPais="matAutocomplete" [displayWith]="displayFnPais">
-                        <mat-option *ngFor="let pais of filteredPaises | async" [value]="pais" (click)="reloadCiudades(pais)">
+                    <mat-autocomplete #autoPais="matAutocomplete" [displayWith]="displayFnPais" (optionSelected)="onPaisSelected($event)">
+                        @for (pais of filteredPaises | async; track pais.id) {
+                        <mat-option [value]="pais">
                             {{pais.pais}}
                         </mat-option>
+                        }
                     </mat-autocomplete>
                 </div>
             </div>
@@ -57,9 +65,11 @@
                     <label>Ciudad</label>
                     <input type="text" matInput class="form-control" formControlName="ciudad" [matAutocomplete]="autoCiudad">
                     <mat-autocomplete #autoCiudad="matAutocomplete" [displayWith]="displayFnCiudades">
-                        <mat-option *ngFor="let ciudad of filteredCiudades | async" [value]="ciudad">
+                        @for (ciudad of filteredCiudades | async; track $index) {
+                        <mat-option [value]="ciudad">
                             {{ciudad.ciudad}}
                         </mat-option>
+                        }
                     </mat-autocomplete>
                 </div>
             </div>
@@ -99,11 +109,13 @@
                 <div class="form-control m-0 p-0">
                     <label>Dia</label>
                         <input type="text" matInput class="form-control" formControlName="fecha" [matAutocomplete]="autoFecha">
-                        <mat-autocomplete #autoFecha="matAutocomplete" [displayWith]="displayFnAgendaFechas" class="text-center" >
-                            <mat-option *ngFor="let fecha of agenda" [value]="fecha" (click)="searchHoursMat(fecha)">
-                                {{fecha.fecha}}
-                            </mat-option>
-                        </mat-autocomplete>
+                    <mat-autocomplete #autoFecha="matAutocomplete" [displayWith]="displayFnAgendaFechas" class="text-center" (optionSelected)="onFechaSelected($event)">
+                        @for (fecha of agenda; track fecha.fecha.valueOf()) {
+                        <mat-option [value]="fecha">
+                            {{fecha.fecha}}
+                        </mat-option>
+                        }
+                    </mat-autocomplete>
                 </div>
             </div>
             <div class="col-md-6">
@@ -111,9 +123,11 @@
                     <label>Hora </label>
                         <input type="text" matInput class="form-control" formControlName="hora" [matAutocomplete]="autoHora">
                         <mat-autocomplete #autoHora="matAutocomplete" [displayWith]="displayFnAgendaHoras" class="text-center" >
-                            <mat-option  *ngFor="let hour of hours" [value]="hour">
-                                {{hour.hora | date:"HH:mm aa"}}
+                            @for (hour of hours; track $index) {
+                            <mat-option [value]="hour">
+                                {{hour.hora | date:"h:mm aa"}}
                             </mat-option>
+                            }
                         </mat-autocomplete>
                 </div>
             </div>

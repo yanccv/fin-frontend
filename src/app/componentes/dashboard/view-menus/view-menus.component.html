@@ -9,40 +9,54 @@
                   <mat-form-field>
                       <mat-label>Menu o SubMenu</mat-label>
                       <mat-select id="caption" name="caption" formControlName="caption">
-                        <mat-option *ngFor="let itemMenu of listMenu" [value]="itemMenu.caption" (click)="createPermissions(itemMenu, null)">
+                        @for (itemMenu of listMenu; track $index) {
+                        <mat-option [value]="itemMenu.caption" (click)="createPermissions(itemMenu, null)">
                           {{itemMenu | showMenuInSelect}}
                         </mat-option>
+                        }
                       </mat-select>
                     </mat-form-field>
               </div>
           </div>
       </div>
-      <div class="row p-0 m-0" *ngIf="permissions">
+      @if (permissions) {
+      <div class="row p-0 m-0">
           <div class="col-md-12 p-0 m-0">
               <div class="form-group p-0 m-0" formArrayName="permisosp">
                   <label class="ml-3">Permisos</label>
-                  <div class="col-md " *ngFor="let permiso of permissions.controls;let i = index" >
-                      <div class="row align-items-center " [formGroupName]="i">
-                          <div class="col checkbox-full" *ngFor="let item of getFGPermiso(permiso) | keyvalue">
+                  @for (permiso of permissions.controls; track $index; let i = $index) {
+                  <div class="col-md">
+                      <div class="row align-items-center" [formGroupName]="i">
+                          @for (item of getFGPermiso(permiso) | keyvalue; track $index) {
+                          <div class="col checkbox-full">
                               <mat-checkbox [formControlName]="item.key" [checked]="item.value">
                                   {{item.key}}
                               </mat-checkbox>
                           </div>
-
+                          }
                       </div>
                   </div>
+                  }
               </div>
           </div>
       </div>
+      }
       <div class="row text-center pb-2">
-          <div class="col-md-12" *ngIf="newMenu"><a (click)="addMenu()" class="btn btn-fin">Agregar</a></div>
-          <div class="col-md-6" *ngIf="!newMenu"><a (click)="updateMenu()" class="btn btn-fin">Guardar</a></div>
-          <div class="col-md-6" *ngIf="!newMenu"><a (click)="resetForm()" class="btn btn-fin">Cancelar</a></div>
+          @if (newMenu) {
+          <div class="col-md-12"><a (click)="addMenu()" class="btn btn-fin">Agregar</a></div>
+          }
+          @if (!newMenu) {
+          <div class="col-md-6"><a (click)="updateMenu()" class="btn btn-fin">Guardar</a></div>
+          }
+          @if (!newMenu) {
+          <div class="col-md-6"><a (click)="resetForm()" class="btn btn-fin">Cancelar</a></div>
+          }
       </div>
     </div>
 </form>
 
-<div class="mat-elevation-z8" *ngIf="perfilesMenu">
+@if (perfilesMenu) {
+<div class="mat-elevation-z8">
     <table mat-table [dataSource]="perfilesMenu" matSort>
 
         <!-- ID Column -->
@@ -66,7 +80,9 @@
         <ng-container matColumnDef="permisos">
             <th mat-header-cell *matHeaderCellDef class="text-center"> Permisos </th>
             <td mat-cell *matCellDef="let row" class="text-center">
-                <mat-icon *ngFor="let permission of row.permisosp | showPermissions" aria-hidden="false" aria-label="icon" [matTooltip]="permission.key" matTooltipPosition="above">{{permission.key}}</mat-icon>
+                @for (permission of row.permisosp | showPermissions; track $index) {
+                <mat-icon aria-hidden="false" aria-label="icon" [matTooltip]="permission.key" matTooltipPosition="above">{{permission.key}}</mat-icon>
+                }
             </td>
         </ng-container>
 
@@ -90,6 +106,7 @@
       </tr>
     </table>
 </div>
+}
 
 
 <div mat-dialog-actions align="center">

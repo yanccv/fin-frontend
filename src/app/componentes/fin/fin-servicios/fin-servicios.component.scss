@@ -1,4 +1,4 @@
-@import "./../../../../styles-declare.scss";
+@use './../../../../styles-declare' as *;
 
 .bi::before {
   font-size: 2rem;

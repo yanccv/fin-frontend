@@ -12,9 +12,9 @@ export interface Section {
 
 export class FinNavbarComponent implements OnInit {
 
-  public classfondo: string = 'rgba(44, 49, 60, 0.5)';
-  public fondo: boolean = false;
-  public percent: number = 0.5;
+  public classfondo = 'rgba(44, 49, 60, 0.5)';
+  public fondo = false;
+  public percent = 0.5;
   public itemActive = 'home';
 
   constructor() { }
@@ -29,7 +29,7 @@ export class FinNavbarComponent implements OnInit {
 
   @HostListener('window:scroll', [])
   onScroll(): void {
-    document.querySelectorAll('section[id]').forEach((item:any) => {
+    document.querySelectorAll<HTMLElement>('section[id]').forEach((item) => {
       if (item.offsetTop <= (window.scrollY + 300) ) {
         this.goTo(item.id);
       }

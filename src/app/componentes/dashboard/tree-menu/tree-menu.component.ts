@@ -1,9 +1,10 @@
-import { Component, Inject, Injectable } from '@angular/core';
+import { Component, DestroyRef, Injectable, inject } from '@angular/core';
 
 import { SelectionModel } from '@angular/cdk/collections';
 import { FlatTreeControl } from '@angular/cdk/tree';
 import { MatTreeFlatDataSource, MatTreeFlattener } from '@angular/material/tree';
 import { BehaviorSubject } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MenuParent, MenuChild, Menu } from '@interfaces/menu/menu';
 
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -12,14 +13,15 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
 import { PerfilesService } from '@servicios/perfiles.service';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { MenusService } from '@servicios/menus.service';
+import { Perfil } from '@interfaces/perfil/perfil';
 
+interface MenuWithSubMenu extends Menu {
+  subMenu: MenuWithSubMenu[];
+}
 
-/**
- * The Json object for to-do list data.
- */
-const TREE_DATA = {
+const TREE_DATA: Record<string, unknown> = {
   Groceries: {
     'Almond Meal flour': null,
     'Organic eggs': null,
@@ -66,7 +68,7 @@ export class ChecklistDatabase {
    * Build the file structure tree. The `value` is the Json object, or a sub-tree of a Json object.
    * The return value is the list of `TodoItemNode`.
    */
-  buildFileTree(obj: {[key: string]: any}, level: number): MenuParent[] {
+  buildFileTree(obj: Record<string, unknown>, level: number): MenuParent[] {
     return Object.keys(obj).reduce<MenuParent[]>((accumulator, key) => {
       const value = obj[key];
       const node = new MenuParent();
@@ -74,9 +76,9 @@ export class ChecklistDatabase {
 
       if (value != null) {
         if (typeof value === 'object') {
-          node.children = this.buildFileTree(value, level + 1);
+          node.children = this.buildFileTree(value as Record<string, unknown>, level + 1);
         } else {
-          node.item = value;
+          node.item = String(value);
         }
       }
 
@@ -105,6 +107,15 @@ export class ChecklistDatabase {
   providers: [ChecklistDatabase]
 })
 export class TreeMenuComponent  {
+private _database = inject(ChecklistDatabase);
+private _perfilesService = inject(PerfilesService);
+data = inject(MAT_DIALOG_DATA);
+_dialogRef = inject<MatDialogRef<TreeMenuComponent>>(MatDialogRef);
+_dialog = inject(MatDialog);
+private _snackBar = inject(MatSnackBar);
+_formBuilder = inject(FormBuilder);
+_menuService = inject(MenusService);
+
 
 /** Map from flat node to nested node. This helps us finding the nested node to be modified */
 flatNodeMap = new Map<MenuChild, MenuParent>();
@@ -127,30 +138,25 @@ dataSource: MatTreeFlatDataSource<MenuParent, MenuChild>;
 /** The selection for checklist */
 checklistSelection = new SelectionModel<MenuChild>(true /* multiple */);
 
-public perfiles: any[] = [];
-public menuForm: UntypedFormGroup;
-public listMenu: Menu[] = [];
+public perfiles: Perfil[] = [];
+public menuForm: FormGroup;
+  public listMenu: Menu[] = [];
 
-public labelButton = 'Agregar';
+  public labelButton = 'Agregar';
 
-public newMenu: number = 1;
+  public newMenu = 1;
 
+  private destroyRef = inject(DestroyRef);
 
-constructor(
-  private _database: ChecklistDatabase,
-  private _perfilesService: PerfilesService,
-  @Inject(MAT_DIALOG_DATA) public data: any,
-  public _dialogRef: MatDialogRef<TreeMenuComponent>,
-  public _dialog: MatDialog,
-  private _snackBar: MatSnackBar,
-  public _formBuilder: UntypedFormBuilder,
-  public _menuService: MenusService
-) {
+constructor() {
+  const _database = this._database;
+  const data = this.data;
+
   this.treeFlattener = new MatTreeFlattener(this.transformer, this.getLevel, this.isExpandable, this.getChildren);
   this.treeControl = new FlatTreeControl<MenuChild>(this.getLevel, this.isExpandable);
   this.dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
 
-  _database.dataChange.subscribe(data => {
+  _database.dataChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(data => {
     this.dataSource.data = data;
   });
 
@@ -158,9 +164,6 @@ constructor(
   .subscribe( (res) => {
       if (res.success) {
           this.perfiles = res.data;
-          // this.perfilesMenu = new MatTableDataSource(this.perfiles) ;
-          // this.perfilesMenu.paginator = this.paginator;
-          // this.perfilesMenu.sort = this.sort;
       } else {
           this.openSnackBar(res.message, 'error');
       }
@@ -169,15 +172,14 @@ constructor(
   this._menuService.list().subscribe((res) => {
     if (res.success) {
 
-        let menuObject: any = {};
-        Object.values(res.data).forEach((item: any) => {
+        const menuData = res.data as MenuWithSubMenu[];
+        menuData.forEach((item: MenuWithSubMenu) => {
             console.log('data', res.data);
             if (Number(item.ordensm)  === 0) {
-                const subMenu = Object.values(res.data as Menu[]).filter((itemSM: Menu) => itemSM.padre && Number(itemSM.padre.id) === Number(item.id));
-                item.subMenu = subMenu.length > 0 ? subMenu : {} as Menu;
-                menuObject = item;
+                const subMenu = menuData.filter((itemSM: MenuWithSubMenu) => itemSM.padre && Number(itemSM.padre.id) === Number(item.id));
+                item.subMenu = subMenu.length > 0 ? subMenu : [];
                 console.log('Es un Menu ', item, 'y los SubMenus Son:', subMenu);
-                this.listMenu.push(menuObject);
+                this.listMenu.push(item);
             }
         })
         console.log('Menu Cargados',this.listMenu);
@@ -244,9 +246,11 @@ this.menuForm = this._formBuilder.group({
   todoItemSelectionToggle(node: MenuChild): void {
     this.checklistSelection.toggle(node);
     const descendants = this.treeControl.getDescendants(node);
-    this.checklistSelection.isSelected(node)
-      ? this.checklistSelection.select(...descendants)
-      : this.checklistSelection.deselect(...descendants);
+    if (this.checklistSelection.isSelected(node)) {
+      this.checklistSelection.select(...descendants);
+    } else {
+      this.checklistSelection.deselect(...descendants);
+    }
 
     // Force update for the parent
     descendants.forEach(child => this.checklistSelection.isSelected(child));
@@ -319,7 +323,7 @@ this.menuForm = this._formBuilder.group({
  * @param message array con los mensajes que se quieren mostrar
  * @param classcss info|error
  */
-openSnackBar(message: Array<Object>, classcss: string) {
+openSnackBar(message: string[] | undefined, classcss: string) {
   this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: message,

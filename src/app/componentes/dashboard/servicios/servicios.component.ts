@@ -1,5 +1,5 @@
-import { Component, Inject, OnInit, Optional } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -13,27 +13,25 @@ import { ServiciosService } from '@servicios/servicios.service';
   styleUrls: ['./servicios.component.scss']
 })
 export class ServiciosComponent implements OnInit {
+  data = inject<Servicio>(MAT_DIALOG_DATA, { optional: true });
+  private _formBuilder = inject(FormBuilder);
+  _dialogRef = inject<MatDialogRef<ServiciosComponent>>(MatDialogRef);
+  private _servicioService = inject(ServiciosService);
+  private _snackBar = inject(MatSnackBar);
 
-  public servicesForm!: UntypedFormGroup;
-  public new: boolean = true;
-  public updated: boolean = false;
-  public fields : Array < Object > = [
+
+  public servicesForm!: FormGroup;
+  public new = true;
+  public updated = false;
+  public fields : object[] = [
       {   field: 'id',            alias: 'Id del Registro' },
       {   field: 'servicio',       alias: 'Servicio' },
       {   field: 'estatus',       alias: 'Estatus' },
   ];
-  public title: string = 'Nuevo Servicio';
-  constructor(
-    @Optional() @Inject(MAT_DIALOG_DATA) public data: Servicio,
-    private _formBuilder: UntypedFormBuilder,
-    public _dialogRef: MatDialogRef<ServiciosComponent>,
-    private _servicioService: ServiciosService,
-    private _snackBar : MatSnackBar,
-  ) {
-    this.createForm();
-  }
+  public title = 'Nuevo Servicio';
 
   ngOnInit(): void {
+    this.createForm();
     if (this.data !== null) {
       this.new = false;
       this.title = 'Editar Servicio';
@@ -67,7 +65,6 @@ export class ServiciosComponent implements OnInit {
     if (this.servicesForm.valid) {
         this._servicioService.save(this.servicesForm.value, this.new).subscribe( (res) => {
             if (res.success === true) {
-                // this.updated = true;
                 this.openSnackBar(res.message, 'snack-bar-done');
                 this.servicesForm.get('id')?.setValue(res.data.id);
                 this._dialogRef.close({'result': true, 'data': res.data});
@@ -76,8 +73,8 @@ export class ServiciosComponent implements OnInit {
             }
         })
     } else {
-        let errors = calculateErrors(this.servicesForm, this.fields);
-        let message: Array < Object > = errors.map(error => error.message);
+        const errors = calculateErrors(this.servicesForm, this.fields);
+        const message = errors.map(error => error.message);
         this.openSnackBar(message, 'snack-bar-error');
     }
   }
@@ -90,7 +87,7 @@ export class ServiciosComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message : Array < Object >, classcss : string) {
+  openSnackBar(message : unknown, classcss : string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
         duration: 5000,
         data: message,

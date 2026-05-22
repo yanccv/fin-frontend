@@ -1,4 +1,4 @@
-@import '../../../../styles-declare.scss';
+@use '../../../../styles-declare' as *;
 ngb-carousel {
   max-height: 90vh;
 }

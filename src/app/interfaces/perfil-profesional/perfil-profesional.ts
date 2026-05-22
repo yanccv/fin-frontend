@@ -1,6 +1,7 @@
 import {Agenda, Day} from "@interfaces/agenda/agenda";
 import {Profesion} from "../profesion/profesion";
 import { Aasesoria } from "@interfaces/aasesoria/aasesoria";
+import { URSocial } from "@interfaces/rsocial/rsocial";
 
 export interface Formacion {
     id: number;
@@ -37,7 +38,7 @@ export interface PerfilProfesional {
     idprofesion: Profesion;
     correo: string;
     soy: string;
-    rss: any[];
+    rss: URSocial[];
     foto: string;
     formacion: Formacion[];
     experiencia: ExperienciaLaboral[];

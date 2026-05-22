@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component, OnInit, Inject } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 //  Componentes
@@ -20,12 +20,19 @@ import { calculateErrors } from './../../../utils/get-error-validators';
   styleUrls: ['./formacion.component.scss']
 })
 export class FormacionComponent implements OnInit {
+  private cd = inject(ChangeDetectorRef);
+  private formBuilder = inject(FormBuilder);
+  _dialog = inject<MatDialogRef<FormacionComponent>>(MatDialogRef);
+  private _usuariosService = inject(UsuariosService);
+  private _snackBar = inject(MatSnackBar);
+  data = inject<Formacion>(MAT_DIALOG_DATA);
 
-  public formacionForm!: UntypedFormGroup;
+
+  public formacionForm!: FormGroup;
 
 
 
-  public fields: Array<Object> = [
+  public fields: object[] = [
     {field:'id', alias:'Identificador'},
     {field:'iniperiodo', alias:'Fecha de Ingreso', message: 'Formato Valido MM/AAAA'},
     {field:'finperiodo', alias:'Fecha de Egreso', message: 'Formato Valido MM/AAAA'},
@@ -37,25 +44,12 @@ export class FormacionComponent implements OnInit {
     {field:'estatus' , alias:'Estatus' },
   ];
 
-
-  constructor(
-    private cd: ChangeDetectorRef,
-    private formBuilder: UntypedFormBuilder,
-    public _dialog: MatDialogRef<FormacionComponent>,
-    private _usuariosService: UsuariosService,
-    // private _snackBar: SnackBarComponent,
-    private _snackBar: MatSnackBar,
-    @Inject(MAT_DIALOG_DATA) public data: Formacion
-  ) {
-
-  }
-
   ngOnInit(): void {
     console.log('Formacion data',this.data);
 
     this.formacionForm = this.formBuilder.group({
       id: [(typeof this.data.id == 'undefined' ? '' : this.data.id)],
-      iniperiodo: [typeof this.data.iniperiodo == 'undefined' ? '' : this.data.iniperiodo, [Validators.required, Validators.pattern("^([0]?[0-9]|[1][1-2])\/([0-9]{4})$")]],
+      iniperiodo: [typeof this.data.iniperiodo == 'undefined' ? '' : this.data.iniperiodo, [Validators.required, Validators.pattern("^([0]?[0-9]|[1][1-2])/([0-9]{4})$")]],
       finperiodo: [typeof this.data.finperiodo == 'undefined' ? '' : this.data.finperiodo, []],
       idusuario: typeof this.data.idusuario == 'undefined' ? '' : this.data.idusuario,
       institucion: [typeof this.data.institucion == 'undefined' ? '' : this.data.institucion, Validators.required ],
@@ -81,8 +75,8 @@ export class FormacionComponent implements OnInit {
         }
       })
     } else {
-      let errors = calculateErrors(this.formacionForm, this.fields);
-      let message:Array<Object> = errors.map(error => error.message);
+      const errors = calculateErrors(this.formacionForm, this.fields);
+      let message = errors.map(error => error.message);
       if (message.length > 4) {
         message = ['Hay Muchos Campos <strong>Vacios o Invalidos</strong>'];
       }
@@ -102,7 +96,7 @@ export class FormacionComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: message,

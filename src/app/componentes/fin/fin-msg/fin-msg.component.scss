@@ -1,4 +1,4 @@
-@import "./../../../../styles-declare.scss";
+@use './../../../../styles-declare' as *;
 .parallax {
   background: rgba(0, 0, 0, 0.8);
   background-image:  url('./../../../../assets/images/mensaje/bg.jpg');

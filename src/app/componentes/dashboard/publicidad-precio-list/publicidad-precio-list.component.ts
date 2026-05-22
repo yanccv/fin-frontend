@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -13,29 +13,28 @@ import { DialogDeleteComponent } from '@componentes/common/dialog-delete/dialog-
 import { PublicidadPrecioService } from '@servicios/publicidad-precio.service';
 import { PublicidadPrecio } from '@interfaces/publicity/publicidad-precio';
 import { PublicidadPrecioComponent } from '../publicidad-precio/publicidad-precio.component';
+import { RestApi } from '@interfaces/common/rest-api';
 
 @Component({
   selector: 'app-publicidad-precio-list',
   templateUrl: './publicidad-precio-list.component.html',
 })
 export class PublicidadPrecioListComponent implements OnInit {
+  private _formBuilder = inject(FormBuilder);
+  private _publicidadPrecioService = inject(PublicidadPrecioService);
+  private _snackBar = inject(MatSnackBar);
+  private _dialog = inject(MatDialog);
 
-  public searchForm!: UntypedFormGroup;
+
+  public searchForm!: FormGroup;
   displayedColumns: string[] = ['id', 'Dias', 'Tipo', 'Seccion', 'Monto', 'Status', 'actionxs'];
   public listPublicidadPrice!:PublicidadPrecio[];
-  public listPublicidadPriceSource: MatTableDataSource<PublicidadPrecio> = new MatTableDataSource();
+  public listPublicidadPriceSource = new MatTableDataSource<PublicidadPrecio>();
   public pageEvent!: PageEvent;
   public totalRows!: number;
-  public nRows: number = 25;
+  public nRows = 25;
   @ViewChild(MatPaginator) paginator: MatPaginator = {} as MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
-
-  constructor(
-        private _formBuilder: UntypedFormBuilder,
-        private _publicidadPrecioService: PublicidadPrecioService,
-        private _snackBar: MatSnackBar,
-        private _dialog: MatDialog,
-  ) { }
 
   ngOnInit(): void {
     this._publicidadPrecioService.listall().subscribe( (data) => {
@@ -92,7 +91,7 @@ export class PublicidadPrecioListComponent implements OnInit {
       });
     }
 
-    searchSeccion($event: any) {
+    searchSeccion($event: PageEvent) {
       if ($event) {
         if ($event.previousPageIndex !== $event.pageIndex) {
           this.searchForm.get('page')!.setValue($event.pageIndex) ;
@@ -109,7 +108,7 @@ export class PublicidadPrecioListComponent implements OnInit {
       }
       this._publicidadPrecioService
       .search(this.searchForm.value)
-      .subscribe( (res: any) => {
+      .subscribe( (res: RestApi) => {
         if (res.success) {
           this.listPublicidadPrice = res.data as PublicidadPrecio[];
           this.totalRows = Number(res.total);
@@ -158,7 +157,7 @@ export class PublicidadPrecioListComponent implements OnInit {
      * @param message array con los mensajes que se quieren mostrar
      * @param classcss info|error
      */
-    openSnackBar(message: Array<Object>, classcss: string) {
+    openSnackBar(message: string[] | undefined, classcss: string) {
         this._snackBar.openFromComponent(SnackBarComponent, {
             duration: 5000,
             data: message,

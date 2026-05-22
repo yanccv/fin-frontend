@@ -1,6 +1,6 @@
-import { Component, OnInit, Inject, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 
-import {  UntypedFormArray, UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, NgForm, Validators} from '@angular/forms';
+import {  AbstractControl, FormArray, FormBuilder, FormControl, FormGroup} from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -20,29 +20,29 @@ import { MenusService } from '@servicios/menus.service';
   styleUrls: ['./view-menus.component.scss']
 })
 export class ViewMenusComponent implements OnInit {
+  private _perfilesService = inject(PerfilesService);
+  data = inject(MAT_DIALOG_DATA);
+  _dialogRef = inject<MatDialogRef<ViewMenusComponent>>(MatDialogRef);
+  _dialog = inject(MatDialog);
+  private _snackBar = inject(MatSnackBar);
+  _formBuilder = inject(FormBuilder);
+  _menuService = inject(MenusService);
+
   displayedColumns: string[] = ['id', 'menu','submenu','permisos', 'actionxs'];
   public perfilesMenu!: MatTableDataSource<MenuView>;
   public perfiles: MenuView[] = [];
 
-  public menuForm: UntypedFormGroup;
+  public menuForm: FormGroup;
   public listMenu!: Menu[];
 
   public labelButton = 'Agregar';
 
-  public newMenu: number = 1;
+  public newMenu = 1;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  constructor(
-    private _perfilesService: PerfilesService,
-    @Inject(MAT_DIALOG_DATA) public data: any,
-    public _dialogRef: MatDialogRef<ViewMenusComponent>,
-    public _dialog: MatDialog,
-    private _snackBar: MatSnackBar,
-    public _formBuilder: UntypedFormBuilder,
-    public _menuService: MenusService
-  ) {
+  constructor() {
     this._perfilesService.getMenus(this.data)
     .subscribe( (res) => {
         if (res.success) {
@@ -79,18 +79,18 @@ export class ViewMenusComponent implements OnInit {
   }
 
   get permissions() {
-    return this.menuForm.get('permisosp')! as UntypedFormArray;
+    return this.menuForm.get('permisosp')! as FormArray;
   }
 
-  getFGPermiso(permiso: any) : UntypedFormGroup {
-    return permiso.controls as UntypedFormGroup;
+  getFGPermiso(permiso: AbstractControl) : Record<string, AbstractControl> {
+    return (permiso as FormGroup).controls;
   }
   /**
    * Carga los permisos en el formArray
    * @param permisos string
    * @returns
    */
-  createPermissions(menu: any, row: any) {
+  createPermissions(menu: Menu, row: MenuView | null) {
 
     console.log('menu en createPermissions',menu, 'Row >>> ', row);
 
@@ -100,17 +100,16 @@ export class ViewMenusComponent implements OnInit {
     this.menuForm.get('ordenm')!.setValue(menu.ordenm);
     this.menuForm.get('ordensm')!.setValue(menu.ordensm);
 
-    // this.menuForm.get('idmenu').setValue(menu.idmenu)
-    let permisos = JSON.parse(menu.permisos);
-    let permisospm = row === null ? row : JSON.parse(row.permisosp);
-    (this.menuForm.controls['permisosp'] as UntypedFormArray).clear();
+    const permisos = JSON.parse(menu.permisos);
+    const permisospm = row === null ? row : JSON.parse(row.permisosp);
+    (this.menuForm.controls['permisosp'] as FormArray).clear();
 
     console.log('permisos ',permisos.length);
     if (Object.keys(permisos).length === 0) {
-      this.permissions.push(new UntypedFormGroup({}));
+      this.permissions.push(new FormGroup({}));
       return;
     }
-    let permissionsGroup = new UntypedFormGroup({});
+    const permissionsGroup = new FormGroup({});
     Object.entries(permisos[0]).forEach((item) => {
       const [key,value] = item;
       let permissionValue = value;
@@ -123,17 +122,17 @@ export class ViewMenusComponent implements OnInit {
           }
         }
       }
-      permissionsGroup.addControl(key, new UntypedFormControl(permissionValue));
+      permissionsGroup.addControl(key, new FormControl(permissionValue));
     });
     this.permissions.push(permissionsGroup);
   }
 
   addMenu() {
-    let newMenu = this.getMenuForm();
+    const newMenu = this.getMenuForm();
     if (newMenu.idmenu === null) {
       this.openSnackBar(['Debe seleccionar el menú o sub-menu a agregar'],'snack-bar-error');
     } else {
-      let indexFound = this.perfiles.findIndex(item => item.idmenu === newMenu.idmenu);
+      const indexFound = this.perfiles.findIndex(item => item.idmenu === newMenu.idmenu);
       if (indexFound === -1) {
         this.perfiles.push(this.getMenuForm());
         this.perfiles.sort((a, b) => {
@@ -169,12 +168,12 @@ export class ViewMenusComponent implements OnInit {
   }
 
   resetForm() {
-    (this.menuForm.controls['permisosp'] as UntypedFormArray).clear();
+    (this.menuForm.controls['permisosp'] as FormArray).clear();
     this.menuForm.reset();
     this.newMenu = 1;
   }
 
-  edit(row: any) {
+  edit(row: MenuView) {
     this.labelButton = 'Guardar';
     this.newMenu = 0;
     this.menuForm.get('id')!.setValue(row.id);
@@ -185,11 +184,10 @@ export class ViewMenusComponent implements OnInit {
   }
 
   updateMenu() {
-    let newMenu = this.getMenuForm();
+    const newMenu = this.getMenuForm();
     console.log('newMenu >',newMenu);
 
-    // var indexFound = myArray.findIndex(item => item.id === 2);
-    let indexFound = this.perfiles.findIndex( item => item.id === newMenu.id);
+    const indexFound = this.perfiles.findIndex( item => item.id === newMenu.id);
     this.perfiles[indexFound].id =newMenu.id;
     this.perfiles[indexFound].idmenu =newMenu.idmenu;
     this.perfiles[indexFound].caption =newMenu.caption;
@@ -214,7 +212,7 @@ export class ViewMenusComponent implements OnInit {
 
   }
 
-  remove(row: any) {
+  remove(row: MenuView) {
     this.perfiles = this.perfiles.filter(item => item.id !== row.id);
     this.perfilesMenu.data = this.perfiles;
   }
@@ -227,7 +225,7 @@ export class ViewMenusComponent implements OnInit {
     return (Number(row.ordensm) !== 0) ? '' : row.caption;
   }
 
-  showOrdenMenu(row: Menu): any {
+  showOrdenMenu(row: Menu): number | string {
     return (Number(row.ordensm) === 0) ? row.ordenm : '-';
   }
 
@@ -235,7 +233,7 @@ export class ViewMenusComponent implements OnInit {
     return (Number(row.ordensm) === 0) ? '' : row.caption;
   }
 
-  showOrdenSubMenu(row: Menu): any {
+  showOrdenSubMenu(row: Menu): number | string {
     return (Number(row.ordensm) === 0) ? '-' : row.ordensm;
   }
 
@@ -243,7 +241,7 @@ export class ViewMenusComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
       this._snackBar.openFromComponent(SnackBarComponent, {
           duration: 5000,
           data: message,

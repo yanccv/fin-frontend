@@ -1,13 +1,15 @@
-import { Component, Inject, OnInit, Optional } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import { MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatInputModule } from '@angular/material/input';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { CommonModule } from '@angular/common';
 import { Aasesoria } from '@interfaces/aasesoria/aasesoria';
-import { Hora } from '@interfaces/agenda/agenda';
+import { Day, Hora } from '@interfaces/agenda/agenda';
 import { Ciudad } from '@interfaces/ciudad/ciudad';
 import { Mundo } from '@interfaces/ciudad/mundo';
 import { Pais } from '@interfaces/pais/pais';
-import { PerfilProfesional } from '@interfaces/perfil-profesional/perfil-profesional';
 import { AasesoriaService } from '@servicios/aasesoria.service';
 import { AgendaService } from '@servicios/agenda.service';
 import { CiudadesService } from '@servicios/ciudades.service';
@@ -18,15 +20,26 @@ import { map, startWith } from 'rxjs/operators';
 import { SnackBarComponent } from '@componentes/common/snack-bar/snack-bar.component';
 import { calculateErrors } from 'src/app/utils/get-error-validators';
 import { AsesorAgenda, Asesor } from '@interfaces/usuario/asesores';
-import { FinPensarComponent } from '@componentes/fin/fin-pensar/fin-pensar.component';
 
 @Component({
     selector: 'app-agendar',
     templateUrl: './agendar.component.html',
     styleUrls: ['./agendar.component.scss'],
+    standalone: true,
+    imports: [CommonModule, ReactiveFormsModule, MatAutocompleteModule, MatInputModule, MatDialogModule, MatSnackBarModule],
 })
 export class AgendarComponent implements OnInit {
-    public agendarForm!: UntypedFormGroup;
+    private formBuilder = inject(FormBuilder);
+    data = inject<AsesorAgenda>(MAT_DIALOG_DATA, { optional: true });
+    private _paisService = inject(PaisesService);
+    private _ciudadesService = inject(CiudadesService);
+    private _agendaService = inject(AgendaService);
+    private _snackBar = inject(MatSnackBar);
+    private _aasesoriaService = inject(AasesoriaService);
+    private _usuariosService = inject(UsuariosService);
+    dialogRef = inject<MatDialogRef<unknown>>(MatDialogRef, { optional: true });
+
+    public agendarForm!: FormGroup;
     public listPaises!: Pais[];
     public listCiudades!: Mundo;
     public listAreas!: Aasesoria[];
@@ -34,14 +47,13 @@ export class AgendarComponent implements OnInit {
 
     public hours: Hora[] = [];
     public filteredAreas!: Observable<Aasesoria[]>;
-    // public filteredAsesores!: Observable<Asesores[]>;
     public filteredAsesores!: Observable<AsesorAgenda[]>;
     public filteredPaises!: Observable<Pais[]>;
     public filteredCiudades!: Observable<Ciudad[]>;
-    public cphone: string = '+';
-    public agenda: any = [];
+    public cphone = '+';
+    public agenda: Day[] = [];
 
-    public fields: Array<Object> = [
+    public fields: object[] = [
         { field: 'area', alias: 'Area de asesoria',},
         { field: 'asesor', alias: 'Asesor',},
         { field: 'nombre', alias: 'Nombre',},
@@ -55,17 +67,9 @@ export class AgendarComponent implements OnInit {
         { field: 'fecha', alias: 'Fecha', },
         { field: 'hora', alias: 'Hora', },
     ];
-    constructor(
-        private formBuilder: UntypedFormBuilder,
-        @Optional() @Inject(MAT_DIALOG_DATA) public data: AsesorAgenda,
-        private _paisService: PaisesService,
-        private _ciudadesService: CiudadesService,
-        private _agendaService: AgendaService,
-        private _snackBar: MatSnackBar,
-        private _aasesoriaService: AasesoriaService,
-        private _usuariosService: UsuariosService,
-        @Optional()  public dialogRef: MatDialogRef<PerfilProfesional|FinPensarComponent>
-    ) {
+    constructor() {
+        const data = this.data;
+
         if (typeof data !== 'undefined' && data !== null) {
           console.log({"typeofData": typeof data, "data": data});
 
@@ -86,19 +90,13 @@ export class AgendarComponent implements OnInit {
             this._aasesoriaService.list().subscribe((res) => {
                 if (res.success) {
                     console.log({"CargaDataAreas": res.data});
-                    this.listAreas = <Aasesoria[]> res.data;
+                    this.listAreas = res.data as Aasesoria[];
                     this.filteredAreas = this.agendarForm
                     .get('area')!
                     .valueChanges.pipe(
                         startWith(''),
-                        map((value) =>
-                          typeof value === 'string'
-                          ? value
-                          : (value === null ? '' : (typeof value.area === 'undefined' ? value.area : ''))
-                        ),
-                        map((area) =>
-                            area ? this._filterAreas(area) : this.listAreas.slice()
-                        )
+                        map(value => typeof value === 'string' ? value : (value?.area ?? '')),
+                        map(name => name ? this._filterAreas(name) : this.listAreas.slice())
                     );
                 } else {
                     console.log('Fallo la Carga de las Areas de Asesoria');
@@ -109,20 +107,14 @@ export class AgendarComponent implements OnInit {
         }
 
         this._paisService.list().subscribe(({ data }) => {
-            this.listPaises = <Pais[]>data;
+            this.listPaises = data as Pais[];
             this.filteredPaises = this.agendarForm
                 .get('pais')!
                 .valueChanges.pipe(
                     startWith(''),
-                    map((value) =>
-                        typeof value === 'string'
-                          ? value
-                          : (value === null ? '' : (typeof value.pais === 'undefined' ? value.pais : ''))
-                    ),
-                    map((pais) =>
-                        pais ? this._filterPais(pais) : this.listPaises.slice()
-                    )
-            );
+                    map(value => typeof value === 'string' ? value : (value?.pais ?? '')),
+                    map(name => name ? this._filterPais(name) : this.listPaises.slice())
+                );
         });
     }
 
@@ -163,14 +155,8 @@ export class AgendarComponent implements OnInit {
                     .get('asesor')!
                     .valueChanges.pipe(
                         startWith(''),
-                        map((value) =>
-                            typeof value === 'string'
-                            ? value
-                            : (value === null ? null : (typeof value.apellidos === 'undefined' ? value.apellidos + '' + value.nombres : ''))
-                        ),
-                        map((asesor) =>
-                            asesor ? this._filterAsesores(asesor) : this.listAsesor.slice()
-                        )
+                        map(value => typeof value === 'string' ? value : (value?.apellidos ? value.apellidos + ' ' + value.nombres : '')),
+                        map(name => name ? this._filterAsesores(name) : this.listAsesor.slice())
                     );
             } else {
                 console.log('Fallo el Resultado');
@@ -178,7 +164,7 @@ export class AgendarComponent implements OnInit {
         })
     }
 
-    loadAgenda(asesor: any) {
+    loadAgenda(asesor: AsesorAgenda) {
         if (asesor && asesor.agenda) {
             if (asesor.agenda.length === 0) {
                 this.openSnackBar(['Disculpe este asesor no tiene agenda disponible'], 'snack-bar-error');
@@ -191,7 +177,7 @@ export class AgendarComponent implements OnInit {
     }
 
 
-    keyEnter(event: any) {
+    keyEnter(event: KeyboardEvent) {
         if (typeof this.agendarForm.get('pais')!.value === 'object') {
             if (event.keyCode === 13) {
                 this.reloadCiudades(this.agendarForm.get('pais')!.value);
@@ -203,7 +189,7 @@ export class AgendarComponent implements OnInit {
 
     loadCiudades(idpais: number) {
         this._ciudadesService.list(idpais).subscribe(({ data }) => {
-            this.listCiudades = <Mundo>data;
+            this.listCiudades = data as Mundo;
             this.filteredCiudades = this.agendarForm
                 .get('ciudad')!
                 .valueChanges.pipe(
@@ -234,11 +220,26 @@ export class AgendarComponent implements OnInit {
         return pais && pais.pais ? pais.pais : '';
     }
 
+    onAreaSelected(event: MatAutocompleteSelectedEvent) {
+        const area = event.option.value as Aasesoria;
+        this.searchAsesor(area.id);
+    }
+
+    onAsesorSelected(event: MatAutocompleteSelectedEvent) {
+        const asesor = event.option.value as AsesorAgenda;
+        this.loadAgenda(asesor);
+    }
+
+    onPaisSelected(event: MatAutocompleteSelectedEvent) {
+        const pais = event.option.value as Pais;
+        this.reloadCiudades(pais);
+    }
+
     reloadCiudades(pais: Pais) {
         this.agendarForm.get('ciudad')!.setValue({});
         this.cphone = '+' + pais.cphone;
         this.agendarForm.get('codigo')!.setValue(this.cphone);
-        if (typeof pais.id !== undefined && typeof pais.id !== null) {
+        if (typeof pais.id !== 'undefined' && pais.id !== null) {
             this.loadCiudades(pais.id);
         }
     }
@@ -251,7 +252,7 @@ export class AgendarComponent implements OnInit {
      * @param message array con los mensajes que se quieren mostrar
      * @param classcss info|error
      */
-    openSnackBar(message: Array<Object>, classcss: string) {
+    openSnackBar(message: string[] | undefined, classcss: string) {
         this._snackBar.openFromComponent(SnackBarComponent, {
             duration: 5000,
             data: message,
@@ -259,26 +260,38 @@ export class AgendarComponent implements OnInit {
         });
     }
 
-    displayFnAgendaFechas(fechas: any): string {
-        return fechas && fechas.fecha ? fechas.fecha : '';
+    displayFnAgendaFechas(fechas: Day): string {
+        if (!fechas || !fechas.fecha) {
+            return '';
+        }
+        if (typeof fechas.fecha === 'string') {
+            return fechas.fecha;
+        }
+        return fechas.fecha.toISOString();
     }
 
     displayFnAgendaHoras(hora: Hora): string {
         if (hora && hora.hora) {
-            let time = new Date(hora.hora);
+            const time = new Date(hora.hora);
             const options: Intl.DateTimeFormatOptions = {
-                hour: '2-digit',
+                hour: 'numeric',
                 minute: '2-digit',
+                hour12: true,
             };
             return time.toLocaleTimeString('en-US', options);
         }
         return '';
     }
 
-    searchHoursMat(fecha: any) {
+    onFechaSelected(event: MatAutocompleteSelectedEvent) {
+        const fecha = event.option.value as Day;
+        this.searchHoursMat(fecha);
+    }
+
+    searchHoursMat(fecha: Day) {
       if (typeof fecha !== 'undefined') {
         this.agendarForm.get('hora')!.setValue('');
-        this.hours = fecha.hora;
+        this.hours = fecha.horas;
       }
     }
 
@@ -297,8 +310,8 @@ export class AgendarComponent implements OnInit {
             })
             console.log(this.agendarForm.value);
         } else {
-            let errors = calculateErrors(this.agendarForm, this.fields);
-            let message: Array<Object> = errors.map((error) => error.message);
+            const errors = calculateErrors(this.agendarForm, this.fields);
+            let message = errors.map((error) => error.message);
             if (message.length > 4) {
                 message = [
                     'Hay Muchos Campos <strong>Vacios o Invalidos</strong>',
@@ -350,7 +363,6 @@ export class AgendarComponent implements OnInit {
                     Validators.required,
                     Validators.minLength(3),
                     Validators.maxLength(100),
-                    ,
                     Validators.pattern('^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]+$'),
                 ],
             ],
@@ -360,6 +372,6 @@ export class AgendarComponent implements OnInit {
     }
 
     close() {
-        this.dialogRef.close();
+        this.dialogRef?.close();
     }
 }

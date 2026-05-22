@@ -1,4 +1,4 @@
-@import './../../../../styles-declare.scss';
+@use './../../../../styles-declare' as *;
 // $template_color: $color;
 $font_family: 'Poppins', sans-serif;
 $form_times: 'Times new roman';

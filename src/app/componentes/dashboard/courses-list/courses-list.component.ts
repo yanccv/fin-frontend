@@ -1,5 +1,5 @@
 // Class Base
-import { Component, AfterViewInit, ViewChild } from '@angular/core';
+import { Component, AfterViewInit, ViewChild, inject } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -21,13 +21,16 @@ import { CoursesEditComponent } from '../courses-edit/courses-edit.component';
   templateUrl: './courses-list.component.html',
 })
 export class CoursesListComponent implements AfterViewInit {
+  private _sessionService = inject(SessionsService);
+  _dialog = inject(MatDialog);
+
   displayedColumns: string[] = ['id', 'name', 'category', 'access_start_date', 'access_end_date', 'actionxs'];
   public publishSession!: MatTableDataSource<PublishSession>;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
 
-  constructor(private _sessionService: SessionsService, public _dialog: MatDialog) {
+  constructor() {
     this._sessionService.publish().subscribe( ({data}) => {
       this.publishSession = new MatTableDataSource(data as PublishSession[]) ;
       this.publishSession.paginator = this.paginator;
@@ -54,12 +57,9 @@ export class CoursesListComponent implements AfterViewInit {
     this._sessionService.details(idSession).subscribe( ({data}) => {
       const dialogRef = this._dialog.open(CoursesEditComponent, {
         width: '750px',
-        data: <DetailsSession[]> data
+        data: data as DetailsSession[]
       });
       dialogRef.afterClosed().subscribe(res => {
-        if (res === 'register') {
-          // this.openRegister(idSession);
-        }
         console.log('Respuesta del Cierre list-courses', res);
       });
     });

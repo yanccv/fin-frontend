@@ -1,4 +1,4 @@
-@import '../../../../styles-declare.scss';
+@use '../../../../styles-declare' as *;
 .itemcourse {
     line-height: 1rem;
     border-radius: 4px;

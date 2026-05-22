@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, input, OnInit, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { DialogPreviewCourseComponent } from '../../dialog-preview-course/dialog-preview-course.component';
 import { DialogRegisterComponent } from '../../dialog-register/dialog-register.component';
@@ -9,20 +9,18 @@ import { SessionCard } from '@interfaces/session/session-card';
 
 
 @Component({
-  selector: 'course-preview-cards',
+  selector: 'app-course-preview-cards',
   templateUrl: './cards.component.html',
   styleUrls: ['./cards.component.scss']
 })
 export class CoursePreviewCardsComponent implements OnInit {
-  @Input() image: string;
-  @Input() costo: number;
-  @Input() moneda:string;
-  @Input() sesion: SessionCard;
-  constructor(
-    private _sessionService: SessionsService,
-    public _dialog: MatDialog
-    ) {
-  }
+  private _sessionService = inject(SessionsService);
+  _dialog = inject(MatDialog);
+
+  image = input<string>('');
+  costo = input<number>(0);
+  moneda = input<string>('');
+  sesion = input.required<SessionCard>();
 
   ngOnInit(): void {
     console.log('sesion in', this.sesion);
@@ -31,10 +29,9 @@ export class CoursePreviewCardsComponent implements OnInit {
 
   openDetails(idSession:number): void {
     this._sessionService.details(idSession).subscribe( ({data}) => {
-      // this.detailsSession = <DetailsSession[]> data;
       const dialogRef = this._dialog.open(DialogPreviewCourseComponent, {
         width: '750px',
-        data: <DetailsSession[]> data
+        data: data as DetailsSession[]
       });
       dialogRef.afterClosed().subscribe(res => {
         if (res === 'register') {
@@ -47,10 +44,9 @@ export class CoursePreviewCardsComponent implements OnInit {
 
   openRegister(idSession:number): void {
     this._sessionService.details(idSession).subscribe( ({data}) => {
-      // this.detailsSession = <DetailsSession[]> data;
       const dialogRef = this._dialog.open(DialogRegisterComponent, {
         width: '750px',
-        data: <DetailsSession[]> data
+        data: data as DetailsSession[]
       });
       dialogRef.afterClosed().subscribe(res => {
         console.log('Respuesta del Cierre', res);

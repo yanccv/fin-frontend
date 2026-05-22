@@ -32,8 +32,12 @@
       </div>
     </div>
     <div mat-dialog-actions align="center">
-        <button *ngIf="!new" type="submit" (click) = 'save()'  class="btn btn-fin">Actualizar</button>
-        <button *ngIf="new" type="submit" (click) = 'addProfesion()'  class="btn btn-fin">Guardar</button>
+        @if (!new) {
+        <button type="submit" (click) = 'save()'  class="btn btn-fin">Actualizar</button>
+        }
+        @if (new) {
+        <button type="submit" (click) = 'addProfesion()'  class="btn btn-fin">Guardar</button>
+        }
         <button type="submit" (click) = 'close()'  class="btn btn-fin">Cerrar</button>
     </div>
 </form>

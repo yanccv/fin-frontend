@@ -1,5 +1,5 @@
-import { Component, Inject, OnInit, Optional } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Page } from '@interfaces/pagina/page';
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
@@ -13,27 +13,25 @@ import { PagesService } from '@servicios/pages.service';
   styleUrls: ['./pages.component.scss']
 })
 export class PagesComponent implements OnInit {
+  data = inject<Page>(MAT_DIALOG_DATA, { optional: true });
+  private _formBuilder = inject(FormBuilder);
+  _dialogRef = inject<MatDialogRef<PagesComponent>>(MatDialogRef);
+  private _pagesService = inject(PagesService);
+  private _snackBar = inject(MatSnackBar);
 
-  public pagesForm!: UntypedFormGroup;
-  public new: boolean = true;
-  public updated: boolean = false;
-  public fields : Array < Object > = [
+
+  public pagesForm!: FormGroup;
+  public new = true;
+  public updated = false;
+  public fields : object[] = [
       {   field: 'id',            alias: 'Id del Registro' },
       {   field: 'pagina',   alias: 'Pagina' },
       {   field: 'estatus',       alias: 'Estatus' },
   ];
-  public title: string = 'Nueva Pagina';
-  constructor(
-    @Optional() @Inject(MAT_DIALOG_DATA) public data: Page,
-    private _formBuilder: UntypedFormBuilder,
-    public _dialogRef: MatDialogRef<PagesComponent>,
-    private _pagesService: PagesService,
-    private _snackBar : MatSnackBar,
-  ) {
-    this.createForm();
-  }
+  public title = 'Nueva Pagina';
 
   ngOnInit(): void {
+    this.createForm();
         if (this.data !== null) {
             this.new = false;
             this.title = 'Editar Pagina';
@@ -66,7 +64,6 @@ export class PagesComponent implements OnInit {
     if (this.pagesForm.valid) {
         this._pagesService.save(this.pagesForm.value, this.new).subscribe( (res) => {
             if (res.success === true) {
-                // this.updated = true;
                 this.openSnackBar(res.message, 'snack-bar-done');
                 this.pagesForm.get('id')?.setValue(res.data.id);
                 this._dialogRef.close({'result': true, 'data': res.data});
@@ -75,8 +72,8 @@ export class PagesComponent implements OnInit {
             }
         })
     } else {
-        let errors = calculateErrors(this.pagesForm, this.fields);
-        let message: Array < Object > = errors.map(error => error.message);
+        const errors = calculateErrors(this.pagesForm, this.fields);
+        const message = errors.map(error => error.message);
         this.openSnackBar(message, 'snack-bar-error');
     }
   }
@@ -89,7 +86,7 @@ export class PagesComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-    openSnackBar(message : Array < Object >, classcss : string) {
+    openSnackBar(message : unknown, classcss : string) {
         this._snackBar.openFromComponent(SnackBarComponent, {
             duration: 5000,
             data: message,

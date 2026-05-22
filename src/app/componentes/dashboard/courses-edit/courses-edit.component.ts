@@ -1,9 +1,6 @@
-import { Component, OnInit, Inject, ChangeDetectorRef } from '@angular/core';
-import { UntypedFormArray, UntypedFormBuilder, FormControl, UntypedFormGroup, NgForm, Validators} from '@angular/forms';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
+import { FormArray, FormBuilder, FormGroup} from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { CustonValidator } from '../../../utils/custon-validators';
-import { calculateErrors } from 'src/app/utils/get-error-validators';
-// import { SessionsService } from 'src/app/services/sessions.service';
 import { DetailsSession } from 'src/app/interfaces/session/details-session';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -21,24 +18,22 @@ import { SessionsService } from '@servicios/sessions.service';
   styleUrls: ['./courses-edit.component.scss']
 })
 export class CoursesEditComponent implements OnInit {
-  public pricesForm!: UntypedFormGroup;
+  private formBuilder = inject(FormBuilder);
+  private cd = inject(ChangeDetectorRef);
+  _dialog = inject<MatDialogRef<CoursesEditComponent>>(MatDialogRef);
+  private _sessionService = inject(SessionsService);
+  private _snackBar = inject(MatSnackBar);
+  data = inject<DetailsSession>(MAT_DIALOG_DATA);
+
+  public pricesForm!: FormGroup;
   public panelOpenState = false;
   public publishSession!: MatTableDataSource<PublishSession>;
-  constructor(
-    private formBuilder: UntypedFormBuilder,
-    private cd: ChangeDetectorRef,
-    public _dialog: MatDialogRef<CoursesEditComponent>,
-    private _sessionService: SessionsService,
-    private _snackBar: MatSnackBar,
-    @Inject(MAT_DIALOG_DATA) public data: DetailsSession
-  ) {
-  }
 
   get cursosList() {
-    return this.pricesForm.get('Cursos') as UntypedFormArray;
+    return this.pricesForm.get('Cursos') as FormArray;
   }
 
-  addCourse(item: any) {
+  addCourse(item: FormGroup) {
     this.cursosList.push(item);
   }
 
@@ -67,7 +62,7 @@ export class CoursesEditComponent implements OnInit {
     });
   }
 
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: message,
@@ -102,7 +97,6 @@ export class CoursesEditComponent implements OnInit {
 
   add() {
     if (this.pricesForm.valid) {
-      // this.openSnackBar('Datos Completos', 'done');
       this._sessionService.updatePrice(this.pricesForm.value)
       .subscribe(
         data => {
@@ -112,7 +106,6 @@ export class CoursesEditComponent implements OnInit {
           } else {
             console.log('Fallo en la Actualizacion');
 
-            // this.openSnackBar(data.message, 'error');
           }
         },
         error => {
@@ -121,14 +114,6 @@ export class CoursesEditComponent implements OnInit {
       );
     } else {
       console.log('Hay Errores en el Formulario');
-
-      // let errors = calculateErrors(this.pricesForm, this.fields);
-      // let message:Array<Object> = errors.map(error => error.message);
-      // if (message.length > 4) {
-      //   message = ['Hay Muchos Campos <strong>Vacios o Invalidos</strong>'];
-      // }
-
-      // this.openSnackBar(message, 'error');
 
     }
   }

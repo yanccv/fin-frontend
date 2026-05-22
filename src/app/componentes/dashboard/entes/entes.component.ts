@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { EmailValidator, FormArray, UntypedFormBuilder, FormControl, UntypedFormGroup, Validators} from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators} from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 // import { CustonValidator } from './../../../utils/custon-validators';
@@ -18,17 +18,22 @@ import { EntesService } from '@servicios/entes.service';
   styleUrls: ['./entes.component.scss']
 })
 export class EntesComponent implements OnInit {
+  private formBuilder = inject(FormBuilder);
+  private _snackBar = inject(MatSnackBar);
+  private _paises = inject(PaisesService);
+  private _entesService = inject(EntesService);
 
-  public enteForm!: UntypedFormGroup;
+
+  public enteForm!: FormGroup;
   public hide = true;
   public listPaises!: Pais[];
   public filteredPaises!: Observable<Pais[]>;
   public enteInfo!: Ente;
   private extImages: string[] = ['jpg', 'png', 'gif'];
   private extDecreto: string[] = ['pdf'];
-  public cphone: string = '+';
+  public cphone = '+';
 
-  public fields: Array<Object> = [
+  public fields: object[] = [
     {field:'id', alias:'Documento de Identidad'},
     {field:'rif', alias:'DNI'},
     {field:'nombre', alias:'Nombre o Razon Social'},
@@ -42,15 +47,6 @@ export class EntesComponent implements OnInit {
     {field:'codigo', alias:'Documento Legal'},
   ];
 
-
-  constructor(
-    private formBuilder: UntypedFormBuilder,
-    private _snackBar: MatSnackBar,
-    // private _router: Router,
-    private _paises: PaisesService,
-    private _entesService: EntesService
-  ) { }
-
   ngOnInit(): void {
     this.enteForm = this.formBuilder.group({
       // Datos Personales
@@ -59,16 +55,16 @@ export class EntesComponent implements OnInit {
       siglas: ['UPEL', [Validators.required,Validators.pattern("^[a-zA-Z0-9]{2,20}$")]],
       logo: ['', [Validators.required]],
       tipo: ['U', [Validators.required]],
-      rif: ['V-16408535-2', [Validators.required,Validators.pattern("^[a-zA-Z0-9\-]{7,20}$")]],
+      rif: ['V-16408535-2', [Validators.required,Validators.pattern("^[a-zA-Z0-9-]{7,20}$")]],
       decreto: ['', [Validators.required]],
       direccion: ['Las Vegas de Tariba', [Validators.required,Validators.minLength(6)]],
-      telefono: ['4121602839', [Validators.required,Validators.pattern("^[0-9\-]{7,20}$")]],
+      telefono: ['4121602839', [Validators.required,Validators.pattern("^[0-9-]{7,20}$")]],
       idPais: ['', Validators.required],
       codigo: ['+']
     });
 
     this._paises.list().subscribe( ({data}) => {
-      this.listPaises = <Pais[]> data;
+      this.listPaises = data as Pais[];
       console.log('cargo la data de paises');
         this.filteredPaises = this.enteForm.get('idPais')!.valueChanges.pipe(
           startWith(''),
@@ -83,10 +79,12 @@ export class EntesComponent implements OnInit {
    * Funcion para seleccionar la imagen del logo
    * @param event
    */
-  onFileChange(event: any) {
-    if(event.target.files && event.target.files.length) {
-      const file = event.target.files[0];
-      if (this.isInArray(this.extImages, file.name.split('.').pop())) {
+  onFileChange(event: Event) {
+    const target = event.target as HTMLInputElement;
+    if(target.files?.length) {
+      const file = target.files[0];
+      const ext = file.name.split('.').pop() ?? '';
+      if (this.isInArray(this.extImages, ext)) {
         this.enteForm.controls["logo"].setValue(file);
       } else {
         this.openSnackBar(['Imagen Invalida, Solo se aceptan las siguientes extensiones ['+ this.extImages.join(',')+']'], 'error');
@@ -98,10 +96,12 @@ export class EntesComponent implements OnInit {
   * Funcion para seleccionar el documento del decreto
   * @param event
   */
-  onDecretoChange(event: any) {
-    if(event.target.files && event.target.files.length) {
-      const file = event.target.files[0];
-      if (this.isInArray(this.extDecreto, file.name.split('.').pop())) {
+  onDecretoChange(event: Event) {
+    const target = event.target as HTMLInputElement;
+    if(target.files?.length) {
+      const file = target.files[0];
+      const ext = file.name.split('.').pop() ?? '';
+      if (this.isInArray(this.extDecreto, ext)) {
         this.enteForm.controls["decreto"].setValue(file);
       } else {
         this.openSnackBar(['Documento Invalido, Solo se aceptan las siguientes extensiones ['+ this.extDecreto.join(',')+']'], 'snack-bar-error');
@@ -124,8 +124,8 @@ export class EntesComponent implements OnInit {
    */
   save() {
     if (!this.enteForm.valid) {
-      let errors = calculateErrors(this.enteForm, this.fields);
-      let message:Array<Object> = errors.map(error => error.message);
+      const errors = calculateErrors(this.enteForm, this.fields);
+      let message = errors.map(error => error.message);
       if (message.length > 4) {
         message = ['Hay Muchos Campos <strong>Vacios o Invalidos</strong>'];
       }
@@ -152,7 +152,7 @@ export class EntesComponent implements OnInit {
     this.enteForm.get('codigo')!.setValue(this.cphone);
   }
 
-  keyEnter(event: any) {
+  keyEnter(event: KeyboardEvent) {
     if (typeof this.enteForm.get('idPais')!.value === 'object') {
       if (event.keyCode === 13) {
         this.reloadCiudades(this.enteForm.get('idPais')!.value);
@@ -176,7 +176,7 @@ export class EntesComponent implements OnInit {
    */
   private createFormData() : FormData {
     const uploadData = new FormData();
-    for (let input_name in this.enteForm.controls) {
+    for (const input_name in this.enteForm.controls) {
 
       if (input_name == 'logo') {
         if (typeof this.enteForm.controls[input_name].value.name  !== 'undefined') {
@@ -200,7 +200,7 @@ export class EntesComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: unknown, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: message,

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { SeoService } from 'src/app/servicios/seo.service';
 
 @Component({
@@ -7,8 +7,8 @@ import { SeoService } from 'src/app/servicios/seo.service';
   styleUrls: ['./university.component.scss']
 })
 export class UniversityComponent implements OnInit {
+  private seoService = inject(SeoService);
 
-  constructor(private seoService: SeoService) { }
 
   ngOnInit(): void {
     this.seoService.updateMetaTags(

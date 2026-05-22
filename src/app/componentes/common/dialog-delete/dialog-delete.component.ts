@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 @Component({
@@ -7,10 +7,11 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
   styleUrls: ['./dialog-delete.component.scss']
 })
 export class DialogDeleteComponent implements OnInit {
+  _dialog = inject<MatDialogRef<DialogDeleteComponent>>(MatDialogRef);
+  data = inject(MAT_DIALOG_DATA);
 
-  constructor(
-    public _dialog: MatDialogRef<DialogDeleteComponent>, @Inject(MAT_DIALOG_DATA) public data: any
-  ) {
+
+  constructor() {
     if ( typeof this.data == 'undefined' || this.data == null) {
       this.data = {
         title: 'Confirmacion',

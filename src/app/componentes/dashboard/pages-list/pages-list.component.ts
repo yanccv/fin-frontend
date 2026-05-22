@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -10,6 +10,7 @@ import { Page } from '@interfaces/pagina/page';
 import { DialogDeleteComponent } from '@componentes/common/dialog-delete/dialog-delete.component';
 import { PagesService } from '@servicios/pages.service';
 import { PagesComponent } from '../pages/pages.component';
+import { RestApi } from '@interfaces/common/rest-api';
 
 
 @Component({
@@ -17,24 +18,21 @@ import { PagesComponent } from '../pages/pages.component';
   templateUrl: './pages-list.component.html'
 })
 export class PagesListComponent implements OnInit {
+  private _formBuilder = inject(FormBuilder);
+  private _pagesService = inject(PagesService);
+  private _snackBar = inject(MatSnackBar);
+  private _dialog = inject(MatDialog);
 
-  public searchForm!: UntypedFormGroup;
+
+  public searchForm!: FormGroup;
   displayedColumns: string[] = ['id','Pagina', 'Status', 'actionxs'];
   public listPages!:Page[];
-  public listPagesSource: MatTableDataSource<Page> = new MatTableDataSource();
+  public listPagesSource = new MatTableDataSource<Page>();
   public pageEvent!: PageEvent;
   public totalRows!: number;
-  public nRows: number = 25;
+  public nRows = 25;
   @ViewChild(MatPaginator) paginator: MatPaginator = {} as MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
-
-
-  constructor(
-    private _formBuilder: UntypedFormBuilder,
-    private _pagesService: PagesService,
-    private _snackBar: MatSnackBar,
-    private _dialog: MatDialog,
-  ) { }
 
   ngOnInit(): void {
     this._pagesService.listall().subscribe( (data) => {
@@ -91,7 +89,7 @@ export class PagesListComponent implements OnInit {
       });
     }
 
-    searchPage($event: any) {
+    searchPage($event: PageEvent) {
       if ($event) {
         if ($event.previousPageIndex !== $event.pageIndex) {
           this.searchForm.get('page')!.setValue($event.pageIndex) ;
@@ -108,7 +106,7 @@ export class PagesListComponent implements OnInit {
       }
       this._pagesService
       .search(this.searchForm.value)
-      .subscribe( (res: any) => {
+      .subscribe( (res: RestApi) => {
         if (res.success) {
           this.listPages = res.data as Page[];
           this.totalRows = Number(res.total);
@@ -157,7 +155,7 @@ export class PagesListComponent implements OnInit {
      * @param message array con los mensajes que se quieren mostrar
      * @param classcss info|error
      */
-    openSnackBar(message: Array<Object>, classcss: string) {
+    openSnackBar(message: string[] | undefined, classcss: string) {
         this._snackBar.openFromComponent(SnackBarComponent, {
             duration: 5000,
             data: message,

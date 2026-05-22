@@ -6,10 +6,12 @@
                 <div class="col-md-12">
                     <div class="form-control-admin">
                             <mat-label>Permiso</mat-label>
-                            <mat-select id="permiso" name="permiso" [(ngModel)]="permiso" [(ngModel)]="permiso">
-                              <mat-option *ngFor="let itemPermiso of listPermisos" [value]="itemPermiso.permiso">
+                            <mat-select id="permiso" name="permiso" [(ngModel)]="permiso">
+                              @for (itemPermiso of listPermisos; track $index) {
+                              <mat-option [value]="itemPermiso.permiso">
                                 {{itemPermiso.permiso}}
                               </mat-option>
+                              }
                             </mat-select>
                     </div>
                 </div>

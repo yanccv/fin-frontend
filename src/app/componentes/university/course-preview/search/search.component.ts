@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'course-preview-search',
+  selector: 'app-course-preview-search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss']
 })

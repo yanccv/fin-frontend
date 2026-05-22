@@ -61,13 +61,14 @@
                                 #autoPais="matAutocomplete"
                                 [displayWith]="displayFnPais"
                             >
+                                @for (pais of filteredPaises | async; track $index) {
                                 <mat-option
-                                    *ngFor="let pais of filteredPaises | async"
                                     [value]="pais"
                                     (click)="reloadCiudades(pais)"
                                 >
                                     {{ pais.pais }}
                                 </mat-option>
+                                }
                             </mat-autocomplete>
                       </div>
                     </div>
@@ -89,14 +90,13 @@
                             #autoCiudad="matAutocomplete"
                             [displayWith]="displayFnCiudades"
                         >
+                            @for (ciudad of filteredCiudades | async; track $index) {
                             <mat-option
-                                *ngFor="
-                                    let ciudad of filteredCiudades | async
-                                "
                                 [value]="ciudad"
                             >
                                 {{ ciudad.ciudad }}
                             </mat-option>
+                            }
                         </mat-autocomplete>
                       </div>
                     </div>
@@ -136,15 +136,13 @@
                             #autoProfesion="matAutocomplete"
                             [displayWith]="displayFnProfesiones"
                         >
+                            @for (profesion of filteredProfesiones | async; track $index) {
                             <mat-option
-                                *ngFor="
-                                    let profesion of filteredProfesiones
-                                        | async
-                                "
                                 [value]="profesion"
                             >
                                 {{ profesion.profesion }}
                             </mat-option>
+                            }
                         </mat-autocomplete>
                       </div>
                     </div>

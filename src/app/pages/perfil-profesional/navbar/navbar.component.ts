@@ -13,8 +13,6 @@ export class NavbarComponent implements OnInit {
 
   ngOnInit(): void {
     console.log('Url Location:', location.origin, 'Full',  location);
-    // this.goTo('info');
-
   }
 
   goTo(section: string) {
@@ -23,7 +21,7 @@ export class NavbarComponent implements OnInit {
 
   @HostListener('window:scroll', [])
   onScroll(): void {
-    document.querySelectorAll('section[id]').forEach((item:any) => {
+    document.querySelectorAll<HTMLElement>('section[id]').forEach((item) => {
       if (item.offsetTop <= (window.scrollY + 300) ) {
         this.goTo(item.id);
       }

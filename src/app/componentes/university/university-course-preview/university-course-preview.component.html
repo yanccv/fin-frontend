@@ -1,5 +1,7 @@
-<div *ngIf="items" class="courses" >
-  <div class="card-course" *ngFor="let item of items">
+@if (items) {
+<div class="courses">
+  @for (item of items; track $index) {
+  <div class="card-course">
     <div class="title-course-card">
       {{ item.session.costo | currency : moneda : '' |  showPrice : moneda }}
     </div>
@@ -19,4 +21,6 @@
       </div>
     </div>
   </div>
+  }
 </div>
+}

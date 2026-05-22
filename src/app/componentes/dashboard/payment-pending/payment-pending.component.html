@@ -1,7 +1,8 @@
 <div class="title">
     Resumen de Pedido
 </div>
-<div class="mat-elevation-z8" *ngIf="coursesListSource">
+@if (coursesListSource) {
+<div class="mat-elevation-z8">
     <table mat-table [dataSource]="coursesListSource" class="mat-elevation-z8" matSort>
 
           <!-- Checkbox Column -->
@@ -54,5 +55,5 @@
             <ngx-paypal class="m-2 paypal" [config]="payPalConfig"></ngx-paypal>
         </div>
     </div>
-
-  </div>
+</div>
+}

@@ -1,5 +1,5 @@
-import { Component, Inject, OnInit, Optional } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Page } from '@interfaces/pagina/page';
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
@@ -17,32 +17,29 @@ import { map, startWith } from 'rxjs/operators';
   styleUrls: ['./publicidad-secciones.component.scss']
 })
 export class PublicidadSeccionesComponent implements OnInit {
+  data = inject<PublicidadSeccion>(MAT_DIALOG_DATA, { optional: true });
+  private _formBuilder = inject(FormBuilder);
+  _dialogRef = inject<MatDialogRef<PublicidadSeccionesComponent>>(MatDialogRef);
+  private _pagesService = inject(PagesService);
+  private _publicidadSeccionService = inject(PublicidadSeccionesService);
+  private _snackBar = inject(MatSnackBar);
 
-  public seccionForm!: UntypedFormGroup;
+
+  public seccionForm!: FormGroup;
   public pagesList!: Page[];
   public filteredPage!: Observable < Page[] >;;
-  public new: boolean = true;
-  public updated: boolean = false;
-  public fields : Array < Object > = [
+  public new = true;
+  public updated = false;
+  public fields : object[] = [
       {   field: 'id',            alias: 'Id del Registro' },
       {   field: 'seccion',       alias: 'Seccion' },
       {   field: 'pagina',        alias: 'Pagina' },
       {   field: 'estatus',       alias: 'Estatus' },
   ];
-  public title: string = 'Nueva Seccion Publicitaria';
-
-  constructor(
-    @Optional() @Inject(MAT_DIALOG_DATA) public data: PublicidadSeccion,
-    private _formBuilder: UntypedFormBuilder,
-    public _dialogRef: MatDialogRef<PublicidadSeccionesComponent>,
-    private _pagesService: PagesService,
-    private _publicidadSeccionService: PublicidadSeccionesService,
-    private _snackBar : MatSnackBar,
-  ) {
-    this.createForm();
-  }
+  public title = 'Nueva Seccion Publicitaria';
 
   ngOnInit(): void {
+    this.createForm();
     if (this.data !== null) {
       this.new = false;
       this.title = 'Editar Seccion';
@@ -51,7 +48,7 @@ export class PublicidadSeccionesComponent implements OnInit {
     console.log('Data Insertada:', this.data);
 
     this._pagesService.list().subscribe((res) => {
-      this.pagesList = <Page[]>res.data;
+      this.pagesList = res.data as Page[];
       this.filteredPage = this.seccionForm.get('pagina')!.valueChanges.pipe(startWith(''), map(value => (typeof value === 'string' ? value : value.caption)), map(menu => (menu ? this._filterPage(menu) : this.pagesList.slice())),);
       console.log('Pages List:', this.pagesList);
     });
@@ -97,7 +94,6 @@ export class PublicidadSeccionesComponent implements OnInit {
     if (this.seccionForm.valid) {
         this._publicidadSeccionService.save(this.seccionForm.value, this.new).subscribe( (res) => {
             if (res.success === true) {
-                // this.updated = true;
                 this.openSnackBar(res.message, 'snack-bar-done');
                 this.seccionForm.get('id')?.setValue(res.data.id);
                 this._dialogRef.close({'result': true, 'data': res.data});
@@ -106,8 +102,8 @@ export class PublicidadSeccionesComponent implements OnInit {
             }
         })
     } else {
-        let errors = calculateErrors(this.seccionForm, this.fields);
-        let message: Array < Object > = errors.map(error => error.message);
+        const errors = calculateErrors(this.seccionForm, this.fields);
+        const message = errors.map(error => error.message);
         this.openSnackBar(message, 'snack-bar-error');
     }
   }
@@ -120,7 +116,7 @@ export class PublicidadSeccionesComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-    openSnackBar(message : Array < Object >, classcss : string) {
+    openSnackBar(message : unknown, classcss : string) {
         this._snackBar.openFromComponent(SnackBarComponent, {
             duration: 5000,
             data: message,

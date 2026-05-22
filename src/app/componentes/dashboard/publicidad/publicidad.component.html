@@ -17,7 +17,7 @@
         </div>
       </div>
     </div>
-    <ng-container *ngIf="dataTypePublicity === 'Clasificado'">
+    @if (dataTypePublicity === 'Clasificado') {
       <div class="row pb-2">
         <div class="col-md-12">
           <div class="form-control-admin">
@@ -42,7 +42,8 @@
           </div>
         </div>
       </div>
-    </ng-container>
+    }
+
     <div class="row mb-3">
       <div class="col-md-12">
           <div class="form-control-admin">
@@ -50,14 +51,16 @@
               <input type="text" id="idppublicidad" matInput class="form-control" formControlName="idppublicidad"  [matAutocomplete]="autoPrice">
               <mat-autocomplete #autoPrice="matAutocomplete" [displayWith]="displayFnPrice">
                   <mat-option value="null">Seleccione</mat-option>
-                  <mat-option *ngFor="let price of filteredPrice$ | async" [value]="price">
-                      {{price.descripcion}}
-                  </mat-option>
+              @for (price of filteredPrice$ | async; track $index) {
+              <mat-option [value]="price">
+                  {{price.descripcion}}
+              </mat-option>
+              }
               </mat-autocomplete>
           </div>
       </div>
     </div>
-    <ng-container *ngIf="dataTypePublicity === 'Clasificado'">
+    @if (dataTypePublicity === 'Clasificado') {
       <div class="row mb-3">
         <div class="col-md-12">
             <div class="form-control-admin">
@@ -65,9 +68,11 @@
                 <input type="text" id="idcategoria" matInput class="form-control" formControlName="idcategoria" (keydown)="onKeyDown($event, 'isBackspaceCategoria')" [matAutocomplete]="autoCategory">
                 <mat-autocomplete #autoCategory="matAutocomplete" [displayWith]="displayFnCategory">
                     <mat-option value="null">Seleccione</mat-option>
-                    <mat-option *ngFor="let category of filteredCategory$ | async" [value]="category">
+                    @for (category of filteredCategory$ | async; track $index) {
+                    <mat-option [value]="category">
                         {{category.categoria}}
                     </mat-option>
+                    }
                 </mat-autocomplete>
             </div>
         </div>
@@ -79,46 +84,64 @@
                 <input type="text" id="idsubcategoria" matInput class="form-control" formControlName="idsubcategoria" (keydown)="onKeyDown($event, 'isBackspaceSubCategoria')" [matAutocomplete]="autoSubCategory">
                 <mat-autocomplete #autoSubCategory="matAutocomplete" [displayWith]="displayFnSubCategory">
                     <mat-option value="null">Seleccione</mat-option>
-                    <mat-option *ngFor="let subcategory of filteredSubCategory$ | async" [value]="subcategory">
+                    @for (subcategory of filteredSubCategory$ | async; track $index) {
+                    <mat-option [value]="subcategory">
                         {{subcategory.subcategoria}}
                     </mat-option>
+                    }
                 </mat-autocomplete>
             </div>
         </div>
       </div>
-    </ng-container>
+    }
 
     <div class="row pb-2">
       <div class="col-md-12">
         <div class="form-control-admin">
           <label class="file-upload-label">Imágenes/Videos</label>
           <input #fileInput type="file" multiple (change)="onFileSelected($event)" accept="image/*,video/*" class="form-control">
-          <div #previewContainer *ngIf="previews.length > 0" class="preview-container">
-            <div *ngFor="let preview of previews; let i = index" class="preview-item">
-              <img [src]="preview" class="preview-image">
+          @if (previews.length > 0) {
+          <div #previewContainer class="preview-container">
+            @for (preview of previews; track $index; let i = $index) {
+            <div class="preview-item">
+              <img [src]="preview" class="preview-image" alt="">
               <button (click)="removeFile(i,preview)" class="remove-button">X</button>
             </div>
+            }
           </div>
-          <div *ngIf="invalidFiles.length > 0" class="invalid-files-container">
+          }
+          @if (invalidFiles.length > 0) {
+          <div class="invalid-files-container">
             <p>Archivos no válidos:</p>
             <ul>
-              <li *ngFor="let invalidFile of invalidFiles">
+              @for (invalidFile of invalidFiles; track $index) {
+              <li>
                 {{ invalidFile.file.name }}
               </li>
+              }
             </ul>
           </div>
+          }
         </div>
       </div>
     </div>
   </form>
 </div>
-<div mat-dialog-actions align="center" *ngIf="!isSaved">
+@if (!isSaved) {
+<div mat-dialog-actions align="center">
   <button mat-button  (click)="save()" class="btn btn-fin">Guardar</button>
-  <button *ngIf="dialog" mat-button (click)="onNoClick()" class="btn btn-fin">Cancelar</button>
+  @if (dialog) {
+  <button mat-button (click)="onNoClick()" class="btn btn-fin">Cancelar</button>
+  }
 </div>
-<div mat-dialog-actions align="center" *ngIf="isSaved && !edit">
+}
+@if (isSaved && !edit) {
+<div mat-dialog-actions align="center">
     <div class="col-md-3 ">
         <ngx-paypal class="m-2 paypal" [config]="payPalConfig"></ngx-paypal>
-        <button *ngIf="dialog" mat-button (click)="onNoClick()" class="btn btn-fin">Cancelar</button>
+        @if (dialog) {
+        <button mat-button (click)="onNoClick()" class="btn btn-fin">Cancelar</button>
+        }
     </div>
 </div>
+}

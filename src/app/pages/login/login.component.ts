@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '@servicios/auth.service';
 
@@ -8,12 +8,11 @@ import { AuthService } from '@servicios/auth.service';
   styleUrls: ['./login.component.scss']
 })
 export class LoginComponent implements OnInit {
+  private _authService = inject(AuthService);
+  private _router = inject(Router);
 
-  constructor(
-    private _authService: AuthService,
-    private _router: Router
 
-  ) {
+  constructor() {
     console.log('loggedInUserValue', this._authService.loggedInUserValue);
 
     // if (this._authService.loggedInUserValue !== false)

@@ -1,3 +1,5 @@
 <span class="snack-bar">
-  <div *ngFor="let message of safeMessages" [innerHtml]="message"></div>
+  @for (message of safeMessages; track $index) {
+    <div [innerHtml]="message"></div>
+  }
 </span>

@@ -3,18 +3,22 @@
         <h2 class="dialog-preview-course">Edicion de Experiencia Laboral</h2>
     </div>
     <div mat-dialog-content >
-        <div class="row" *ngIf="foto.src != ''">
+        @if (foto.src !== '') {
+        <div class="row">
             <div class="col-md-12 text-center">
-              <img class="foto" [src]="foto.src" [width]="foto.width" [height]="foto.height">
+              <img class="foto" [src]="foto.src" [width]="foto.width" [height]="foto.height" alt="">
             </div>
-        </div>
-        <div class="row" *ngIf="icon !== ''">
+</div>
+        }
+        @if (icon !== '') {
+        <div class="row">
             <div class="col-md-12 text-center">
                 <span>
                     <mat-icon>{{icon}}</mat-icon>
                 </span>
             </div>
         </div>
+        }
         <div class="row pb-3">
             <div class="col-md-12">
                 <div class="form-control-admin text-center">

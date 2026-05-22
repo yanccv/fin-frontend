@@ -2,17 +2,23 @@
 <h4>Mis Redes Sociales</h4>
 <form action="" class="contact-form" ngSubmit="save()" [formGroup]="rsocialesForm">
     <div mat-dialog-content formArrayName="rss">
-      <div class="row itemcourse" *ngFor="let rss of rssList.controls;let i=index" [formGroupName]="i">
+      <div class="row itemcourse" formArrayName="rss">
+        @for (rss of rssList.controls; track $index; let i = $index) {
+        <div [formGroupName]="i">
           <div class="col-md-4">
               <div class="form-control-admin">
                 <h6><i class="{{rss.value.icon}} fa-lg icon" aria-hidden="true"></i>{{rss.value.nombre}}</h6>
               </div>
           </div>
           <div class="col-md-8" formArrayName="Url">
-              <div class="form-control-admin" *ngFor="let rs of rssUrlList(rss).controls;let j=index" [formGroupName]="j">
-                  <input type="text" placeholder="Example http://* o https://*" formControlName="url" class="form-control">
-              </div>
+            @for (rs of rssUrlList(rss).controls; track $index; let j = $index) {
+            <div class="form-control-admin" [formGroupName]="j">
+                <input type="text" placeholder="Example http://* o https://*" formControlName="url" class="form-control">
+            </div>
+            }
           </div>
+        </div>
+        }
       </div>
     </div>
     <div mat-dialog-actions>

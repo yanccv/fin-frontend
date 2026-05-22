@@ -4,15 +4,18 @@
                 <h2 class="dialog-preview-course">Agenda</h2>
             </div>
             <ng-container formArrayName="fechas">
-                <ng-container *ngFor="let fechas of fechasArray.controls; let i = index" [formGroupName]="i">
+                @for (fechas of fechasArray.controls; track $index; let i = $index) {
+                <ng-container [formGroupName]="i">
                     <div class="row">
                         <div class="col-md-12 text-center" >
                             <h5>{{ fechas.value.fecha | date: 'dd/MM/YYYY'  }}</h5>
                         </div>
                     </div>
-                    <ng-container >
+                    <ng-container>
                         <div class="row " formArrayName="horas">
-                            <ng-template *ngFor="let hora of horasList(fechas).controls; let j = index" [ngIf]="hora" [formGroupName]="j" >
+                            @for (hora of horasList(fechas).controls; track $index; let j = $index) {
+                            <ng-container [formGroupName]="j">
+                                @if (hora) {
                                 <div class="col-md-2 text-center">
                                     <mat-checkbox formControlName="check" [checked]="hora.value.check">
                                         <input
@@ -31,10 +34,13 @@
                                         >
                                     </mat-checkbox>
                                 </div>
-                            </ng-template>
+                                }
+                            </ng-container>
+                            }
                         </div>
                     </ng-container>
                 </ng-container>
+                }
             </ng-container>
             <br>
             <div class="col-lg-12 col-md-12 text-center">

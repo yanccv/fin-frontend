@@ -1,6 +1,3 @@
-import { Pais } from "../pais/pais";
-
-import { Ciudad } from "../ciudad/ciudad";
 import { Profesion } from "../profesion/profesion";
 import { Mundo } from "@interfaces/ciudad/mundo";
 export interface Usuario {

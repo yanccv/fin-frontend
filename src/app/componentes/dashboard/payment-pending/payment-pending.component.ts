@@ -1,13 +1,10 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatDialog } from '@angular/material/dialog';
 import { SelectionModel } from '@angular/cdk/collections';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
-import { IPayPalConfig, ICreateOrderRequest } from 'ngx-paypal';
-
-// import { PublishSession } from 'src/app/interfaces/session/publish-session';
-import { DetailsSession } from 'src/app/interfaces/session/details-session';
+import { IPayPalConfig, ICreateOrderRequest, IOnApproveCallbackActions, IClientAuthorizeCallbackData, IOrderDetails, ICancelCallbackData, IOnClickCallbackActions } from 'ngx-paypal';
 
 // Servicios
 import { SessionsService } from '@servicios/sessions.service';
@@ -26,6 +23,12 @@ import { AuthService } from '@servicios/auth.service';
   styleUrls: ['./payment-pending.component.scss']
 })
 export class PaymentPendingComponent implements OnInit {
+  private _sessionService = inject(SessionsService);
+  _dialog = inject(MatDialog);
+  private _payService = inject(PaymentService);
+  private _snackBar = inject(MatSnackBar);
+  private _authService = inject(AuthService);
+
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -34,22 +37,14 @@ export class PaymentPendingComponent implements OnInit {
   public coursesListSource!: MatTableDataSource<Course> ;
   public selection = new SelectionModel<Course>(true, []);
   public payPalConfig!: IPayPalConfig;
-  public subscribe: any = {} ;
-  total:number = 0;
+  public subscribe: { id: number } = { id: 0 } ;
+  total = 0;
 
-  constructor(
-    private _sessionService: SessionsService,
-    public _dialog: MatDialog,
-    private _payService: PaymentService,
-    private _snackBar: MatSnackBar,
-    private _authService: AuthService
-  ) {
+  constructor() {
     this.subscribe = JSON.parse(localStorage.getItem('subscribe')!);
     console.log({'DataIn': this.subscribe});
 
-    let idUsuario = this._authService.getUserId();
-
-    this._sessionService.getSessions(this.subscribe.id, 0).subscribe( (data) => {
+    this._sessionService.getSessions(String(this.subscribe.id), 0).subscribe( (data) => {
       this.coursesListSource = new MatTableDataSource<Course>(data.data as Course[]);
       this.coursesListSource.paginator = this.paginator;
       this.coursesListSource.sort = this.sort;
@@ -74,9 +69,11 @@ export class PaymentPendingComponent implements OnInit {
 
   /** Selects all rows if they are not all selected; otherwise clear selection. */
   masterToggle() {
-    this.isAllSelected() ?
-        this.selection.clear() :
+    if (this.isAllSelected()) {
+        this.selection.clear();
+    } else {
         this.coursesListSource.data.forEach(row => this.selection.select(row));
+    }
   }
 
   /** The label for the checkbox on the passed row */
@@ -102,7 +99,7 @@ export class PaymentPendingComponent implements OnInit {
     this.payPalConfig = {
         currency: 'USD',
         clientId: environment.paypalClientId,
-        createOrderOnClient: (data: any) => < ICreateOrderRequest > {
+        createOrderOnClient: (_data: unknown) => ({
             intent: 'CAPTURE',
             purchase_units: [{
                 amount: {
@@ -117,7 +114,7 @@ export class PaymentPendingComponent implements OnInit {
                 },
                 items: this.getItems()
             }]
-        },
+        } as ICreateOrderRequest),
         advanced: {
             commit: 'true'
         },
@@ -125,31 +122,27 @@ export class PaymentPendingComponent implements OnInit {
             label: 'paypal',
             layout: 'vertical'
         },
-        onApprove: (data: any, actions: any) => {
+        onApprove: (data: unknown, actions: IOnApproveCallbackActions) => {
             console.log('onApprove - transaction was approved, but not authorized', data, actions);
-            actions.order.get().then((details:any) => {
+            actions.order.get().then((details: IOrderDetails) => {
                 console.log('onApprove - you can get full order details inside onApprove: ', details);
             });
 
         },
-        onClientAuthorization: (data:any) => {
+        onClientAuthorization: (data: IClientAuthorizeCallbackData) => {
             console.log('onClientAuthorization - you should probably inform your server about completed transaction at this point', data);
-            this._payService.registerPayment(data).subscribe((data:any) => {
+            this._payService.registerPayment(data).subscribe(() => {
               console.log(data);
             });
-            // this.showSuccess = true;
         },
-        onCancel: (data: any, actions: any) => {
+        onCancel: (data: ICancelCallbackData, actions: unknown) => {
             console.log('OnCancel', data, actions);
-            // this.showCancel = true;
         },
-        onError: (err: any) => {
+        onError: (err: unknown) => {
             console.log('OnError', err);
-            // this.showError = true;
         },
-        onClick: (data: any, actions: any) => {
+        onClick: (data: unknown, actions: IOnClickCallbackActions) => {
             console.log('onClick', data, actions);
-            // this.resetStatus();
         }
     };
   }
@@ -158,14 +151,13 @@ export class PaymentPendingComponent implements OnInit {
    * obtener los elementos seleccionados para pagar
    * @returns array con los elementos seleccionados a pagar
    */
-  getItems(): any[] {
-    const items: any[] = [];
-    let item: {};
+  getItems(): object[] {
+    const items: object[] = [];
+    let item: Record<string, unknown>;
     this.selection.selected.forEach((course: Course) => {
       item = {
         name: course.title,
         quantity: 1,
-        // category: course.category_name,
         unit_amount: {
           value: course.costo,
           currency_code: 'USD'
@@ -181,7 +173,7 @@ export class PaymentPendingComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: message,

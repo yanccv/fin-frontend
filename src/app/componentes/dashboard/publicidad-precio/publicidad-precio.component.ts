@@ -1,11 +1,9 @@
-import { Component, Inject, OnInit, Optional } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { Page } from '@interfaces/pagina/page';
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { calculateErrors } from 'src/app/utils/get-error-validators';
-import { PagesService } from '@servicios/pages.service';
 import { PublicidadSeccionesService } from '@servicios/publicidad-seccion.service';
 import { PublicidadSeccion } from '@interfaces/publicity/publicidad-seccion';
 import { Observable } from 'rxjs';
@@ -14,7 +12,6 @@ import { PublicidadTipo } from '@interfaces/publicity/publicidad-tipo';
 import { PublicidadPrecioService } from '@servicios/publicidad-precio.service';
 import { PublicidadTipoService } from '@servicios/publicidad-tipo.service';
 import { PublicidadPrecio } from '@interfaces/publicity/publicidad-precio';
-import { Servicio } from '@interfaces/servicio/servicio';
 import { ServiciosService } from '@servicios/servicios.service';
 
 @Component({
@@ -23,16 +20,25 @@ import { ServiciosService } from '@servicios/servicios.service';
   styleUrls: ['./publicidad-precio.component.scss']
 })
 export class PublicidadPrecioComponent implements OnInit {
+  data = inject<PublicidadPrecio>(MAT_DIALOG_DATA, { optional: true });
+  private _formBuilder = inject(FormBuilder);
+  _dialogRef = inject<MatDialogRef<PublicidadPrecioComponent>>(MatDialogRef);
+  private _publicidadPrecioService = inject(PublicidadPrecioService);
+  private _publicidadSeccionService = inject(PublicidadSeccionesService);
+  private _publicidadTipoService = inject(PublicidadTipoService);
+  private _servicioService = inject(ServiciosService);
+  private _snackBar = inject(MatSnackBar);
 
-  public priceForm!: UntypedFormGroup;
+
+  public priceForm!: FormGroup;
   public seccionList!: PublicidadSeccion[];
   public typeList!: PublicidadTipo[];
   public filteredSeccion!: Observable < PublicidadSeccion[] >;
   public filteredType!: Observable < PublicidadTipo[] >;
-  public new: boolean = true;
-  public updated: boolean = false;
+  public new = true;
+  public updated = false;
 
-  public fields : Array < Object > = [
+  public fields : object[] = [
       {   field: 'id',            alias: 'Id del Registro' },
       {   field: 'dias',          alias: 'Dias' },
       {   field: 'seccion',       alias: 'Seccion' },
@@ -41,22 +47,10 @@ export class PublicidadPrecioComponent implements OnInit {
       {   field: 'usuario',       alias: 'Usuario' },
       {   field: 'estatus',       alias: 'Estatus' },
   ];
-  public title: string = 'Nueva Seccion Publicitaria';
-
-  constructor(
-    @Optional() @Inject(MAT_DIALOG_DATA) public data: PublicidadPrecio,
-    private _formBuilder: UntypedFormBuilder,
-    public _dialogRef: MatDialogRef<PublicidadPrecioComponent>,
-    private _publicidadPrecioService: PublicidadPrecioService,
-    private _publicidadSeccionService: PublicidadSeccionesService,
-    private _publicidadTipoService: PublicidadTipoService,
-    private _servicioService: ServiciosService,
-    private _snackBar : MatSnackBar,
-  ) {
-    this.createForm();
-  }
+  public title = 'Nueva Seccion Publicitaria';
 
   ngOnInit(): void {
+    this.createForm();
     console.log('Data Insertada:', this.data);
     if (this.data !== null) {
       this.new = false;
@@ -66,13 +60,13 @@ export class PublicidadPrecioComponent implements OnInit {
 
 
     this._publicidadSeccionService.list().subscribe((res) => {
-      this.seccionList = <PublicidadSeccion[]>res.data;
+      this.seccionList = res.data as PublicidadSeccion[];
       this.filteredSeccion = this.priceForm.get('seccion')!.valueChanges.pipe(startWith(''), map(value => (typeof value === 'string' ? value : value.caption)), map(menu => (menu ? this._filterSeccion(menu) : this.seccionList.slice())),);
       console.log('Pages List:', this.seccionList);
     });
 
     this._publicidadTipoService.list().subscribe((res) => {
-      this.typeList = <PublicidadTipo[]>res.data;
+      this.typeList = res.data as PublicidadTipo[];
       this.filteredType = this.priceForm.get('tipo')!.valueChanges.pipe(startWith(''), map(value => (typeof value === 'string' ? value : value.caption)), map(menu => (menu ? this._filterType(menu) : this.typeList.slice())),);
       console.log('Pages List:', this.seccionList);
     });
@@ -107,7 +101,6 @@ export class PublicidadPrecioComponent implements OnInit {
     this.priceForm.get('seccion')!.setValue(data.seccion);
     this.priceForm.get('tipo')!.setValue(data.tipo);
     this.priceForm.get('monto')!.setValue(data.monto);
-    // this.priceForm.get('usuario')!.setValue(data.usuario);
     this.priceForm.get('estatus')!.setValue(Number(data.estatus) == 1 ? true : false);
   }
 
@@ -118,7 +111,6 @@ export class PublicidadPrecioComponent implements OnInit {
           seccion: ['', [Validators.required]],
           tipo: ['', [Validators.required]],
           monto: [0, [Validators.required, Validators.min(0)]],
-          // usuario: [''],
           estatus: [true, Validators.required]
       })
   }
@@ -135,7 +127,6 @@ export class PublicidadPrecioComponent implements OnInit {
     if (this.priceForm.valid) {
         this._publicidadPrecioService.save(this.priceForm.value, this.new).subscribe( (res) => {
             if (res.success === true) {
-                // this.updated = true;
                 this.openSnackBar(res.message, 'snack-bar-done');
                 this.priceForm.get('id')?.setValue(res.data.id);
                 this._dialogRef.close({'result': true, 'data': res.data});
@@ -144,8 +135,8 @@ export class PublicidadPrecioComponent implements OnInit {
             }
         })
     } else {
-        let errors = calculateErrors(this.priceForm, this.fields);
-        let message: Array < Object > = errors.map(error => error.message);
+        const errors = calculateErrors(this.priceForm, this.fields);
+        const message = errors.map(error => error.message);
         this.openSnackBar(message, 'snack-bar-error');
     }
   }
@@ -158,7 +149,7 @@ export class PublicidadPrecioComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-    openSnackBar(message : Array < Object >, classcss : string) {
+    openSnackBar(message : unknown, classcss : string) {
         this._snackBar.openFromComponent(SnackBarComponent, {
             duration: 5000,
             data: message,

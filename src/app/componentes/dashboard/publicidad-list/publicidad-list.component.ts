@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -11,43 +11,43 @@ import { PublicidadService } from '@servicios/publicidad.service';
 import { Publicidad } from '@interfaces/publicity/publicidad';
 import { PublicidadComponent } from '../publicidad/publicidad.component';
 import { ActivatedRoute } from '@angular/router';
+import { RestApi } from '@interfaces/common/rest-api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-publicidad-list',
   templateUrl: './publicidad-list.component.html',
 })
 export class PublicidadListComponent implements OnInit {
+  private _formBuilder = inject(FormBuilder);
+  private _publicidadService = inject(PublicidadService);
+  private _snackBar = inject(MatSnackBar);
+  private _dialog = inject(MatDialog);
+  private _route = inject(ActivatedRoute);
 
-  public searchForm!: UntypedFormGroup;
+
+  public searchForm!: FormGroup;
   displayedColumns: string[] = ['id', 'Titulo', 'SubTitulo', 'Tipo', 'Registro', 'Activo', 'Status', 'actionxs'];
   public listPublicidad!:Publicidad[];
-  public listPublicidadSource: MatTableDataSource<Publicidad> = new MatTableDataSource();
+  public listPublicidadSource = new MatTableDataSource<Publicidad>();
   public pageEvent!: PageEvent;
   public totalRows!: number;
-  public nRows: number = 25;
-  public typeList: string = 'my';
+  public nRows = 25;
+  public typeList = 'my';
   @ViewChild(MatPaginator) paginator: MatPaginator = {} as MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  constructor(
-        private _formBuilder: UntypedFormBuilder,
-        private _publicidadService: PublicidadService,
-        private _snackBar: MatSnackBar,
-        private _dialog: MatDialog,
-        private _route: ActivatedRoute
-  ) { }
+  private destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
-    this._route.url.subscribe(segments => {
+    this._route.url.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(segments => {
         // segments es un array de UrlSegment. El path es el primer segmento.
         const path = segments[0]?.path;
-
         // path será 'publicity-list' o 'my-publicity' (sin la barra inicial '/')
-        console.log('Path actual (sin query params):', path);
-
         if (path === 'publicity-list') {
             this.typeList = 'all';
         }
+        console.log('Path actual (sin query params):', path, ' - Tipo de lista:', this.typeList);
     });
     this._publicidadService.listall(this.typeList).subscribe( (data) => {
               this.listPublicidad = data.data as Publicidad[];
@@ -61,7 +61,7 @@ export class PublicidadListComponent implements OnInit {
   addPublicidad() {
         const dialogRef = this._dialog.open(PublicidadComponent, { width: '490px' });
         dialogRef.afterClosed().subscribe(res => {
-          if (res.length > 0) {
+          if (res?.length > 0) {
             this.listPublicidad.push(...res);
             this.sortList();
             this.listPublicidadSource.data = this.listPublicidad;
@@ -91,7 +91,7 @@ export class PublicidadListComponent implements OnInit {
         width: '490px',
       });
       dialogRef.afterClosed().subscribe(res => {
-          if (res.length > 0) {
+          if (res?.length > 0) {
             const index = this.listPublicidad.findIndex(seccion => seccion.id === res[0].id);
             if (index !== -1) {
               this.listPublicidad[index] = res[0];
@@ -99,7 +99,7 @@ export class PublicidadListComponent implements OnInit {
               this.listPublicidadSource.data = this.listPublicidad;
             }
           }
-        if (typeof res === 'object') {
+        if (res && typeof res === 'object' && !Array.isArray(res)) {
           const index = this.listPublicidad.findIndex(seccion => seccion.id === res.data.id);
           if (index !== -1) {
             this.listPublicidad[index] = res.data;
@@ -110,7 +110,7 @@ export class PublicidadListComponent implements OnInit {
       });
     }
 
-    searchSeccion($event: any) {
+    searchSeccion($event: PageEvent) {
       if ($event) {
         if ($event.previousPageIndex !== $event.pageIndex) {
           this.searchForm.get('page')!.setValue($event.pageIndex) ;
@@ -127,7 +127,7 @@ export class PublicidadListComponent implements OnInit {
       }
       this._publicidadService
       .search(this.searchForm.value)
-      .subscribe( (res: any) => {
+      .subscribe( (res: RestApi) => {
         if (res.success) {
           this.listPublicidad = res.data as Publicidad[];
           this.totalRows = Number(res.total);
@@ -176,7 +176,7 @@ export class PublicidadListComponent implements OnInit {
      * @param message array con los mensajes que se quieren mostrar
      * @param classcss info|error
      */
-    openSnackBar(message: Array<Object>, classcss: string) {
+    openSnackBar(message: string[] | undefined, classcss: string) {
         this._snackBar.openFromComponent(SnackBarComponent, {
             duration: 5000,
             data: message,

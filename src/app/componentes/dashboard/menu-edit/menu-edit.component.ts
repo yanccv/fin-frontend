@@ -1,6 +1,6 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 // import { FormBuilder, FormGroup } from '@angular/forms';
-import {  AbstractControl, UntypedFormArray, UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, NgForm, Validators} from '@angular/forms';
+import {  AbstractControl, FormArray, FormBuilder, FormControl, FormGroup} from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -16,34 +16,34 @@ import { MenuPermisosEditComponent } from '../menu-permisos-edit/menu-permisos-e
   styleUrls: ['./menu-edit.component.scss']
 })
 export class MenuEditComponent implements OnInit {
-  public menusForm!: UntypedFormGroup;
+  data = inject<Menu>(MAT_DIALOG_DATA);
+  private formBuilder = inject(FormBuilder);
+  _dialogRef = inject<MatDialogRef<MenuEditComponent>>(MatDialogRef);
+  _dialog = inject(MatDialog);
+  private _menuService = inject(MenusService);
+  private _snackBar = inject(MatSnackBar);
+
+  public menusForm!: FormGroup;
   public menuParents!: Menu[];
   public filteredPadre!: Observable < Menu[] >;
   public titleForm = 'Edit';
 
 
-  constructor(
-    @Inject(MAT_DIALOG_DATA) public data: any,
-    private formBuilder: UntypedFormBuilder,
-    public _dialogRef: MatDialogRef<MenuEditComponent>,
-    public _dialog: MatDialog,
-    private _menuService: MenusService,
-    private _snackBar: MatSnackBar,
-    ) {
+  constructor() {
       if (typeof this.data.caption === 'undefined') {
         this.titleForm = 'New';
       }
   }
 
   get permissions() {
-    return this.menusForm.get('permisos') as UntypedFormArray;
+    return this.menusForm.get('permisos') as FormArray;
   }
 
-  onlypermit(permit: AbstractControl) : UntypedFormGroup {
-    return permit as UntypedFormGroup;
+  onlypermit(permit: AbstractControl) : FormGroup {
+    return permit as FormGroup;
   }
 
-  getChecked(item: any) : boolean {
+  getChecked(item: AbstractControl) : boolean {
     return item.value as boolean;
   }
 
@@ -63,7 +63,7 @@ export class MenuEditComponent implements OnInit {
       this.createPermissions(JSON.parse(this.data.permisos));
     }
 
-    this.menuParents = this.data.parents;
+    this.menuParents = this.data.parents ?? [];
     this.filteredPadre = this.menusForm.get('padre')!.valueChanges.pipe(startWith(''), map(value => (typeof value === 'string' ? value : value.caption)), map(menu => (menu ? this._filterPadre(menu) : this.menuParents.slice())),);
   }
 
@@ -83,18 +83,18 @@ export class MenuEditComponent implements OnInit {
 
   createPermissions(permisos: object[]) {
     if (Object.keys(permisos).length === 0) {
-      this.permissions.push(new UntypedFormGroup({}));
+      this.permissions.push(new FormGroup({}));
       return;
     }
-    let permissionsGroup = new UntypedFormGroup({});
+    const permissionsGroup = new FormGroup({});
     Object.entries(permisos[0]).forEach((item) => {
       const [key,value] = item;
-      permissionsGroup.addControl(key, new UntypedFormControl(value));
+      permissionsGroup.addControl(key, new FormControl(value));
     });
     this.permissions.push(permissionsGroup);
   }
 
-  showChecks(item:any) {
+  showChecks(item:Record<string, unknown>) {
 
     console.log(item.name);
     // const control = this.menusForm.get(item);
@@ -107,7 +107,7 @@ export class MenuEditComponent implements OnInit {
 
   }
 
-  getName(control: UntypedFormControl): string | null {
+  getName(control: FormControl): string | null {
     return Object.entries(control.parent?.controls ?? []).find(([_, value]) => value === control)?.[0] ?? null;
   }
 
@@ -115,7 +115,7 @@ export class MenuEditComponent implements OnInit {
     this._menuService.save(this.menusForm.value, this.titleForm).subscribe( (res) => {
       if (res.success) {
         this.openSnackBar(res.message, 'done');
-        let data = {
+        const data = {
           type: this.titleForm,
           menu: this.menusForm.value,
           data: res.data
@@ -127,7 +127,7 @@ export class MenuEditComponent implements OnInit {
     })
   }
 
-  addPermiso(permiso: any) {
+  addPermiso(permiso: string) {
     console.log('Permisos:', this.permissions.length, 'Permiso:', permiso);
     const dialogRef = this._dialog.open(MenuPermisosEditComponent, {
       width: '450px',
@@ -140,22 +140,22 @@ export class MenuEditComponent implements OnInit {
 
         if (res.type === 1) {
           if (this.permissions.controls.length === 0) {
-            let permissionsGroup = new UntypedFormGroup({});
-            permissionsGroup.addControl(res.permiso, new UntypedFormControl(true));
+            const permissionsGroup = new FormGroup({});
+            permissionsGroup.addControl(res.permiso, new FormControl(true));
             this.permissions.push(permissionsGroup);
           } else {
-            (this.permissions.controls[0] as UntypedFormGroup).addControl(res.permiso, new UntypedFormControl(true));
+            (this.permissions.controls[0] as FormGroup).addControl(res.permiso, new FormControl(true));
           }
         } else {
           this.deletePermiso(permiso);
-          (this.permissions.controls[0] as UntypedFormGroup).addControl(res.permiso, new UntypedFormControl(true));
+          (this.permissions.controls[0] as FormGroup).addControl(res.permiso, new FormControl(true));
         }
       }
     });
   }
 
-  deletePermiso(permiso: any) {
-    (this.permissions.controls[0] as UntypedFormGroup).removeControl(permiso);
+  deletePermiso(permiso: string) {
+    (this.permissions.controls[0] as FormGroup).removeControl(permiso);
   }
 
   close() {
@@ -166,7 +166,7 @@ export class MenuEditComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: message,

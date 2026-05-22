@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators} from '@angular/forms';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators} from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatSort } from '@angular/material/sort';
@@ -18,7 +18,7 @@ import { UsuariosService } from '@servicios/usuarios.service';
 import { environment } from 'src/environments/environment';
 import { Aasesoria } from '@interfaces/aasesoria/aasesoria';
 import { AasesoriaService } from '@servicios/aasesoria.service';
-import { map, startWith } from 'rxjs/operators';
+import { RestApi } from '@interfaces/common/rest-api';
 import { Observable } from 'rxjs';
 import { ResModal } from '@interfaces/res-modal/res-modal';
 
@@ -28,9 +28,15 @@ import { ResModal } from '@interfaces/res-modal/res-modal';
   styleUrls: ['./perfil-profesional.component.scss']
 })
 export class PerfilProfesionalComponent implements OnInit {
-  public pProfessionalForm!: UntypedFormGroup;
-  public estudiosForm!: UntypedFormGroup;
-  public experienciaForm!: UntypedFormGroup;
+  private formBuilder = inject(FormBuilder);
+  private _snackBar = inject(MatSnackBar);
+  private _dialog = inject(MatDialog);
+  private _usuariosService = inject(UsuariosService);
+  private _aasesoriaService = inject(AasesoriaService);
+
+  public pProfessionalForm!: FormGroup;
+  public estudiosForm!: FormGroup;
+  public experienciaForm!: FormGroup;
   public panelOpenState = false;
 
   private extImages: string[] = ['jpg', 'png', 'gif', 'jpeg'];
@@ -42,8 +48,8 @@ export class PerfilProfesionalComponent implements OnInit {
   public jobs : MatTableDataSource<ExperienciaLaboral> = new MatTableDataSource<ExperienciaLaboral>([]);
   public formacion: Formacion[] = [];
   public experiencia: ExperienciaLaboral[] = [];
-  public editEstudios: Boolean = false;
-  public editJobs: Boolean = false;
+  public editEstudios = false;
+  public editJobs = false;
   public listAasesoria!: Aasesoria[];
   public listAasesoriaEnabled: Aasesoria[] = [];
   public filteredArea!: Observable < Aasesoria[] >;
@@ -51,14 +57,8 @@ export class PerfilProfesionalComponent implements OnInit {
   @ViewChild('sortFormacion') sortFormacion = new MatSort();
   @ViewChild('sortExperiencia') sortExperiencia = new MatSort();
 
-  constructor(
-    private formBuilder: UntypedFormBuilder,
-    private _snackBar: MatSnackBar,
-    private _dialog: MatDialog,
-    private _usuariosService: UsuariosService,
-    private _aasesoriaService:AasesoriaService
-  ) {
-    let id = JSON.parse(localStorage.getItem('userInfo')!).id;
+  constructor() {
+    const id = JSON.parse(localStorage.getItem('userInfo')!).id;
     this._usuariosService.searchPerfilProfesional(id).subscribe( (data) => {
 
       if (data.data.foto != '') {
@@ -105,7 +105,7 @@ export class PerfilProfesionalComponent implements OnInit {
    * @param img path de la imagen
    * @returns path completo con dominio hacia el backend
    */
-  createUrlFotoPreview(img: any) {
+  createUrlFotoPreview(img: string) {
     this.foto = new Image();
     this.foto.src = environment.backendApiUrl + img.replace('foto.', 'fotoPreview.');
     return img;
@@ -117,7 +117,7 @@ export class PerfilProfesionalComponent implements OnInit {
    */
   private createFormData() : FormData {
     const uploadData = new FormData();
-    for (let input_name in this.pProfessionalForm.controls) {
+    for (const input_name in this.pProfessionalForm.controls) {
       if (input_name == 'foto' && typeof this.pProfessionalForm.controls[input_name].value == 'object') {
         if (typeof this.pProfessionalForm.controls[input_name].value.name  !== 'undefined') {
           uploadData.append(input_name,  this.pProfessionalForm.controls[input_name].value, input_name);
@@ -141,7 +141,7 @@ export class PerfilProfesionalComponent implements OnInit {
     this.pProfessionalForm.get('experiencia')!.setValue(this.experiencia);
     this.pProfessionalForm.get('area')!.setValue(this.listAasesoriaEnabled);
      if (this.pProfessionalForm.valid) {
-      this._usuariosService.savePerfilProfesional(this.createFormData()).subscribe( (data: any) => {
+      this._usuariosService.savePerfilProfesional(this.createFormData()).subscribe( (data: RestApi) => {
         if (data.success) {
           this.editEstudios = this.editJobs = false;
           this.openSnackBar(data.message, 'snack-bar-done');
@@ -160,7 +160,7 @@ export class PerfilProfesionalComponent implements OnInit {
   addFormacion() {
     const dialogRef = this._dialog.open(FormacionComponent, {
       width: '750px',
-      data: <Formacion> { idusuario: JSON.parse(localStorage.getItem('userInfo')!).id, orden: this.formacion.length + 1, estatus: 1}
+      data: { idusuario: JSON.parse(localStorage.getItem('userInfo')!).id, orden: this.formacion.length + 1, estatus: 1} as Formacion
     });
     dialogRef.afterClosed().subscribe((res: Formacion[]) => {
       if (typeof res !== 'undefined') {
@@ -176,17 +176,15 @@ export class PerfilProfesionalComponent implements OnInit {
    * funcion para editar una fila, llama a un dialog donde se editara
    * @param item fila con la informacion completa
    */
-  editFormacion(item: any) {
+  editFormacion(item: Formacion) {
     const dialogRef = this._dialog.open(FormacionComponent, {
       width: '750px',
-      data: <Formacion> item
+      data: item as Formacion
     });
     dialogRef.afterClosed().subscribe(res => {
       if (typeof res !== 'undefined') {
         this.formacion = res;
         this.estudios.data = this.formacion;
-      } else {
-
       }
     });
   }
@@ -201,7 +199,7 @@ export class PerfilProfesionalComponent implements OnInit {
     });
     dialogRef.afterClosed().subscribe(res => {
       if (typeof res !== 'undefined' && res === true) {
-        this._usuariosService.deleteFormacion(item.id).subscribe( (res: any) => {
+        this._usuariosService.deleteFormacion(item.id).subscribe( (res: RestApi) => {
           if (res.success) {
             this.estudios.data = this.formacion = res.data;
             this.estudios.sort = this.sortFormacion;
@@ -230,8 +228,8 @@ export class PerfilProfesionalComponent implements OnInit {
    * @param item Objeto de la fila completa
    * @param newOrden movimiento a realizar [1 -1 +1 .length]
    */
-  ordenarFormacion(tableIn: any[], item: any, newOrden: any, tableName: string) {
-    let iObject = tableIn.findIndex ( ( obj => obj. orden == item.orden ) ) ;
+  ordenarFormacion<T extends { orden: number }>(tableIn: T[], item: T, newOrden: string, tableName: string) {
+    const iObject = tableIn.findIndex((obj => obj.orden == item.orden));
     if (newOrden == '1') {
       tableIn[iObject].orden = 1
       for (let i = 0; i < iObject; i++) {
@@ -244,19 +242,19 @@ export class PerfilProfesionalComponent implements OnInit {
       tableIn[iObject + 1].orden = Number(tableIn[iObject + 1].orden) - 1;
       tableIn[iObject].orden = Number(item.orden) + 1
     } else {
-      for (let i = (iObject +1); i < tableIn.length; i++) {
+      for (let i = (iObject + 1); i < tableIn.length; i++) {
         tableIn[i].orden = Number(tableIn[i].orden) - 1;
       }
-      tableIn[iObject].orden =  tableIn.length;
+      tableIn[iObject].orden = tableIn.length;
     }
     if (tableName == 'formacion') {
-      this.formacion = tableIn;
+      this.formacion = tableIn as unknown as Formacion[];
       this.formacion = this.formacion.sort((a, b) => {
         return a.orden > b.orden ? 1 : -1;
       });
 
     } else {
-      this.experiencia = tableIn;
+      this.experiencia = tableIn as unknown as ExperienciaLaboral[];
       this.experiencia = this.experiencia.sort((a, b) => {
         return a.orden > b.orden ? 1 : -1;
       });
@@ -264,9 +262,9 @@ export class PerfilProfesionalComponent implements OnInit {
   }
 
 
-  ordenar(item: Formacion, newOrden: any) {
+  ordenar(item: Formacion, newOrden: string) {
     this.editEstudios = true;
-    let iObject = this.formacion.findIndex ( ( obj => obj. orden == item.orden ) ) ;
+    const iObject = this.formacion.findIndex ( ( obj => obj. orden == item.orden ) ) ;
     if (newOrden == '1') {
       this.formacion[iObject].orden = 1
       for (let i = 0; i < iObject; i++) {
@@ -297,11 +295,11 @@ export class PerfilProfesionalComponent implements OnInit {
   addExperiencia() {
     const dialogRef = this._dialog.open(ExperienciaComponent, {
       width: '750px',
-      data: <ExperienciaLaboral> { idusuario: JSON.parse(localStorage.getItem('userInfo')!).id, orden: this.experiencia.length + 1, estatus: 1}
+      data: { idusuario: JSON.parse(localStorage.getItem('userInfo')!).id, orden: this.experiencia.length + 1, estatus: 1} as ExperienciaLaboral
     });
     dialogRef.afterClosed().subscribe((res: ResModal) => {
       if (res.estatus) {
-          this.jobs.data = this.experiencia = res.data;
+          this.jobs.data = this.experiencia = res.data as ExperienciaLaboral[];
       }
     });
   }
@@ -310,10 +308,10 @@ export class PerfilProfesionalComponent implements OnInit {
    * Abre en un modal para editar la experiencia profesional
    * @param item
    */
-  editExperiencia(item: any) {
+  editExperiencia(item: ExperienciaLaboral) {
     const dialogRef = this._dialog.open(ExperienciaComponent, {
       width: '750px',
-      data: <ExperienciaLaboral> item
+      data: item as ExperienciaLaboral
     });
     dialogRef.afterClosed().subscribe(res => {
       console.log(res);
@@ -328,15 +326,15 @@ export class PerfilProfesionalComponent implements OnInit {
    *
    * @param item Elimina la experiencia profesional del listado
    */
-  removeExperiencia(item:any) {
+  removeExperiencia(item:ExperienciaLaboral) {
     const dialogRef = this._dialog.open(DialogDeleteComponent, {
       width: '350px',
     });
     dialogRef.afterClosed().subscribe(res => {
       if (typeof res !== 'undefined' && res === true) {
-        this._usuariosService.deleteExperiencia(item.id).subscribe( (res: any) => {
+        this._usuariosService.deleteExperiencia(item.id).subscribe( (res: RestApi) => {
           if (res.success) {
-            this.jobs.data = this.experiencia = res.data;
+          this.jobs.data = this.experiencia = res.data as ExperienciaLaboral[];
             // this.tableExperiencia.renderRows();
             this.openSnackBar(res.message, 'snack-bar-done');
           } else {
@@ -352,9 +350,9 @@ export class PerfilProfesionalComponent implements OnInit {
    * @param item Objeto de la fila completa
    * @param newOrden movimiento a realizar [1 -1 +1 .length]
    */
-  ordenarExperiencia(item: ExperienciaLaboral, newOrden:any) {
+  ordenarExperiencia(item: ExperienciaLaboral, newOrden:string|number) {
     this.editJobs = true;
-    let iObject = this.experiencia.findIndex ( ( obj => obj. orden == item.orden ) ) ;
+    const iObject = this.experiencia.findIndex ( ( obj => obj. orden == item.orden ) ) ;
     if (newOrden == '1') {
       this.experiencia[iObject].orden = 1
       for (let i = 0; i < iObject; i++) {
@@ -386,7 +384,7 @@ export class PerfilProfesionalComponent implements OnInit {
    * @param img
    * @returns
    */
-  createUrlImagePreview(img: any) {
+  createUrlImagePreview(img: string) {
     if (typeof img == 'string') {
       if (this.isInArray(this.extImages, img.split('.').pop()!)) {
         return environment.backendApiUrl + img.replace('file.', 'filePreview.');
@@ -410,21 +408,23 @@ export class PerfilProfesionalComponent implements OnInit {
    * Funcion para seleccionar el archivo del la experiencia profesional
    * @param event
    */
-  onFotoChange(event: any) {
-    if(event.target.files.length && event.target.files.length) {
-      const file = event.target.files[0];
-      if (this.isInArray(this.extImages, file.name.split('.').pop())) {
+  onFotoChange(event: Event) {
+    const target = event.target as HTMLInputElement;
+    if(target.files?.length) {
+      const file = target.files[0];
+      const ext = file.name.split('.').pop() ?? '';
+      if (this.isInArray(this.extImages, ext)) {
         const reader = new FileReader();
         reader.readAsDataURL(file);
-        reader.onload = (e: any) => {
-          this.foto.src = e.target.result;
+        reader.onload = (e: ProgressEvent<FileReader>) => {
+          this.foto.src = e.target?.result as string;
           this.foto.onload = () => {
             if (this.foto.width > this.foto.height) {
-              let pw = (150*100)/this.foto.width;
+              const pw = (150*100)/this.foto.width;
               this.foto.width = 150;
               this.foto.height = Math.round(this.foto.height * (pw/100) as number);
             } else {
-              let ph = (150*100)/this.foto.height;
+              const ph = (150*100)/this.foto.height;
               this.foto.height = 150;
               this.foto.width = Math.round(this.foto.width * (ph/100) as number);
             }
@@ -441,20 +441,14 @@ export class PerfilProfesionalComponent implements OnInit {
     return area && area.area ? area.area : '';
   }
 
-  // private _filterArea(filtroArea : string): Aasesoria[]{
-  //   console.log('filter:', filtroArea);
-  //   const filterValue = filtroArea.toLowerCase();
-  //   return this.listAasesoria.filter(option => option.area.toLowerCase().includes(filterValue));
-  // }
-
-  activateArea(area: any) {
+  activateArea(area: Aasesoria) {
     this.listAasesoriaEnabled.push(area);
     this.listAasesoria = this.listAasesoria.filter(itemPerfil => itemPerfil.id !== area.id)
     console.log('activaArea', area);
 
   }
 
-  desactivateArea(area: any) {
+  desactivateArea(area: Aasesoria) {
     this.listAasesoria.push(area);
     this.listAasesoriaEnabled = this.listAasesoriaEnabled.filter(itemPerfil => itemPerfil.id !== area.id)
     console.log('desactivaArea', area);
@@ -466,7 +460,7 @@ export class PerfilProfesionalComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: message,

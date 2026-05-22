@@ -1,7 +1,7 @@
 export interface ErrorValidator {
   controlName: string;
   errorName: string;
-  errorValue: any;
+  errorValue: string | number;
 }
 
 export interface FieldForm {

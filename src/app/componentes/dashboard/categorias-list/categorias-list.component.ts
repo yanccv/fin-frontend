@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -10,29 +10,28 @@ import { DialogDeleteComponent } from '@componentes/common/dialog-delete/dialog-
 import { Categoria } from '@interfaces/categoria/categoria';
 import { CategoriasService } from '@servicios/categorias.service';
 import { CategoriasComponent } from '../categorias/categorias.component';
+import { RestApi } from '@interfaces/common/rest-api';
 
 @Component({
   selector: 'app-categorias-list',
   templateUrl: './categorias-list.component.html',
 })
 export class CategoriasListComponent implements OnInit {
+  private _formBuilder = inject(FormBuilder);
+  private _categoriasService = inject(CategoriasService);
+  private _snackBar = inject(MatSnackBar);
+  private _dialog = inject(MatDialog);
 
-  public searchForm!: UntypedFormGroup;
+
+  public searchForm!: FormGroup;
   displayedColumns: string[] = ['id', 'categoria', 'estatus', 'actionmd'];
   public listCategorias: Categoria[] = [];
-  public listCategoriasSource: MatTableDataSource<Categoria> = new MatTableDataSource();
+  public listCategoriasSource = new MatTableDataSource<Categoria>();
   public pageEvent!: PageEvent;
   public totalRows = 0;
   public nRows = 25;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
-
-  constructor(
-    private _formBuilder: UntypedFormBuilder,
-    private _categoriasService: CategoriasService,
-    private _snackBar: MatSnackBar,
-    private _dialog: MatDialog,
-  ) { }
 
   ngOnInit(): void {
     this._categoriasService.listall().subscribe(data => {
@@ -86,7 +85,7 @@ export class CategoriasListComponent implements OnInit {
       this.searchForm.get('page')!.setValue(event.pageIndex);
       this.searchForm.get('numRows')!.setValue(event.pageSize);
     }
-    this._categoriasService.search(this.searchForm.value).subscribe((res: any) => {
+    this._categoriasService.search(this.searchForm.value).subscribe((res: RestApi) => {
       if (res.success) {
         this.listCategorias = res.data as Categoria[];
         this.totalRows = Number(res.total);
@@ -127,7 +126,7 @@ export class CategoriasListComponent implements OnInit {
     });
   }
 
-  openSnackBar(message: string[], classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: message,

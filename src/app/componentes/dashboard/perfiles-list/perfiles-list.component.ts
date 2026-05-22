@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, inject } from '@angular/core';
 
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
@@ -13,12 +13,15 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
 import { ViewMenusComponent } from '../view-menus/view-menus.component';
 // import { TreeMenuComponent } from '../tree-menu/tree-menu.component';
-declare var bootstrap: any;
 @Component({
   selector: 'app-perfiles',
   templateUrl: './perfiles-list.component.html',
 })
 export class PerfilesListComponent implements OnInit {
+  private _perfilesService = inject(PerfilesService);
+  _dialog = inject(MatDialog);
+  private _snackBar = inject(MatSnackBar);
+
   displayedColumns: string[] = ['id', 'perfil','actionmd'];
   public perfilesInfo!: MatTableDataSource<Perfil>;
   public perfiles: Perfil[] = [];
@@ -26,11 +29,7 @@ export class PerfilesListComponent implements OnInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  constructor(
-    private _perfilesService: PerfilesService,
-    public _dialog: MatDialog,
-    private _snackBar: MatSnackBar
-  ) {
+  constructor() {
     this._perfilesService.list().subscribe( (data) => {
       this.perfiles = data.data as Perfil[];
       this.perfilesInfo = new MatTableDataSource(this.perfiles as Perfil[]) ;
@@ -45,7 +44,7 @@ export class PerfilesListComponent implements OnInit {
   addPerfil() {
     const dialogRef = this._dialog.open(PerfilesEditComponent, {
       width: '750px',
-      data: <Perfil> {}
+      data: {} as Perfil
     });
     dialogRef.afterClosed().subscribe(res => {
       if (typeof res === 'object') {
@@ -56,14 +55,14 @@ export class PerfilesListComponent implements OnInit {
     });
   }
 
-  editPerfil(row: any) {
+  editPerfil(row: Perfil) {
     const dialogRef = this._dialog.open(PerfilesEditComponent, {
       width: '750px',
-      data: <Perfil> row
+      data: row as Perfil
     });
     dialogRef.afterClosed().subscribe(res => {
       if (typeof res === 'object') {
-        let iObject = this.perfilesInfo.data.findIndex ( ( obj => obj. id == res.data.id ) ) ;
+        const iObject = this.perfilesInfo.data.findIndex ( ( obj => obj. id == res.data.id ) ) ;
         this.perfiles[iObject].perfil = res.data.perfil;
         this.perfiles[iObject].estatus = res.data.estatus;
         this.perfilesInfo.data = this.perfiles;
@@ -82,7 +81,6 @@ export class PerfilesListComponent implements OnInit {
             this.openSnackBar(res.message, 'done');
             this.perfiles = this.perfiles.filter(perfil => perfil.id !== id);
             this.perfilesInfo.data = this.perfiles;
-            // this.listPermisos = res.data.filter(permiso => typeof permiso !== 'undefined') as Permiso[];
           } else {
             this.openSnackBar(res.message, 'error');
           }
@@ -95,11 +93,11 @@ export class PerfilesListComponent implements OnInit {
     const dialogRef = this._dialog.open(ViewMenusComponent, {
       width: '750px',
       height: '650px',
-      data: <Number> id
+      data: id as number
     });
     dialogRef.afterClosed().subscribe(res => {
       if (typeof res === 'object') {
-        let iObject = this.perfilesInfo.data.findIndex ( ( obj => obj. id == res.data.id ) ) ;
+        const iObject = this.perfilesInfo.data.findIndex ( ( obj => obj. id == res.data.id ) ) ;
         this.perfiles[iObject].perfil = res.data.perfil;
         this.perfilesInfo.data = this.perfiles;
       }
@@ -110,7 +108,7 @@ export class PerfilesListComponent implements OnInit {
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-  openSnackBar(message: Array<Object>, classcss: string) {
+  openSnackBar(message: string[] | undefined, classcss: string) {
     this._snackBar.openFromComponent(SnackBarComponent, {
       duration: 5000,
       data: message,

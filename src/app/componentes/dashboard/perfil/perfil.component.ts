@@ -1,9 +1,8 @@
-import { Component, OnDestroy, OnInit, Inject, Optional} from '@angular/core';
-import { UntypedFormArray, UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
-import { AuthService } from '@servicios/auth.service';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { CustonValidator } from '@utils/custon-validators';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
-import { CustonValidator } from './../../../utils/custon-validators';
 import { calculateErrors } from 'src/app/utils/get-error-validators';
 import { Usuario } from 'src/app/interfaces/usuario/usuario';
 import { Pais } from 'src/app/interfaces/pais/pais';
@@ -24,8 +23,18 @@ import { RestApi } from '@interfaces/common/rest-api';
 
 @Component({selector: 'app-perfil', templateUrl: './perfil.component.html', styleUrls: ['./perfil.component.scss']})
 export class PerfilComponent implements OnInit, OnDestroy {
+    data = inject<Usuario | null>(MAT_DIALOG_DATA, { optional: true });
+    private formBuilder = inject(FormBuilder);
+    private _snackBar = inject(MatSnackBar);
+    private _paises = inject(PaisesService);
+    private _ciudades = inject(CiudadesService);
+    private _profesiones = inject(ProfesionesService);
+    private _usuariosService = inject(UsuariosService);
+    private _perfilesService = inject(PerfilesService);
+    _dialogRef = inject<MatDialogRef<PerfilComponent>>(MatDialogRef, { optional: true });
+
     public getInfoUser!: Usuario;
-    public perfilForm : UntypedFormGroup;
+    public perfilForm : FormGroup;
     public hide = true;
     public listPaises! : Pais[];
     public listCiudades! : Mundo;
@@ -36,13 +45,13 @@ export class PerfilComponent implements OnInit, OnDestroy {
     public filteredProfesiones! : Observable < Profesion[] >;
     public userInfo : Usuario;
     public cphone! : string;
-    public closable : boolean = false;
-    public new : boolean = false;
+    public closable  = false;
+    public new  = false;
     public perfilesEnable! : Perfil[];
     public hidePass = true;
     public hideRPass = true;
 
-    public fields : Array < Object > = [
+    public fields : object[] = [
         {   field: 'id',        alias: 'Id del Registro' },
         {   field: 'dni',       alias: 'Documento de Identidad' },
         {   field: 'clave',     alias: 'Clave' },
@@ -62,17 +71,9 @@ export class PerfilComponent implements OnInit, OnDestroy {
         {   field: 'soy',       alias: 'Quien Soy' }
     ];
 
-    constructor(
-        @Optional() @Inject(MAT_DIALOG_DATA) public data: any,
-        private formBuilder : UntypedFormBuilder,
-        private _snackBar : MatSnackBar,
-        private _paises : PaisesService,
-        private _ciudades : CiudadesService,
-        private _profesiones : ProfesionesService,
-        private _usuariosService : UsuariosService,
-        private _perfilesService: PerfilesService,
-        @Optional() public _dialogRef: MatDialogRef<PerfilComponent>
-    ) {
+    constructor() {
+        const data = this.data;
+
 
 
         if (data === null) {
@@ -84,19 +85,18 @@ export class PerfilComponent implements OnInit, OnDestroy {
 
             if (typeof data.id !== 'undefined') {
 
-                this._perfilesService.listByUser(data.id).subscribe((item: any) => {
+                this._perfilesService.listByUser(data.id).subscribe((item: RestApi) => {
                     this.listPerfiles = item.data.perfiles;
-                    Object.entries(item.data.activos).forEach(([key, value]:any) => {
-                        this.listPerfiles = this.listPerfiles.filter(itemPerfil => itemPerfil.id !== value.id)
+                    Object.entries(item.data.activos).forEach(([_key, value]: [string, unknown]) => {
+                        this.listPerfiles = this.listPerfiles.filter(itemPerfil => itemPerfil.id !== (value as Perfil).id)
                       });
                     this.perfilesEnable = item.data.activos;
                 })
             } else {
                 this.new = true;
-                this._perfilesService.list().subscribe((item: any) => {
+                this._perfilesService.list().subscribe((item: RestApi) => {
                     this.listPerfiles = item.data;
                     this.perfilesEnable = [];
-                    // this.perfilesEnable = item.data.activos;
                 })
             }
         }
@@ -125,17 +125,17 @@ export class PerfilComponent implements OnInit, OnDestroy {
             // pais: [ this.userInfo.ciudad.pais, Validators.required ],
             // ciudad: [ this.userInfo.ciudad.ciudad[0], Validators.required ],
             direccion: [ this.userInfo.direccion, [Validators.required, Validators.minLength(10)] ],
-            tfijo: [ this.userInfo.tfijo, Validators.pattern("^[0-9\-]{7,20}$") ],
-            tmovil: [ this.userInfo.tmovil, Validators.pattern("^[0-9\-]{7,20}$") ],
+            tfijo: [ this.userInfo.tfijo, Validators.pattern("^[0-9-]{7,20}$") ],
+            tmovil: [ this.userInfo.tmovil, Validators.pattern("^[0-9-]{7,20}$") ],
             // perfilesActivos: this.formBuilder.array([]),
             // Datos de Cuenta
             correo: [
                 { value: this.userInfo.correo, disabled: !this.new },
-                [ Validators.required, Validators.minLength(3), Validators.maxLength(70), Validators.pattern("^[a-z0-9!#$%&'*+\/=?^_`{|}~.-]+@[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$")]
+                [ Validators.required, Validators.minLength(3), Validators.maxLength(70), Validators.pattern("^[a-z0-9!#$%&'*+/=?^_`{|}~.-]+@[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$")]
             ],
             // Datos de Profesion
             profesion: [ this.userInfo.profesion, Validators.required ],
-            soy: [ this.userInfo.soy, [ Validators.maxLength(470), Validators.pattern("^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ \¡\!\¿\?\.\,\n\r\-]+$") ] ]
+            soy: [ this.userInfo.soy, [ Validators.maxLength(470), Validators.pattern("^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ¡!¿?.,\n\r-]+$") ] ]
         });
 
     }
@@ -143,19 +143,19 @@ export class PerfilComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this._paises.list().subscribe(({data}) => {
-            this.listPaises = <Pais[]> data;
+            this.listPaises = data as Pais[];
             console.log('cargo la data de paises');
             this.filteredPaises = this.perfilForm.get('pais')!.valueChanges.pipe(startWith(''), map(value => (typeof value === 'string' ? value : value.pais)), map(pais => (pais ? this._filterPais(pais) : this.listPaises.slice())),);
         });
 
         this._profesiones.list().subscribe(({data}) => {
-            this.listProfesiones = <Profesion[]> data;
+            this.listProfesiones = data as Profesion[];
             console.log('cargo la data de Profesiones');
             this.filteredProfesiones = this.perfilForm.get('profesion')!.valueChanges.pipe(startWith(''), map(value => (typeof value === 'string' ? value : value.profesion)), map(profesion => (profesion ? this._filterProfesiones(profesion) : this.listProfesiones.slice())),);
         });
     }
 
-    keyEnter(event : any) {
+    keyEnter(event : KeyboardEvent) {
         if (typeof this.perfilForm.get('pais')!.value === 'object') {
             if (event.keyCode === 13) {
                 console.log('reload ciudades');
@@ -182,12 +182,12 @@ export class PerfilComponent implements OnInit, OnDestroy {
         }
     }
 
-    activatePerfil(perfil: any) {
+    activatePerfil(perfil: Perfil) {
         this.perfilesEnable.push(perfil);
         this.listPerfiles = this.listPerfiles.filter(itemPerfil => itemPerfil.id !== perfil.id)
     }
 
-    desactivatePerfil(perfil:any) {
+    desactivatePerfil(perfil: Perfil) {
         this.listPerfiles.push(perfil);
         this.perfilesEnable = this.perfilesEnable.filter(itemPerfil => itemPerfil.id !== perfil.id)
 
@@ -198,8 +198,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
 
         this.perfilForm.get('ciudad')!.setValue({});
         this.cphone = '+' + pais.cphone;
-        // this.perfilForm.get('codigo').setValue(this.cphone);
-        if (typeof pais.id !== undefined) {
+        if (typeof pais.id !== 'undefined') {
             this.loadCiudades(pais.id);
         }
     }
@@ -226,7 +225,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
     private _filterCiudad(filtroCiudades : string): Ciudad[]{
         console.log('filter:', filtroCiudades);
         const filterValue = filtroCiudades.toLowerCase();
-        return this.listCiudades.ciudades.filter((option: any) => option.ciudad.toLowerCase().includes(filterValue));
+        return this.listCiudades.ciudades.filter((option: Ciudad) => option.ciudad.toLowerCase().includes(filterValue));
     }
 
     private _filterProfesiones(filtroProfesiones : string): Profesion[]{
@@ -236,35 +235,31 @@ export class PerfilComponent implements OnInit, OnDestroy {
     }
 
     updateInfo() {
-        // this.perfilForm.get('perfilesActivos').setValue(this.perfilesEnable);
-        // this.perfilForm.controls['perfilesActivos'].setValue(this.perfilesEnable);
-
         if (this.perfilForm.valid) {
             if (this.closable) {
-                const roles: UntypedFormArray = new UntypedFormArray([...this.perfilesEnable.map(item => new UntypedFormControl(item))]);
+                const roles: FormArray = new FormArray([...this.perfilesEnable.map(item => new FormControl(item))]);
                 this.perfilForm.setControl('perfilesActivos', roles);
             }
             this._usuariosService.updatePerfil(this.perfilForm.getRawValue()).subscribe((data) => {
                 if (data.success) {
                     this.openSnackBar(data.message, 'snack-bar-done');
                     if (this.closable) {
-                        let dataReturn = {
+                        const dataReturn = {
                             success: data.success,
                             data: data.data[0]
                         }
-                        this._dialogRef.close(dataReturn);
+                        this._dialogRef?.close(dataReturn);
                     }
                 } else {
                     this.openSnackBar([data.message], 'snack-bar-error');
                 }
             })
         } else {
-            let errors = calculateErrors(this.perfilForm, this.fields);
-            let message: Array < Object > = errors.map(error => error.message);
+            const errors = calculateErrors(this.perfilForm, this.fields);
+            let message = errors.map(error => error.message);
             if (message.length > 4) {
                 message = ['Hay Muchos Campos <strong>Vacios o Invalidos</strong>'];
             }
-
             this.openSnackBar(message, 'snack-bar-error');
         }
         console.log(this.perfilForm.getRawValue());
@@ -276,25 +271,25 @@ export class PerfilComponent implements OnInit, OnDestroy {
         this.perfilForm.get('id')!.setErrors(null);
 
         if (this.perfilForm.valid) {
-            const roles: UntypedFormArray = new UntypedFormArray([...this.perfilesEnable.map(item => new UntypedFormControl(item))]);
+            const roles: FormArray = new FormArray([...this.perfilesEnable.map(item => new FormControl(item))]);
             this.perfilForm.setControl('perfilesActivos', roles);
             this._usuariosService.addInDashboard(this.perfilForm.getRawValue()).subscribe((data: RestApi) => {
                 if (data.success) {
                     this.openSnackBar(['Usuario Agregado'], 'snack-bar-done');
                     if (this.closable) {
-                        let dataReturn = {
+                        const dataReturn = {
                             success: data.success,
                             data: data.data[0]
                         }
-                        this._dialogRef.close(dataReturn);
+                        this._dialogRef?.close(dataReturn);
                     }
                 } else {
                     this.openSnackBar([{"message": data.message}], 'snack-bar-error');
                 }
             })
         } else {
-            let errors = calculateErrors(this.perfilForm, this.fields);
-            let message: Array < Object > = errors.map(error => error.message);
+            const errors = calculateErrors(this.perfilForm, this.fields);
+            let message = errors.map(error => error.message);
             if (message.length > 4) {
                 message = ['Hay Muchos Campos <strong>Vacios o Invalidos</strong>'];
             }
@@ -311,14 +306,14 @@ export class PerfilComponent implements OnInit, OnDestroy {
     }
 
     close() {
-        this._dialogRef.close();
+        this._dialogRef?.close();
     }
 
     /**
    * @param message array con los mensajes que se quieren mostrar
    * @param classcss info|error
    */
-    openSnackBar(message : Array < Object >, classcss : string) {
+    openSnackBar(message : unknown[] | string, classcss : string) {
         this._snackBar.openFromComponent(SnackBarComponent, {
             duration: 5000,
             data: message,
