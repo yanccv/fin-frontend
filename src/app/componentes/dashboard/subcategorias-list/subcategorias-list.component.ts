@@ -35,7 +35,7 @@ export class SubcategoriasListComponent implements OnInit {
   public categoria!: string;
 
   ngOnInit(): void {
-    this.idcategoria = this._route.snapshot.params.idcategoria;
+    this.idcategoria = Number(this._route.snapshot.params.idcategoria);
     this.getCategoria();
     this.searchSubcategorias();
   }
