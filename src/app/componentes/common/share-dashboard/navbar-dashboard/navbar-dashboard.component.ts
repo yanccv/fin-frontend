@@ -22,10 +22,15 @@ export class NavbarComponent implements OnInit {
   private _snackBar = inject(MatSnackBar);
 
 
-  public userInfo: Usuario = JSON.parse(localStorage.getItem('userInfo')!);
+  public userInfo: Usuario;
   public listMenu: MenuParent[] = [];
-  public picturePreview = "https://image.shutterstock.com/image-vector/man-icon-vector-600w-1040084344.jpg";
+  public picturePreview = "https://image.shutterstock.com/man-icon-vector-600w-1040084344.jpg";
   constructor() {
+    try {
+      this.userInfo = JSON.parse(localStorage.getItem('userInfo')!);
+    } catch {
+      this.userInfo = null as unknown as Usuario;
+    }
     this._menuService.listByUser(this._authService.getUserId()).subscribe( (res:RestApi) => {
       if (res.success) {
         this.listMenu = res.data as MenuParent[];
@@ -34,9 +39,7 @@ export class NavbarComponent implements OnInit {
         this.openSnackBar(res.message, 'error');
       }
     });
-    console.log('valor de userinfo.foto', this.userInfo.foto);
-
-    if (typeof this.userInfo.foto !== 'undefined' && this.userInfo.foto !== null ) {
+    if (this.userInfo?.foto) {
         this.picturePreview = environment.backendApiUrl + this.userInfo.foto;
     }
   }

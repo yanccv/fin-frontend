@@ -64,7 +64,11 @@ export class AuthService {
     if (this.getLoggedUser === false) {
       this.logoutUser();
     }
-    return JSON.parse(localStorage.getItem('userInfo')!).id;
+    try {
+      return JSON.parse(localStorage.getItem('userInfo')!).id;
+    } catch {
+      return 0;
+    }
   }
 
   public get loggedInUserValue(){

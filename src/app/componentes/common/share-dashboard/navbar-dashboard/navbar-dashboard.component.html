@@ -1,16 +1,16 @@
 <mat-nav-list>
     <div class="profile-card">
         <div class="heaader">
-            <h6>{{ userInfo.nombres }}</h6>
-            <h6>{{ userInfo.apellidos }}</h6>
-            <h6>{{ userInfo.correo }}</h6>
+            <h6>{{ userInfo?.nombres ?? '' }}</h6>
+            <h6>{{ userInfo?.apellidos ?? '' }}</h6>
+            <h6>{{ userInfo?.correo ?? '' }}</h6>
         </div>
         <img [src]="picturePreview" alt="" />
     </div>
 </mat-nav-list>
 
 <mat-nav-list>
-    @for (item of listMenu; track $index; let first = $first) {
+    @for (item of listMenu ?? []; track $index; let first = $first) {
     <div>
         @if (first) {
         <mat-list-item routerLink="/dashboard/home">
@@ -27,7 +27,7 @@
             <mat-expansion-panel-header><span>{{ item.menu.caption }}</span></mat-expansion-panel-header>
             <mat-nav-list>
                 @for (child of item.children; track $index) {
-                <a mat-list-item [routerLink]="child.link"><span>{{ child.caption }}</span></a>
+                <a mat-list-item [routerLink]="child.menu.link"><span>{{ child.menu.caption }}</span></a>
                 }
             </mat-nav-list>
         </mat-expansion-panel>

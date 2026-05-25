@@ -1,0 +1,16 @@
+export const environment = {
+  production: true,
+  backendApiUrl: '/api/',
+  backendPathUtils: 'files/utils/images/',
+  platformUrl:  'http://master.finplusca.local/',
+  urlWeb: 'http://finplusca.local',
+  paypalClientId: 'AVrgz6rGGmkzODaWVMuAshQ1LtLPmyrzQwAR1N_ACJi_cYc70ksW1t0xmrSiwVsA_VT0ieyH5NcbETIu',
+  extImages: ['jpg', 'png', 'gif', 'jpeg'],
+  captcha: {
+    enable: false,
+    key: '6LdPNgwqAAAAAKAT_OgdCO2wvp-jjCoYINQCSP_M',
+  },
+  images: {
+    jobDefault: 'assets/images/perfil-profesional/job.svg'
+  }
+};
