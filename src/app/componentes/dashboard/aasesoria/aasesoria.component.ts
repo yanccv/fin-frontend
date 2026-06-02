@@ -33,12 +33,13 @@ export class AasesoriaComponent implements OnInit {
     this.aasesoriaForm = this.formBuilder.group({
       id: this.data.id,
       area: this.data.area,
-      estatus: Number(this.data.estatus)
+      estatus: this.data.estatus ?? 1
     });
   }
 
   save() {
-    this._aasesoriaService.save(this.aasesoriaForm.value, this.titleForm)
+    const payload = { ...this.aasesoriaForm.value, estatus: Number(this.aasesoriaForm.value.estatus) ? 1 : 0 };
+    this._aasesoriaService.save(payload, this.titleForm)
     .subscribe( (res) => {
       if (res.success) {
         this.openSnackBar(res.message, 'snack-bar-done');

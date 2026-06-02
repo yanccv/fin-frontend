@@ -64,10 +64,11 @@ export class ProfesionesEditComponent implements OnInit {
 
     save() {
         if (this.profesionesForm.valid) {
-            this._profesionesService.save(this.profesionesForm.value).subscribe( (res) => {
+            const payload = { ...this.profesionesForm.getRawValue(), estatus: this.profesionesForm.value.estatus ? 1 : 0 };
+            this._profesionesService.save(payload).subscribe( (res) => {
                 if (res.success === true) {
                     this.openSnackBar(res.message, 'snack-bar-done');
-                    this.profesionesForm.get('id')?.setValue(res.data.id);
+                    this.profesionesForm.get('id')?.setValue(res.data?.id);
                     this._dialogRef.close({'result': true, 'data': this.profesionesForm.value});
                 } else {
                     this.openSnackBar(res.message, 'snack-bar-error');

@@ -141,8 +141,8 @@ export class ExperienciaComponent implements OnInit {
             this._dialog.close(res.data);
           } else {
             this.infoOpen.estatus = true;
-            this.infoOpen.data = res.data;
-            this.openSnackBar(res.message, 'done');
+            this.infoOpen.data = [res.data];
+            this.openSnackBar(res.message, 'snack-bar-done');
             this.icon = '';
             this.dataFull = res.data as ExperienciaLaboral[];
             const idusuario = this.experienciaForm.get('idusuario')!.value;

@@ -68,7 +68,7 @@ export class FormacionComponent implements OnInit {
     if (this.formacionForm.valid) {
       this._usuariosService.addFormacion(this.formacionForm.value).subscribe( (data) => {
         if (data.success) {
-          this.openSnackBar(data.message, 'done');
+          this.openSnackBar(data.message, 'snack-bar-done');
           this._dialog.close(data.data);
         } else {
           this.openSnackBar(data.message, 'error');

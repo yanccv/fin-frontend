@@ -70,7 +70,7 @@ export class PerfilProfesionalComponent implements OnInit {
       this.jobs.data = this.experiencia = data.data.experiencia as ExperienciaLaboral[];
       this.sortExperiencia.sort({ disableClear: true, id: 'orden', start: 'asc'});
       this.jobs.sort = this.sortExperiencia;
-      this.listAasesoriaEnabled = data.data.area;
+      this.listAasesoriaEnabled = data.data.areas || [];
     });
     this.createForm();
     this._aasesoriaService.list().subscribe((res) => {
@@ -162,11 +162,10 @@ export class PerfilProfesionalComponent implements OnInit {
       width: '750px',
       data: { idusuario: JSON.parse(localStorage.getItem('userInfo')!).id, orden: this.formacion.length + 1, estatus: 1} as Formacion
     });
-    dialogRef.afterClosed().subscribe((res: Formacion[]) => {
-      if (typeof res !== 'undefined') {
-        this.formacion = res;
+    dialogRef.afterClosed().subscribe((res: Formacion) => {
+      if (res) {
+        this.formacion = [...this.formacion, res];
         this.estudios.data = this.formacion;
-        // this.table.renderRows();
       }
     });
   }
@@ -181,9 +180,14 @@ export class PerfilProfesionalComponent implements OnInit {
       width: '750px',
       data: item as Formacion
     });
-    dialogRef.afterClosed().subscribe(res => {
-      if (typeof res !== 'undefined') {
-        this.formacion = res;
+    dialogRef.afterClosed().subscribe((res: Formacion) => {
+      if (res) {
+        const idx = this.formacion.findIndex(f => f.id === item.id);
+        if (idx >= 0) {
+          this.formacion[idx] = res;
+        } else {
+          this.formacion = [...this.formacion, res];
+        }
         this.estudios.data = this.formacion;
       }
     });
@@ -201,9 +205,8 @@ export class PerfilProfesionalComponent implements OnInit {
       if (typeof res !== 'undefined' && res === true) {
         this._usuariosService.deleteFormacion(item.id).subscribe( (res: RestApi) => {
           if (res.success) {
-            this.estudios.data = this.formacion = res.data;
-            this.estudios.sort = this.sortFormacion;
-            this.estudios.sortData(this.formacion, this.sortFormacion);
+            this.formacion = this.formacion.filter(f => f.id !== item.id);
+            this.estudios.data = this.formacion;
             this.openSnackBar(res.message, 'snack-bar-done');
           } else {
             this.openSnackBar(res.message, 'snack-bar-error');
@@ -298,8 +301,9 @@ export class PerfilProfesionalComponent implements OnInit {
       data: { idusuario: JSON.parse(localStorage.getItem('userInfo')!).id, orden: this.experiencia.length + 1, estatus: 1} as ExperienciaLaboral
     });
     dialogRef.afterClosed().subscribe((res: ResModal) => {
-      if (res.estatus) {
-          this.jobs.data = this.experiencia = res.data as ExperienciaLaboral[];
+      if (res?.estatus && res.data?.length) {
+        this.experiencia = [...this.experiencia, ...(res.data as ExperienciaLaboral[])];
+        this.jobs.data = this.experiencia;
       }
     });
   }
@@ -313,11 +317,13 @@ export class PerfilProfesionalComponent implements OnInit {
       width: '750px',
       data: item as ExperienciaLaboral
     });
-    dialogRef.afterClosed().subscribe(res => {
-      console.log(res);
-
-      if (typeof res !== 'undefined') {
-        this.jobs.data = this.experiencia = res;
+    dialogRef.afterClosed().subscribe((res: ExperienciaLaboral) => {
+      if (res) {
+        const idx = this.experiencia.findIndex(e => e.id === item.id);
+        if (idx >= 0) {
+          this.experiencia[idx] = res;
+        }
+        this.jobs.data = this.experiencia;
       }
     });
   }
@@ -334,8 +340,8 @@ export class PerfilProfesionalComponent implements OnInit {
       if (typeof res !== 'undefined' && res === true) {
         this._usuariosService.deleteExperiencia(item.id).subscribe( (res: RestApi) => {
           if (res.success) {
-          this.jobs.data = this.experiencia = res.data as ExperienciaLaboral[];
-            // this.tableExperiencia.renderRows();
+            this.experiencia = this.experiencia.filter(e => e.id !== item.id);
+            this.jobs.data = this.experiencia;
             this.openSnackBar(res.message, 'snack-bar-done');
           } else {
             this.openSnackBar(res.message, 'snack-bar-error');

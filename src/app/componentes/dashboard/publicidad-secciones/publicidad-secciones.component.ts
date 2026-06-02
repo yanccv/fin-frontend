@@ -89,10 +89,15 @@ export class PublicidadSeccionesComponent implements OnInit {
   }
 
   save() {
-    console.log(this.seccionForm.value);
-
     if (this.seccionForm.valid) {
-        this._publicidadSeccionService.save(this.seccionForm.value, this.new).subscribe( (res) => {
+        const raw = this.seccionForm.getRawValue();
+        const payload: Record<string, unknown> = {
+            seccion: raw.seccion,
+            idpagina: typeof raw.pagina === 'object' ? raw.pagina.id : raw.pagina,
+            estatus: raw.estatus ? 1 : 0,
+        };
+        if (raw.id) payload.id = Number(raw.id);
+        this._publicidadSeccionService.save(payload, this.new).subscribe( (res) => {
             if (res.success === true) {
                 this.openSnackBar(res.message, 'snack-bar-done');
                 this.seccionForm.get('id')?.setValue(res.data.id);

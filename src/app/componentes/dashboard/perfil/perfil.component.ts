@@ -197,6 +197,12 @@ export class PerfilComponent implements OnInit, OnDestroy {
         const areas = data['areas'] as Aasesoria[];
         if (Array.isArray(areas)) {
             this.areasEnable = areas;
+        } else {
+            this._aasesoriaService.listByUser(data.id as number).subscribe((res: RestApi) => {
+                if (res.success) {
+                    this.areasEnable = res.data as Aasesoria[];
+                }
+            });
         }
     }
 
@@ -240,12 +246,16 @@ export class PerfilComponent implements OnInit, OnDestroy {
 
     activateArea(area: Aasesoria) {
         this.areasEnable.push(area);
-        this.listAreas = this.listAreas.filter(a => a.id !== area.id);
+        if (this.listAreas) {
+            this.listAreas = this.listAreas.filter(a => a.id !== area.id);
+        }
     }
 
     desactivateArea(area: Aasesoria) {
-        this.listAreas.push(area);
         this.areasEnable = this.areasEnable.filter(a => a.id !== area.id);
+        if (this.listAreas) {
+            this.listAreas.push(area);
+        }
     }
 
     reloadCiudades(pais : Pais) {
@@ -301,6 +311,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
                 tmovil: raw.tmovil,
                 tfijo: raw.tfijo,
                 direccion: raw.direccion,
+                soy: raw.soy,
                 ciudad: typeof raw.ciudad === 'object' && raw.ciudad ? raw.ciudad.ciudad : raw.ciudad,
                 idciudad: typeof raw.ciudad === 'object' && raw.ciudad ? raw.ciudad.id : undefined,
                 idprofesion: typeof raw.profesion === 'object' && raw.profesion ? raw.profesion.id : undefined,

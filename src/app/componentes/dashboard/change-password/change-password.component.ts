@@ -67,14 +67,19 @@ export class ChangePasswordComponent implements OnInit {
 
   cambiarClave() {
     if (this.changePassForm.valid) {
-      if (this,this.changePassForm.get('nclave')!.value !== this.changePassForm.get('cclave')!.value) {
+      if (this.changePassForm.get('nclave')!.value !== this.changePassForm.get('cclave')!.value) {
         this.openSnackBar(['Las Clave Nueva y Su Confirmacion no Son iguales'], 'snack-bar-error');
       } else {
-        this._usuariosService.changePass(this.changePassForm.value)
+        const payload = {
+          actual: this.changePassForm.get('clave')!.value,
+          clave: this.changePassForm.get('nclave')!.value,
+          rclave: this.changePassForm.get('cclave')!.value
+        };
+        this._usuariosService.changePass(payload)
         .subscribe(
           data => {
             if (data.success) {
-              this.openSnackBar(data.message, 'snack-bar-success');
+              this.openSnackBar(data.message, 'snack-bar-done');
               this.changePassForm.reset();
               this.changePassForm.get('correo')!.setValue(this.userInfo.correo);
             } else {
@@ -82,7 +87,8 @@ export class ChangePasswordComponent implements OnInit {
             }
           },
           error => {
-            console.log(error);
+            const msg = error.error?.message || 'Error al cambiar la clave';
+            this.openSnackBar([msg], 'snack-bar-error');
           }
         );
       }

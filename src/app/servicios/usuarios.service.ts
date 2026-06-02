@@ -26,9 +26,11 @@ export class UsuariosService {
     return this._http.put<any>(`${apiURL}`, form)
       .pipe(map(response=> {
         if (response.success) {
-          const userData = Array.isArray(response.data) ? response.data[0] : response.data;
-          localStorage.setItem('userInfo', JSON.stringify(userData));
-          this._auth.setToken(response.token, userData);
+          if (response.token) {
+            const userData = Array.isArray(response.data) ? response.data[0] : response.data;
+            localStorage.setItem('userInfo', JSON.stringify(userData));
+            this._auth.setToken(response.token, userData);
+          }
           console.log('usuariosService update',response);
         }
         return response;

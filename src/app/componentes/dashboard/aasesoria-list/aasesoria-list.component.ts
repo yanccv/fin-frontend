@@ -62,9 +62,12 @@ export class AasesoriaListComponent implements OnInit {
       data:  row as Aasesoria
     });
     dialogRef.afterClosed().subscribe(res => {
-      if (typeof res === 'object') {
-        this.aasesoriaInfo.data.findIndex ( ( obj => obj. id == res.data.id ) ) ;
-        this.aasesoriaInfo.data = res.data as Aasesoria[];
+      if (typeof res === 'object' && res.data) {
+        const idx = this.aasesoria.findIndex(o => o.id === res.data.id);
+        if (idx !== -1) {
+          this.aasesoria[idx] = res.data;
+          this.aasesoriaInfo.data = this.aasesoria;
+        }
       }
     });
   }

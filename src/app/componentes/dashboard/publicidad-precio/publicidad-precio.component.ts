@@ -122,10 +122,17 @@ export class PublicidadPrecioComponent implements OnInit {
   }
 
   save() {
-    console.log(this.priceForm.value);
-
     if (this.priceForm.valid) {
-        this._publicidadPrecioService.save(this.priceForm.value, this.new).subscribe( (res) => {
+        const raw = this.priceForm.getRawValue();
+        const payload: Record<string, unknown> = {
+            dias: Number(raw.dias),
+            monto: Number(raw.monto),
+            idpseccion: typeof raw.seccion === 'object' ? raw.seccion.id : raw.seccion,
+            idtpublicidad: typeof raw.tipo === 'object' ? raw.tipo.id : raw.tipo,
+            estatus: raw.estatus ? 1 : 0,
+        };
+        if (raw.id) payload.id = Number(raw.id);
+        this._publicidadPrecioService.save(payload, this.new).subscribe( (res) => {
             if (res.success === true) {
                 this.openSnackBar(res.message, 'snack-bar-done');
                 this.priceForm.get('id')?.setValue(res.data.id);
