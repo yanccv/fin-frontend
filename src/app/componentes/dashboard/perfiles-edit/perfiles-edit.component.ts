@@ -44,7 +44,7 @@ export class PerfilesEditComponent implements OnInit {
     this._perfilesService.save(this.perfilesForm.value, this.titleForm)
     .subscribe( (res) => {
       if (res.success) {
-        this.openSnackBar(res.message, 'done');
+        this.openSnackBar(res.message, 'snack-bar-done');
         const data = {
           type: this.titleForm,
           data: this.perfilesForm.value

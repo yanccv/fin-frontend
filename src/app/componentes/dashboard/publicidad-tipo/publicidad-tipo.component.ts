@@ -31,6 +31,7 @@ private _snackBar = inject(MatSnackBar);
 public publicidadTipoForm!: FormGroup;
     public new = true;
     public updated = false;
+    public title = 'Nuevo Tipo';
       public serviceList!: Servicio[];
       public filteredService!: Observable < Servicio[] >;
     public fields : object[] = [
@@ -47,6 +48,7 @@ public publicidadTipoForm!: FormGroup;
     this.createForm();
     if (this.data !== null) {
       this.new = false;
+      this.title = 'Editando Tipo';
       this.setValuesForm(this.data);
     }
     console.log('Tipo de Publicidad Nuevo:', this.new);

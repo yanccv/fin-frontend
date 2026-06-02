@@ -60,14 +60,28 @@ export class AuthService {
    * Obtener el id del usuario
    * @returns valor entero
    */
-  getUserId() {
+  getUserId(): number {
     if (this.getLoggedUser === false) {
       this.logoutUser();
     }
+    return this.getUserIdSafe();
+  }
+
+  private getUserIdSafe(): number {
     try {
-      return JSON.parse(localStorage.getItem('userInfo')!).id;
+      const info = localStorage.getItem('userInfo');
+      return info ? JSON.parse(info).id : 0;
     } catch {
       return 0;
+    }
+  }
+
+  getUserInfo(): Record<string, unknown> | null {
+    try {
+      const info = localStorage.getItem('userInfo');
+      return info ? JSON.parse(info) : null;
+    } catch {
+      return null;
     }
   }
 

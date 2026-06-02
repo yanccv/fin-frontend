@@ -18,7 +18,18 @@ import { UsuariosService } from '@servicios/usuarios.service';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { Perfil } from '@interfaces/perfil/perfil';
 import { PerfilesService } from '@servicios/perfiles.service';
+import { Aasesoria } from '@interfaces/aasesoria/aasesoria';
+import { AasesoriaService } from '@servicios/aasesoria.service';
 import { RestApi } from '@interfaces/common/rest-api';
+
+function getStorageUserId(): number {
+  try {
+    const info = localStorage.getItem('userInfo');
+    return info ? JSON.parse(info).id ?? 0 : 0;
+  } catch {
+    return 0;
+  }
+}
 
 
 @Component({selector: 'app-perfil', templateUrl: './perfil.component.html', styleUrls: ['./perfil.component.scss']})
@@ -31,6 +42,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
     private _profesiones = inject(ProfesionesService);
     private _usuariosService = inject(UsuariosService);
     private _perfilesService = inject(PerfilesService);
+    private _aasesoriaService = inject(AasesoriaService);
     _dialogRef = inject<MatDialogRef<PerfilComponent>>(MatDialogRef, { optional: true });
 
     public getInfoUser!: Usuario;
@@ -43,11 +55,13 @@ export class PerfilComponent implements OnInit, OnDestroy {
     public filteredPaises! : Observable < Pais[] >;;
     public filteredCiudades! : Observable < Ciudad[] >;
     public filteredProfesiones! : Observable < Profesion[] >;
-    public userInfo : Usuario;
+    public userInfo!: Usuario;
     public cphone! : string;
     public closable  = false;
     public new  = false;
     public perfilesEnable! : Perfil[];
+    public listAreas!: Aasesoria[];
+    public areasEnable!: Aasesoria[];
     public hidePass = true;
     public hideRPass = true;
 
@@ -74,70 +88,36 @@ export class PerfilComponent implements OnInit, OnDestroy {
     constructor() {
         const data = this.data;
 
-
-
-        if (data === null) {
-            this.userInfo = JSON.parse(localStorage.getItem('userInfo')!) as Usuario;
-        } else {
-            this.userInfo = data as Usuario;
-            this.closable = true;
-            console.log('data.id=', data.id);
-
-            if (typeof data.id !== 'undefined') {
-
-                this._perfilesService.listByUser(data.id).subscribe((item: RestApi) => {
-                    this.listPerfiles = item.data.perfiles;
-                    Object.entries(item.data.activos).forEach(([_key, value]: [string, unknown]) => {
-                        this.listPerfiles = this.listPerfiles.filter(itemPerfil => itemPerfil.id !== (value as Perfil).id)
-                      });
-                    this.perfilesEnable = item.data.activos;
-                })
-            } else {
-                this.new = true;
-                this._perfilesService.list().subscribe((item: RestApi) => {
-                    this.listPerfiles = item.data;
-                    this.perfilesEnable = [];
-                })
-            }
-        }
-
-
-        if (typeof this.userInfo.ciudad !== 'undefined') {
-            this.loadCiudades(this.userInfo.ciudad.pais!.id);
-            this.cphone = '+' + this.userInfo.ciudad.pais!.cphone;
-            // console.log('Informacion de la Ciudad que se va a montar en el formulario', this.userInfo.ciudad.ciudad[0]);
-        }
-
-        console.log({"Ciudad": this.userInfo.ciudad?.ciudades[0]});
-
         this.perfilForm = this.formBuilder.group({
-            // Datos Personales
-            id: [this.userInfo.id, Validators.required],
+            id: [null, Validators.required],
             clave: ['', [Validators.minLength(8), Validators.maxLength(20), Validators.pattern("^[a-zA-Z0-9_*+=&%]+$")]],
             rclave: ['', [Validators.minLength(8), Validators.maxLength(20), Validators.pattern("^[a-zA-Z0-9_*+=&%]+$")]],
-            nombres: [this.userInfo.nombres, [Validators.required, Validators.minLength(3), Validators.maxLength(20), CustonValidator.isName] ],
-            apellidos: [this.userInfo.apellidos, [Validators.required, Validators.minLength(3), Validators.maxLength(20), CustonValidator.isName]],
-            dni: [ { value: this.userInfo.dni, disabled: !this.new}, [Validators.required, Validators.pattern("^[a-zA-Z0-9]{7,20}$")]],
-            pais: [ (typeof this.userInfo.ciudad !== 'undefined' ? this.userInfo.ciudad.pais : ''), Validators.required ],
-            // Comentado para liberar error
-            ciudad: [ (typeof this.userInfo.ciudad !== 'undefined' ? this.userInfo.ciudad.ciudades[0] : ''), Validators.required ],
-            // ciudad: [ (typeof this.userInfo.ciudad !== 'undefined' ? '' : ''), Validators.required ],
-            // pais: [ this.userInfo.ciudad.pais, Validators.required ],
-            // ciudad: [ this.userInfo.ciudad.ciudad[0], Validators.required ],
-            direccion: [ this.userInfo.direccion, [Validators.required, Validators.minLength(10)] ],
-            tfijo: [ this.userInfo.tfijo, Validators.pattern("^[0-9-]{7,20}$") ],
-            tmovil: [ this.userInfo.tmovil, Validators.pattern("^[0-9-]{7,20}$") ],
-            // perfilesActivos: this.formBuilder.array([]),
-            // Datos de Cuenta
-            correo: [
-                { value: this.userInfo.correo, disabled: !this.new },
-                [ Validators.required, Validators.minLength(3), Validators.maxLength(70), Validators.pattern("^[a-z0-9!#$%&'*+/=?^_`{|}~.-]+@[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$")]
-            ],
-            // Datos de Profesion
-            profesion: [ this.userInfo.profesion, Validators.required ],
-            soy: [ this.userInfo.soy, [ Validators.maxLength(470), Validators.pattern("^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ¡!¿?.,\n\r-]+$") ] ]
+            nombres: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(20), CustonValidator.isName]],
+            apellidos: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(20), CustonValidator.isName]],
+            dni: [{ value: '', disabled: true }, [Validators.required, Validators.pattern("^[a-zA-Z0-9]{7,20}$")]],
+            pais: ['', Validators.required],
+            ciudad: ['', Validators.required],
+            direccion: ['', [Validators.required, Validators.minLength(10)]],
+            tfijo: ['', Validators.pattern("^[0-9-]{7,20}$")],
+            tmovil: ['', Validators.pattern("^[0-9-]{7,20}$")],
+            correo: [{ value: '', disabled: true }, [Validators.required, Validators.minLength(3), Validators.maxLength(70), Validators.pattern("^[a-z0-9!#$%&'*+/=?^_`{|}~.-]+@[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*$")]],
+            profesion: ['', Validators.required],
+            soy: ['', [Validators.maxLength(470), Validators.pattern("^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ¡!¿?.,\n\r-]+$")]],
         });
 
+        if (data === null) {
+            const userId = getStorageUserId();
+            if (userId) {
+                this._usuariosService.searchPerfilProfesional(userId).subscribe((res: RestApi) => {
+                    if (res.success) {
+                        this.populateForm(res.data);
+                    }
+                });
+            }
+        } else {
+            this.closable = true;
+            this.populateForm(data as unknown as Record<string, unknown>);
+        }
     }
 
 
@@ -153,6 +133,71 @@ export class PerfilComponent implements OnInit, OnDestroy {
             console.log('cargo la data de Profesiones');
             this.filteredProfesiones = this.perfilForm.get('profesion')!.valueChanges.pipe(startWith(''), map(value => (typeof value === 'string' ? value : value.profesion)), map(profesion => (profesion ? this._filterProfesiones(profesion) : this.listProfesiones.slice())),);
         });
+    }
+
+    private populateForm(data: Record<string, unknown>): void {
+        this.userInfo = data as unknown as Usuario;
+        this.new = !data.id;
+
+        const ciudadRaw = data.ciudad as Record<string, unknown> | undefined;
+        const ciudadPais = ciudadRaw?.pais as Record<string, unknown> | undefined;
+        const ciudadList = Array.isArray(ciudadRaw?.ciudades) ? ciudadRaw.ciudades as Ciudad[] : [];
+        const profesionObj = data.profesion as Record<string, unknown> | undefined;
+
+        this.perfilForm.patchValue({
+            id: data.id,
+            nombres: data.nombres,
+            apellidos: data.apellidos,
+            dni: data.dni,
+            correo: data.correo,
+            tmovil: data.tmovil,
+            tfijo: data.tfijo,
+            direccion: data.direccion,
+            pais: ciudadPais ?? '',
+            ciudad: ciudadList.length ? ciudadList[0] : '',
+            profesion: profesionObj ?? '',
+            soy: data.soy,
+        });
+
+        if (this.new) {
+            this.perfilForm.get('dni')?.enable();
+            this.perfilForm.get('correo')?.enable();
+        }
+
+        if (ciudadPais) {
+            this.loadCiudades(ciudadPais.id as number);
+            this.cphone = '+' + (ciudadPais.cphone ?? '');
+        }
+
+        this.loadPerfilesData(data.id as number);
+        this.loadAreasData(data);
+    }
+
+    private loadPerfilesData(userId: number): void {
+        this._perfilesService.listByUser(userId).subscribe((item: RestApi) => {
+            if (item.success) {
+                this.listPerfiles = item.data.perfiles;
+                const activos = item.data.activos as Perfil[];
+                if (Array.isArray(activos)) {
+                    activos.forEach((perfil: Perfil) => {
+                        this.listPerfiles = this.listPerfiles.filter(p => p.id !== perfil.id);
+                    });
+                    this.perfilesEnable = activos;
+                }
+            }
+        });
+    }
+
+    private loadAreasData(data: Record<string, unknown>): void {
+        this._aasesoriaService.listAvailable(data.id as number).subscribe((res: RestApi) => {
+            if (res.success) {
+                this.listAreas = res.data as Aasesoria[];
+            }
+        });
+        const areas = data['areas'] as Aasesoria[];
+        if (Array.isArray(areas)) {
+            this.areasEnable = areas;
+        }
     }
 
     keyEnter(event : KeyboardEvent) {
@@ -191,6 +236,16 @@ export class PerfilComponent implements OnInit, OnDestroy {
         this.listPerfiles.push(perfil);
         this.perfilesEnable = this.perfilesEnable.filter(itemPerfil => itemPerfil.id !== perfil.id)
 
+    }
+
+    activateArea(area: Aasesoria) {
+        this.areasEnable.push(area);
+        this.listAreas = this.listAreas.filter(a => a.id !== area.id);
+    }
+
+    desactivateArea(area: Aasesoria) {
+        this.listAreas.push(area);
+        this.areasEnable = this.areasEnable.filter(a => a.id !== area.id);
     }
 
     reloadCiudades(pais : Pais) {
@@ -236,11 +291,31 @@ export class PerfilComponent implements OnInit, OnDestroy {
 
     updateInfo() {
         if (this.perfilForm.valid) {
+            const raw = this.perfilForm.getRawValue();
+            const payload: Record<string, unknown> = {
+                id: raw.id,
+                nombres: raw.nombres,
+                apellidos: raw.apellidos,
+                dni: raw.dni,
+                correo: raw.correo,
+                tmovil: raw.tmovil,
+                tfijo: raw.tfijo,
+                direccion: raw.direccion,
+                ciudad: typeof raw.ciudad === 'object' && raw.ciudad ? raw.ciudad.ciudad : raw.ciudad,
+                idciudad: typeof raw.ciudad === 'object' && raw.ciudad ? raw.ciudad.id : undefined,
+                idprofesion: typeof raw.profesion === 'object' && raw.profesion ? raw.profesion.id : undefined,
+                clave: raw.clave,
+                rclave: raw.rclave,
+            };
             if (this.closable) {
                 const roles: FormArray = new FormArray([...this.perfilesEnable.map(item => new FormControl(item))]);
                 this.perfilForm.setControl('perfilesActivos', roles);
+                payload.perfilesActivos = this.perfilesEnable.map(p => ({ id: p.id }));
             }
-            this._usuariosService.updatePerfil(this.perfilForm.getRawValue()).subscribe((data) => {
+            if (this.areasEnable) {
+                payload.areas = this.areasEnable.map(a => ({ id: a.id }));
+            }
+            this._usuariosService.updatePerfil(payload).subscribe((data) => {
                 if (data.success) {
                     this.openSnackBar(data.message, 'snack-bar-done');
                     if (this.closable) {

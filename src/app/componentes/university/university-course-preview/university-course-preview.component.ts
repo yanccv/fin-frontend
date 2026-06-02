@@ -19,9 +19,14 @@ export class UniversityCoursePreviewCardsComponent implements OnInit {
 
   @Input({ required: true }) items!: PublishSession[];
   public moneda = 'USD';
+  public defaultImage = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200" fill="#e0e0e0"/><text x="150" y="100" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="14" fill="#999">Sin imagen disponible</text></svg>');
 
   ngOnInit(): void {
     console.log('sesion in', this.items);
+  }
+
+  onImgError(event: Event): void {
+    (event.target as HTMLImageElement).src = this.defaultImage;
   }
 
   openDetails(idSession: number): void {

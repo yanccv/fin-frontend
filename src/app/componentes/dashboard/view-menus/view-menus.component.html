@@ -6,16 +6,19 @@
       <div class="row p-0 m-0">
           <div class="col-md-12 p-0 m-0">
               <div class="form-group p-0">
-                  <mat-form-field>
-                      <mat-label>Menu o SubMenu</mat-label>
-                      <mat-select id="caption" name="caption" formControlName="caption">
-                        @for (itemMenu of listMenu; track $index) {
-                        <mat-option [value]="itemMenu.caption" (click)="createPermissions(itemMenu, null)">
-                          {{itemMenu | showMenuInSelect}}
-                        </mat-option>
-                        }
-                      </mat-select>
-                    </mat-form-field>
+                <div class="form-control-admin">
+                  <label for="menuSelect">Menu o SubMenu</label>
+                  <input type="text" matInput class="form-control" id="menuSelect"
+                         [matAutocomplete]="autoMenu" [formControl]="menuInputControl">
+                  <mat-autocomplete #autoMenu="matAutocomplete" [displayWith]="displayFn"
+                                    (optionSelected)="onMenuSelected($event)">
+                    @for (itemMenu of filteredMenus | async; track $index) {
+                    <mat-option [value]="itemMenu">
+                      {{itemMenu | showMenuInSelect}}
+                    </mat-option>
+                    }
+                  </mat-autocomplete>
+                </div>
               </div>
           </div>
       </div>

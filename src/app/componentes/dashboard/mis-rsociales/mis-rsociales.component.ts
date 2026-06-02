@@ -30,21 +30,13 @@ export class MisRsocialesComponent implements OnInit {
         this._rss.listRssByUser().subscribe((res) => {
             if (res.success) {
               this.listRSS = res.data as URSocial[];
-              Object.values(this.listRSS).forEach(valrs => {
-                  if (Object.values(valrs.url).length == 0) {
-                      valrs.url = {
-                          idrsocial: 0,
-                          idusuario: this._authService.getUserId(),
-                          url: '',
-                          estatus: 1
-                      };
-                  }
+              this.listRSS.forEach(valrs => {
                   const itemRSS = this.formBuilder.group({
                       id: valrs.id,
                       nombre: valrs.nombre,
                       icon: valrs.icon,
                       Url: this.formBuilder.array(
-                          [this.createUrlRs(valrs.url)]
+                          [this.createUrlRs(valrs.id, valrs.url ?? '')]
                       )
                   });
                   this.rssList.push(itemRSS);
@@ -55,14 +47,14 @@ export class MisRsocialesComponent implements OnInit {
         });
     }
 
-    createUrlRs(url : URSocial['url']) {
+    createUrlRs(idrsocial: number, urlString: string) {
         return this.formBuilder.group({
-            idrsocial: url.idrsocial,
-            idusuario: url.idusuario,
+            idrsocial: idrsocial,
+            idusuario: this._authService.getUserId(),
             url: [
-                url.url, Validators.pattern('(https?://)([\\da-z.-]+)\\.([a-z.]{2,6})[/\\wáéíóúÁÉÍÓÚñÑ .-]*/?')
+                urlString, Validators.pattern('(https?://)([\\da-z.-]+)\\.([a-z.]{2,6})[/\\wáéíóúÁÉÍÓÚñÑ .-]*/?')
             ],
-            estatus: url.estatus
+            estatus: 1
         });
     }
 

@@ -65,7 +65,14 @@ export class FinContactComponent implements OnInit {
         if (this.contactForm.valid) {
             this.buttonSend = 'Enviando';
             this.sending = true;
-            this.contactService.sendMail(this.contactForm.value).subscribe( (res) => {
+            const data = {
+                nombres: this.contactForm.value.nombre,
+                correo: this.contactForm.value.correo,
+                telefono: this.contactForm.value.phone,
+                mensaje: this.contactForm.value.mensaje,
+                captcha: this.contactForm.value.recaptchaReactive,
+            };
+            this.contactService.sendMail(data).subscribe( (res) => {
                 if (res.success === true) {
                   this.openSnackBar(res.message, 'snack-bar-done');
                   this.contactForm.reset();

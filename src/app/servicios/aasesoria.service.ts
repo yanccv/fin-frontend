@@ -19,6 +19,11 @@ export class AasesoriaService {
       return this._http.get<RestApi>(apiURL).pipe(catchError(handleError));
   }
 
+  listAvailable(userId: number): Observable < RestApi > {
+    const apiURL = `${environment.backendApiUrl}${this.url}available/${userId}`;
+    return this._http.get<RestApi>(apiURL).pipe(catchError(handleError));
+  }
+
   list(): Observable < RestApi > {
 
       const apiURL = `${environment.backendApiUrl}${this.url}list`;

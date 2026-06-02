@@ -30,7 +30,7 @@ export class MenuListComponent implements OnInit {
       this.menuInfo.paginator = this.paginator;
       this.menuInfo.sort = this.sort;
 
-      this.menuParents = data.data.filter( (menu: Menu) => Number(menu.ordensm) === 0) as Menu[];
+      this.menuParents = data.data.filter( (menu: Menu) => menu.idpadre == null && (Number(menu.ordensm) === 0 || menu.ordensm == null)) as Menu[];
       console.log(this.menuParents);
 
     })
@@ -72,28 +72,31 @@ export class MenuListComponent implements OnInit {
   move(item: Menu, type: string) {
     this._serviceMenu.move(item.id, type).subscribe( (res) => {
       if (res.success) {
-        if (res.data.length > 0) {
-          this.menuInfo.data =  res.data
+        if (Array.isArray(res.data) && res.data.length > 0) {
+          this.menuInfo.data = res.data;
         }
       }
-      console.log('respuesta de move desde el servicio menu > move');
     })
   }
 
+  isParent(row: Menu): boolean {
+    return row.idpadre == null && (Number(row.ordensm) === 0 || row.ordensm == null);
+  }
+
   showMenu(row: Menu): string {
-    return (Number(row.ordensm) !== 0) ? '' : row.caption;
+    return this.isParent(row) ? row.caption : '';
   }
 
   showOrdenMenu(row: Menu): number | string {
-    return (Number(row.ordensm) === 0) ? row.ordenm : '-';
+    return this.isParent(row) ? row.ordenm : '-';
   }
 
   showSubMenu(row: Menu): string {
-    return (Number(row.ordensm) === 0) ? '' : row.caption;
+    return this.isParent(row) ? '' : row.caption;
   }
 
   showOrdenSubMenu(row: Menu): number | string {
-    return (Number(row.ordensm) === 0) ? '-' : row.ordensm;
+    return this.isParent(row) ? '-' : row.ordensm;
   }
 
 }

@@ -1,7 +1,7 @@
 <form action="" class="contact-form" ngSubmit="save()" [formGroup]="pricesForm">
     <div mat-dialog-title>
         <h2 class="dialog-preview-course">
-            {{ data['session'].name }} ({{ data['category'].name }})
+            {{ data['session'].name }} ({{ data['category']?.name }})
         </h2>
     </div>
     <div mat-dialog-content formArrayName="Cursos">

@@ -37,7 +37,11 @@ export class FinSubscribeComponent implements OnInit {
 
     save() {
         if (this.subscribeForm.valid) {
-            this.suscripcionesService.registerMail(this.subscribeForm.value).subscribe( (res) => {
+            const data = {
+                correo: this.subscribeForm.value.correo,
+                captcha: this.subscribeForm.value.recaptchaReactive,
+            };
+            this.suscripcionesService.registerMail(data).subscribe( (res) => {
                 if (res.success !== true) {
                   this.openSnackBar(res.message, 'snack-bar-error');
                 } else {

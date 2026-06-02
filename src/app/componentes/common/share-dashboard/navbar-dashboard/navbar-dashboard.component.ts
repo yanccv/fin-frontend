@@ -24,12 +24,15 @@ export class NavbarComponent implements OnInit {
 
   public userInfo: Usuario;
   public listMenu: MenuParent[] = [];
-  public picturePreview = "https://image.shutterstock.com/man-icon-vector-600w-1040084344.jpg";
+  public picturePreview: string = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 24 24' fill='%23999'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E`;
   constructor() {
     try {
       this.userInfo = JSON.parse(localStorage.getItem('userInfo')!);
     } catch {
       this.userInfo = null as unknown as Usuario;
+    }
+    if (this.userInfo?.foto) {
+      this.picturePreview = `${environment.backendApiUrl}${this.userInfo.foto}`;
     }
     this._menuService.listByUser(this._authService.getUserId()).subscribe( (res:RestApi) => {
       if (res.success) {
@@ -39,9 +42,6 @@ export class NavbarComponent implements OnInit {
         this.openSnackBar(res.message, 'error');
       }
     });
-    if (this.userInfo?.foto) {
-        this.picturePreview = environment.backendApiUrl + this.userInfo.foto;
-    }
   }
 
   ngOnInit(): void {

@@ -82,9 +82,9 @@ export class PublicidadComponent implements OnInit {
   constructor() {
     const data = this.data;
 
-    console.log({dialogRef: this.dialogRef, typeofDialogRef: typeof this.dialogRef});
-
-    console.log({data:data});
+    if (this.dialogRef) {
+      this.dialog = true;
+    }
 
   }
 
@@ -289,6 +289,28 @@ export class PublicidadComponent implements OnInit {
       return;
     }
 
+    const allowedExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'mp4', 'mov', 'avi', 'wmv'];
+    const allowedMimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml', 'video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/x-ms-wmv'];
+
+    const getExt = (name: string): string => {
+      const idx = name.lastIndexOf('.');
+      return idx < 0 ? '' : name.slice(idx + 1).toLowerCase();
+    };
+
+    for (const file of files) {
+      const ext = getExt(file.name);
+      if (!allowedExts.includes(ext) || !allowedMimes.includes(file.type)) {
+        errorMessages.push(`Formato de archivo no válido: <strong>${file.name}</strong> (permite: jpg, jpeg, png, gif, webp, svg, mp4, mov, avi, wmv)`);
+      }
+    }
+    if (errorMessages.length > 0) {
+      this.selectedFiles = [];
+      this.previews = [];
+      target.value = '';
+      this.openSnackBar(errorMessages, 'snack-bar-error');
+      return;
+    }
+
     // maxfiles validation
     if (files.length > this.selectedPrice.maxfiles) {
       errorMessages.push(`No puede seleccionar más de ${this.selectedPrice.maxfiles} archivos.`);
@@ -365,7 +387,6 @@ export class PublicidadComponent implements OnInit {
       reader.onload = (e: ProgressEvent<FileReader>) => {
         this.previews.push(e.target?.result as string);
         console.log({preview: this.previews});
-
       };
       reader.readAsDataURL(file);
     }
@@ -377,12 +398,10 @@ export class PublicidadComponent implements OnInit {
 
   loadImages() {
     if (this.data?.imagen && this.data.imagen.length > 0) {
-          this.previews = this.data.imagen
-      .split(',')
-      .map(url => environment.backendApiUrl + url.trim())
-      .filter(url => url.length > 0);
-
-    console.log(this.previews);
+      this.previews = this.data.imagen
+        .split(',')
+        .map(url => environment.backendApiUrl + url.trim())
+        .filter(url => url.length > 0);
     }
   }
 
@@ -412,15 +431,22 @@ export class PublicidadComponent implements OnInit {
         if (res.success) {
           this.isSaved = true;
           const publicidadId = res.data.id;
+          const msgs: string[] = [];
+          if (typeof res.message === 'string') {
+            msgs.push(res.message);
+          }
           if (this.selectedFiles.length > 0) {
             this._publicidadService.uploadFiles(publicidadId, this.selectedFiles).subscribe(
               (uploadRes) => {
-                this.openSnackBar([...(res.message ?? []), ...(uploadRes.message ?? [])], 'snack-bar-done');
+                if (typeof uploadRes.message === 'string') {
+                  msgs.push(uploadRes.message);
+                }
+                this.openSnackBar(msgs, 'snack-bar-done');
                 res.data.imagen = uploadRes.data.imagen;
               }
             );
           } else {
-            this.openSnackBar(res.message, 'snack-bar-done');
+            this.openSnackBar(msgs, 'snack-bar-done');
             console.log({uploadRetorno: { ...res }});
           }
 

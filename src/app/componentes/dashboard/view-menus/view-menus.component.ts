@@ -1,13 +1,17 @@
 import { Component, OnInit, ViewChild, inject } from '@angular/core';
 
-import {  AbstractControl, FormArray, FormBuilder, FormControl, FormGroup} from '@angular/forms';
+import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
+
+import { Observable } from 'rxjs';
+import { map, startWith } from 'rxjs/operators';
 
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
 import { PerfilesService } from '@servicios/perfiles.service';
@@ -75,7 +79,30 @@ export class ViewMenusComponent implements OnInit {
     });
   }
 
+  menuInputControl = new FormControl<string | Menu>('');
+
+  filteredMenus!: Observable<Menu[]>;
+
   ngOnInit(): void {
+    this.filteredMenus = this.menuInputControl.valueChanges.pipe(
+      startWith(''),
+      map(value => this._filterMenus(value))
+    );
+  }
+
+  private _filterMenus(value: string | Menu | null): Menu[] {
+    if (!this.listMenu) return [];
+    const filterValue = typeof value === 'string' ? value.toLowerCase() : value?.caption?.toLowerCase() || '';
+    return this.listMenu.filter(menu => menu.caption.toLowerCase().includes(filterValue));
+  }
+
+  displayFn(menu: Menu | null): string {
+    return menu ? menu.caption : '';
+  }
+
+  onMenuSelected(event: MatAutocompleteSelectedEvent): void {
+    const menu = event.option.value as Menu;
+    this.createPermissions(menu, null);
   }
 
   get permissions() {
@@ -170,6 +197,7 @@ export class ViewMenusComponent implements OnInit {
   resetForm() {
     (this.menuForm.controls['permisosp'] as FormArray).clear();
     this.menuForm.reset();
+    this.menuInputControl.reset();
     this.newMenu = 1;
   }
 
@@ -179,8 +207,11 @@ export class ViewMenusComponent implements OnInit {
     this.menuForm.get('id')!.setValue(row.id);
     this.menuForm.get('idmenu')!.setValue(row.idmenu);
     this.menuForm.get('caption')!.setValue(row.caption);
-    const menu = this.listMenu.filter(item => item.id === row.idmenu);
-    this.createPermissions(menu[0], row);
+    const menu = this.listMenu.find(item => item.id === row.idmenu);
+    if (menu) {
+      this.menuInputControl.setValue(menu);
+      this.createPermissions(menu, row);
+    }
   }
 
   updateMenu() {

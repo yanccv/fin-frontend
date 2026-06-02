@@ -85,7 +85,7 @@ export class PublicidadListComponent implements OnInit {
     }
 
     editSeccion(row: Publicidad) {
-      const tp = row.idppublicidad.descripcion.includes('Clasificado') ? 'Clasificado' : 'Banner';
+      const tp = row.idppublicidad?.descripcion?.includes('Clasificado') ? 'Clasificado' : 'Banner';
       const dialogRef = this._dialog.open(PublicidadComponent, {
         data: {... row, typePublicity: tp},
         width: '490px',

@@ -2,13 +2,11 @@
 <h4>Mis Redes Sociales</h4>
 <form action="" class="contact-form" ngSubmit="save()" [formGroup]="rsocialesForm">
     <div mat-dialog-content formArrayName="rss">
-      <div class="row itemcourse" formArrayName="rss">
+      <div class="row itemcourse">
         @for (rss of rssList.controls; track $index; let i = $index) {
-        <div [formGroupName]="i">
+        <div [formGroupName]="i" class="row align-items-center mb-2">
           <div class="col-md-4">
-              <div class="form-control-admin">
-                <h6><i class="{{rss.value.icon}} fa-lg icon" aria-hidden="true"></i>{{rss.value.nombre}}</h6>
-              </div>
+            <h6 class="mb-0"><i class="{{rss.value.icon}} fa-lg icon me-2" aria-hidden="true"></i>{{rss.value.nombre}}</h6>
           </div>
           <div class="col-md-8" formArrayName="Url">
             @for (rs of rssUrlList(rss).controls; track $index; let j = $index) {

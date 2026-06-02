@@ -11,10 +11,5 @@ export interface URSocial {
     nombre: string;
     estatus: number;
     icon: string;
-    url: {
-        idrsocial: number;
-        idusuario: number;
-        url: string;
-        estatus: number;
-    }
+    url: string;
 }

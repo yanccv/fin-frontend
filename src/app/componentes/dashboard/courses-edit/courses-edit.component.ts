@@ -39,19 +39,18 @@ export class CoursesEditComponent implements OnInit {
 
 
   ngOnInit(): void {
+    const session = this.data['session'] || this.data;
+    const courses = (this.data['courses'] || []) as any[];
     this.pricesForm = this.formBuilder.group({
-      idSession: this.data['session'].id,
-      sessionName: this.data['session'].name,
+      idSession: session['id'],
+      sessionName: session['name'],
       Cursos: this.formBuilder.array([])
     });
-    this.loadCourses();
-    console.log(this.pricesForm.controls['Cursos']);
-
-    // pricesForm.controls['cursos'].controls
+    this.loadCourses(courses);
   }
 
-  loadCourses() {
-    Object.values(this.data['courses']).forEach(val => {
+  loadCourses(courses: any[]) {
+    courses.forEach(val => {
       this.cursosList.push(
         this.formBuilder.group({
           id: val['id'],

@@ -4,6 +4,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { SnackBarComponent } from '@componentes/common/snack-bar/snack-bar.component';
 import { Agenda, Day } from '@interfaces/agenda/agenda';
 import { AgendaService } from '@servicios/agenda.service';
+import { AuthService } from '@servicios/auth.service';
 import { RestApi } from '@interfaces/common/rest-api';
 
 @Component({selector: 'app-agenda', templateUrl: './agenda.component.html', styleUrls: ['./agenda.component.scss']})
@@ -11,6 +12,7 @@ export class AgendaComponent implements OnInit {
     private formBuilder = inject(FormBuilder);
     private _snackBar = inject(MatSnackBar);
     private _agendaService = inject(AgendaService);
+    private _authService = inject(AuthService);
  // @Pipe({name: 'MultiColByRowsPipe'})
     public agendaForm! : FormGroup;
     public agendas! : Agenda;
@@ -18,7 +20,8 @@ export class AgendaComponent implements OnInit {
 
     ngOnInit(): void {
         this.createForm();
-        this._agendaService.listActiva(JSON.parse(localStorage.getItem('userInfo')!).id).subscribe((data : RestApi) => {
+        const userId = this._authService.getUserId() || null;
+        this._agendaService.listActiva(userId).subscribe((data : RestApi) => {
             if (data.success) { // this.agendas = data.data as Agenda;
                 const hoy = data.hoy!;
                 const mounth = Number(hoy.substr(5, 2)) - 1;
@@ -66,7 +69,7 @@ export class AgendaComponent implements OnInit {
                 })
             }
         });
-        this._agendaService.add(formulario, JSON.parse(localStorage.getItem('userInfo')!).id).subscribe((res) => {
+        this._agendaService.add(formulario, this._authService.getUserId()).subscribe((res) => {
             if (res.success) {
               this.openSnackBar(res.message, 'snack-bar-done');
             } else {
@@ -75,16 +78,16 @@ export class AgendaComponent implements OnInit {
         })
     }
 
-    createAgenda(fechas: Day[], days = 5) {
-        if (typeof this.today !== 'undefined') {
-          for (let i = 1; i <= days; i++) {
-              const currentDate = this.getDateDay(i);
-              const fechaForm = this.formBuilder.group({
-                  fecha: currentDate,
-                  horas: this.getHoursInDate(fechas, currentDate!)
-              });
-              this.fechasArray.push(fechaForm);
-          }
+    createAgenda(fechas: Day[] | null, days = 5) {
+        if (typeof this.today === 'undefined') return;
+        const agenda = fechas ?? [];
+        for (let i = 1; i <= days; i++) {
+            const currentDate = this.getDateDay(i);
+            const fechaForm = this.formBuilder.group({
+                fecha: currentDate,
+                horas: this.getHoursInDate(agenda, currentDate!)
+            });
+            this.fechasArray.push(fechaForm);
         }
     }
 
@@ -109,7 +112,7 @@ export class AgendaComponent implements OnInit {
         let checked = true;
         if (fechas.length > 0) {
             const fechaFound = fechas.filter((obj: Day) => {
-                return String(obj.fecha) === formattedDate;
+                return String(obj.fecha).substring(0, 10) === formattedDate;
             });
             if (fechaFound.length > 0) {
                 hoursInDateDefined.push(fechaFound[0].horas);

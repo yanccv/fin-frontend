@@ -26,9 +26,9 @@ export class UsuariosService {
     return this._http.put<any>(`${apiURL}`, form)
       .pipe(map(response=> {
         if (response.success) {
-          localStorage.setItem('token', response.token);
-          localStorage.setItem('userInfo', JSON.stringify(response.data[0]));
-          this._auth.setToken(response.token, response.data[0]);
+          const userData = Array.isArray(response.data) ? response.data[0] : response.data;
+          localStorage.setItem('userInfo', JSON.stringify(userData));
+          this._auth.setToken(response.token, userData);
           console.log('usuariosService update',response);
         }
         return response;
@@ -78,8 +78,8 @@ export class UsuariosService {
     return this._http.post<any>(`${apiURL}`, form)
     .pipe(map(response=> {
       if (response.success) {
-        localStorage.setItem('token', response.token);
-        localStorage.setItem('userInfo', JSON.stringify(response.data[0]));
+        const userData = Array.isArray(response.data) ? response.data[0] : response.data;
+        localStorage.setItem('userInfo', JSON.stringify(userData));
       }
       return response;
     }));

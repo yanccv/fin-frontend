@@ -1,15 +1,11 @@
 
 
 export interface Menu extends MenuView {
-    // id: number;
-    // caption: string;
     link?: string;
     target?: string;
     permisos: string;
-    // padre?: Menu;
-    // ordenm: number;
-    // ordensm: number;
     estatus: number;
+    idpadre?: number | null;
     parents?: Menu[];
 }
 

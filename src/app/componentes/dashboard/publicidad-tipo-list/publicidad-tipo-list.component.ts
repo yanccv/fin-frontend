@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, OnInit, ViewChild, inject, AfterViewInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
@@ -16,7 +16,7 @@ import { PublicidadTipoComponent } from '../publicidad-tipo/publicidad-tipo.comp
   selector: 'app-publicidad-tipo-list',
   templateUrl: './publicidad-tipo-list.component.html'
 })
-export class PublicidadTipoListComponent implements OnInit {
+export class PublicidadTipoListComponent implements OnInit, AfterViewInit {
   private _formBuilder = inject(FormBuilder);
   private _publicidadTipoService = inject(PublicidadTipoService);
   private _snackBar = inject(MatSnackBar);
@@ -30,20 +30,29 @@ export class PublicidadTipoListComponent implements OnInit {
   public pageEvent!: PageEvent;
   public totalRows!: number;
   public nRows = 25;
-  @ViewChild(MatPaginator) paginator: MatPaginator = {} as MatPaginator;
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
   constructor() {
-    this._publicidadTipoService.listall().subscribe( (data) => {
-          this.listPublicidadTipo = data.data as PublicidadTipo[];
-          this.listPublicidadTipoSource = new MatTableDataSource(this.listPublicidadTipo as PublicidadTipo[]) ;
-          this.listPublicidadTipoSource.paginator = this.paginator;
-          this.listPublicidadTipoSource.sort = this.sort;
-        })
-        this.createForm();
+    this.createForm();
   }
 
   ngOnInit(): void {
+    this._publicidadTipoService.listall().subscribe( (data) => {
+          this.listPublicidadTipo = data.data as PublicidadTipo[];
+          this.listPublicidadTipoSource = new MatTableDataSource(this.listPublicidadTipo as PublicidadTipo[]) ;
+          if (this.paginator) {
+            this.listPublicidadTipoSource.paginator = this.paginator;
+          }
+          if (this.sort) {
+            this.listPublicidadTipoSource.sort = this.sort;
+          }
+        })
+  }
+
+  ngAfterViewInit(): void {
+    this.listPublicidadTipoSource.paginator = this.paginator;
+    this.listPublicidadTipoSource.sort = this.sort;
   }
 
   addTypePublicity() {

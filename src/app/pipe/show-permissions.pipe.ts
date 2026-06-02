@@ -6,8 +6,15 @@ import { Permit } from '@interfaces/permiso/permiso';
 })
 export class ShowPermissionsPipe implements PipeTransform {
 
-  transform(value: string): Permit[] {
-    const parsed = JSON.parse(value) as Record<string, unknown>[];
+  transform(value: string | null | undefined): Permit[] {
+    if (!value) return [];
+    let parsed: Record<string, unknown>[];
+    try {
+      parsed = JSON.parse(value) as Record<string, unknown>[];
+    } catch {
+      return [];
+    }
+    if (!Array.isArray(parsed) || !parsed[0]) return [];
     const permissions: Permit[] = [];
     Object.entries(parsed[0]).forEach(item => {
       const [key, val] = item;

@@ -13,7 +13,7 @@ export class AgendaService {
 
     private url  = 'agendas/';
 
-    listActiva(id = null): Observable < RestApi > {
+    listActiva(id: number | null = null): Observable < RestApi > {
         console.log('id in service Agendas ', id);
         const apiURL = `${environment.backendApiUrl}${this.url}listActiva` + (id == null ? '' : `/` + (id == 0 ? `0` : id));
         console.log(apiURL);

@@ -1,5 +1,5 @@
 // Class Base
-import { Component, AfterViewInit, ViewChild, inject } from '@angular/core';
+import { Component, AfterViewInit, OnInit, ViewChild, inject } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
@@ -20,7 +20,7 @@ import { CoursesEditComponent } from '../courses-edit/courses-edit.component';
   selector: 'app-list-courses',
   templateUrl: './courses-list.component.html',
 })
-export class CoursesListComponent implements AfterViewInit {
+export class CoursesListComponent implements OnInit, AfterViewInit {
   private _sessionService = inject(SessionsService);
   _dialog = inject(MatDialog);
 
@@ -29,20 +29,26 @@ export class CoursesListComponent implements AfterViewInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-
-  constructor() {
+  ngOnInit(): void {
     this._sessionService.publish().subscribe( ({data}) => {
       this.publishSession = new MatTableDataSource(data as PublishSession[]) ;
-      this.publishSession.paginator = this.paginator;
-      this.publishSession.sort = this.sort;
+      if (this.paginator) {
+        this.publishSession.paginator = this.paginator;
+      }
+      if (this.sort) {
+        this.publishSession.sort = this.sort;
+      }
       this.publishSession.filterPredicate = (data: PublishSession, filter: string) => {
         return data.session['name']!.toLowerCase().includes(filter.toLowerCase());
       };
     });
-
   }
 
   ngAfterViewInit(): void {
+    if (this.publishSession) {
+      this.publishSession.paginator = this.paginator;
+      this.publishSession.sort = this.sort;
+    }
   }
 
   applyFilter(event: Event){
