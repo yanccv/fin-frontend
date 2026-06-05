@@ -166,7 +166,7 @@ export class UniversityCourseRegisterComponent implements OnInit {
    */
   add() {
     if (this.perfilForm.valid) {
-      this.openSnackBar(['Datos Completos'], 'done');
+      this.openSnackBar(['Datos Completos'], 'snack-bar-done');
       this._usuario.add(this.perfilForm.value)
       .subscribe(
         data => {
@@ -176,7 +176,7 @@ export class UniversityCourseRegisterComponent implements OnInit {
             localStorage.setItem('subscribe', JSON.stringify(this.data.session));
             console.log('Register Correctamente');
           } else {
-            this.openSnackBar(data.message, 'error');
+            this.openSnackBar(data.message, 'snack-bar-error');
           }
         },
         error => {
@@ -190,7 +190,7 @@ export class UniversityCourseRegisterComponent implements OnInit {
         message = ['Hay Muchos Campos <strong>Vacios o Invalidos</strong>'];
       }
 
-      this.openSnackBar(message, 'error');
+      this.openSnackBar(message, 'snack-bar-error');
 
     }
   }

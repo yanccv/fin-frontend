@@ -39,7 +39,7 @@ export class NavbarComponent implements OnInit {
         this.listMenu = res.data as MenuParent[];
         console.log('Menus:', res.data);
       } else {
-        this.openSnackBar(res.message, 'error');
+        this.openSnackBar(res.message, 'snack-bar-error');
       }
     });
   }

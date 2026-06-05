@@ -116,9 +116,9 @@ export class UniversitiesComponent implements OnInit {
       .subscribe(
         data => {
           if (data.success) {
-            this.openSnackBar(data.message, 'success');
+            this.openSnackBar(data.message, 'snack-bar-done');
           } else {
-            this.openSnackBar(data.message, 'error');
+            this.openSnackBar(data.message, 'snack-bar-error');
           }          
         },
         error => {
@@ -128,7 +128,7 @@ export class UniversitiesComponent implements OnInit {
     } else {
       const errors = calculateErrors(this.UniversityForm, this.fields);
       const message = errors.map(error => error.message);
-      this.openSnackBar(message, 'error');
+      this.openSnackBar(message, 'snack-bar-error');
     }
 
   }

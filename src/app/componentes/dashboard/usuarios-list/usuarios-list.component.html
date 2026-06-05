@@ -1,6 +1,6 @@
 <h4>Listado de Usuarios</h4>
 <form action="" [formGroup]="searchForm">
-    <div class="row align-items-center" >
+    <div class="row align-items-center pb-2" >
         <div class="col-md-9 ps-3">
             <mat-label>Campo a Buscar</mat-label>
             <mat-checkbox formControlName="dni" class="checkbox">DNI</mat-checkbox>
@@ -9,18 +9,15 @@
             <mat-checkbox formControlName="correo" class="checkbox">Correo</mat-checkbox>
         </div>
         <div class="col-md-3">
-          <div class="d-flex align-items-end justify-content-between">
-            <a class="btn btn-fin" (click)="search(null)">Buscar</a> <a class="btn btn-fin" (click)="newUser()">Nuevo Usuario</a>
+          <div class="d-flex align-items-end justify-content-end gap-2">
+            <a class="btn btn-fin" (click)="search(null)">Buscar</a>
+            <a class="btn btn-fin" (click)="newUser()">Nuevo Usuario</a>
           </div>
         </div>
     </div>
-    <mat-form-field class="row">
-        <div>
-            <div class="col-md-12 pb-2 ps-3">
-                <mat-label>Buscar</mat-label>
-                <input matInput formControlName="searchFrase" placeholder="Parametro de Busqueda" #input>
-            </div>
-        </div>
+    <mat-form-field class="search-field w-100" style="padding: 0 12px;">
+        <mat-label>Buscar</mat-label>
+        <input matInput formControlName="searchFrase" placeholder="Parametro de Busqueda" #input>
     </mat-form-field>
 </form>
 

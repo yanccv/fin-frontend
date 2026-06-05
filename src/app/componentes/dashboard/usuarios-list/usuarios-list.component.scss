@@ -1,3 +1,14 @@
+@use '../../../../styles-declare' as *;
+
 mat-checkbox {
   margin-left: 20px;
+}
+
+.search-field {
+  ::ng-deep .mdc-line-ripple::after {
+    border-bottom-color: $color_fin !important;
+  }
+  ::ng-deep .mdc-floating-label--float-above {
+    color: $color_label !important;
+  }
 }

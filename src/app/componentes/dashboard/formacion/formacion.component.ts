@@ -71,7 +71,7 @@ export class FormacionComponent implements OnInit {
           this.openSnackBar(data.message, 'snack-bar-done');
           this._dialog.close(data.data);
         } else {
-          this.openSnackBar(data.message, 'error');
+          this.openSnackBar(data.message, 'snack-bar-error');
         }
       })
     } else {
@@ -80,7 +80,7 @@ export class FormacionComponent implements OnInit {
       if (message.length > 4) {
         message = ['Hay Muchos Campos <strong>Vacios o Invalidos</strong>'];
       }
-      this.openSnackBar(message, 'error');
+      this.openSnackBar(message, 'snack-bar-error');
     }
   }
 

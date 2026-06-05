@@ -60,7 +60,7 @@ export class SubcategoriasListComponent implements OnInit {
           if (res.success) {
             console.log(res.data);
           } else {
-            this.openSnackBar(res.message, 'error');
+            this.openSnackBar(res.message, 'snack-bar-error');
           }
           if (res.data.length > 0) {
             this.categoria = res.data[0].categoria;

@@ -78,11 +78,11 @@ export class PerfilesListComponent implements OnInit {
       if (typeof res !== 'undefined' && res === true) {
         this._perfilesService.remove(id).subscribe( (res) => {
           if (res.success) {
-            this.openSnackBar(res.message, 'done');
+            this.openSnackBar(res.message, 'snack-bar-done');
             this.perfiles = this.perfiles.filter(perfil => perfil.id !== id);
             this.perfilesInfo.data = this.perfiles;
           } else {
-            this.openSnackBar(res.message, 'error');
+            this.openSnackBar(res.message, 'snack-bar-error');
           }
         });
       }

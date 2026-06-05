@@ -115,7 +115,7 @@ export class ExperienciaComponent implements OnInit {
         console.log('es un archivo pdf');
         this.icon = 'picture_as_pdf';
       } else {
-        this.openSnackBar(['Imagen Invalida, Solo se aceptan las siguientes extensiones ['+ this.extImages.join(',') + ',' + this.extDocs.join(',') +']'], 'error');
+        this.openSnackBar(['Imagen Invalida, Solo se aceptan las siguientes extensiones ['+ this.extImages.join(',') + ',' + this.extDocs.join(',') +']'], 'snack-bar-error');
       }
     }
   }
@@ -156,7 +156,7 @@ export class ExperienciaComponent implements OnInit {
             console.log('infoOpen', this.infoOpen);
           }
         } else {
-          this.openSnackBar(res.message, 'error');
+          this.openSnackBar(res.message, 'snack-bar-error');
         }
       })
     } else {
@@ -165,7 +165,7 @@ export class ExperienciaComponent implements OnInit {
       if (message.length > 4) {
         message = ['Hay Muchos Campos <strong>Vacios o Invalidos</strong>'];
       }
-      this.openSnackBar(message, 'error');
+      this.openSnackBar(message, 'snack-bar-error');
     }
   }
 

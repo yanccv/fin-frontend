@@ -114,7 +114,7 @@ export class MenuEditComponent implements OnInit {
   save() {
     this._menuService.save(this.menusForm.value, this.titleForm).subscribe( (res) => {
       if (res.success) {
-        this.openSnackBar(res.message, 'done');
+        this.openSnackBar(res.message, 'snack-bar-done');
         const data = {
           type: this.titleForm,
           menu: this.menusForm.value,
@@ -122,7 +122,7 @@ export class MenuEditComponent implements OnInit {
         }
         this._dialogRef.close(data);
       } else {
-        this.openSnackBar(res.message, 'error');
+        this.openSnackBar(res.message, 'snack-bar-error');
       }
     })
   }

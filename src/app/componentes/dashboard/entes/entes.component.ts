@@ -87,7 +87,7 @@ export class EntesComponent implements OnInit {
       if (this.isInArray(this.extImages, ext)) {
         this.enteForm.controls["logo"].setValue(file);
       } else {
-        this.openSnackBar(['Imagen Invalida, Solo se aceptan las siguientes extensiones ['+ this.extImages.join(',')+']'], 'error');
+        this.openSnackBar(['Imagen Invalida, Solo se aceptan las siguientes extensiones ['+ this.extImages.join(',')+']'], 'snack-bar-error');
       }
     }
   }
@@ -135,7 +135,7 @@ export class EntesComponent implements OnInit {
         if (data.success) {
           console.log('Bien', data);
         } else {
-          this.openSnackBar([data.message], 'error');
+          this.openSnackBar([data.message], 'snack-bar-error');
           console.log('Mal', data);
         }
       })

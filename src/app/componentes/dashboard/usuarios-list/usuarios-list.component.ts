@@ -80,7 +80,7 @@ export class UsuariosListComponent implements AfterViewInit {
         this.totalRows = Number(res.total);
         this.usuariosInfo = new MatTableDataSource(this.listUsers);
       } else {
-        this.openSnackBar(res.message, 'error');
+        this.openSnackBar(res.message, 'snack-bar-error');
       }
     })
   }

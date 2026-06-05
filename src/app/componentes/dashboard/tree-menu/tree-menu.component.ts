@@ -165,7 +165,7 @@ constructor() {
       if (res.success) {
           this.perfiles = res.data;
       } else {
-          this.openSnackBar(res.message, 'error');
+          this.openSnackBar(res.message, 'snack-bar-error');
       }
   });
 

@@ -456,7 +456,7 @@ export class PublicidadComponent implements OnInit {
           }
           this.clearForm();
         } else {
-          this.openSnackBar(res.message, 'error');
+          this.openSnackBar(res.message, 'snack-bar-error');
         }
       }
     );
