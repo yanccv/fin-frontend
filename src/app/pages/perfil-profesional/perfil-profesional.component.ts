@@ -37,7 +37,7 @@ export class PerfilProfesionalComponent implements OnInit, OnDestroy {
         this.seoService.updateMetaTags(
           `Perfil Profesional: ${this.perfilProfesional.nombres} ${this.perfilProfesional.apellidos}`,
           this.perfilProfesional.soy || 'Conoce el perfil profesional de nuestros expertos y sus servicios.',
-          this.perfilProfesional.foto || 'assets/images/default-profile.png' // Usar foto de perfil o una por defecto
+          this.perfilProfesional.foto || 'assets/images/default-profile.svg' // Usar foto de perfil o una por defecto
         );
       }
     })

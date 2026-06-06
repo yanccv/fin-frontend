@@ -13,7 +13,8 @@
           <div class="image">
               <img
                   class="slide-image"
-                  [src]="getPathFoto(asesor.foto)"
+                  [src]="asesor.foto ? getPathFoto(asesor.foto) : 'assets/images/default-profile.svg'"
+                  appSafeImage
                   alt="{{ asesor.apellidos }} {{ asesor.nombres }}"
               />
           </div>

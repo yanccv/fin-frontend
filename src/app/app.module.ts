@@ -6,9 +6,11 @@ import { AppComponent } from './app.component';
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { AuthInterceptor } from '@servicios/auth.interceptor';
+import { SafeImageDirective } from './directives/safe-image.directive';
 
 @NgModule({ declarations: [
         AppComponent,
+        SafeImageDirective,
     ],
     bootstrap: [AppComponent], imports: [BrowserModule,
         AppRoutingModule,

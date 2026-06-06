@@ -5,7 +5,7 @@
             <div class="main-banner-text text-center">
                 @if (data) {
                 <div class="info pt-2">
-                    <img src="{{ bUrl + data.foto }}" alt="" />
+                    <img [src]="data.foto ? bUrl + data.foto : 'assets/images/default-profile.svg'" appSafeImage alt="" />
                     <br />
                     <h4>{{ data.nombres }}<br />{{ data.apellidos }}</h4>
                     <hr />
