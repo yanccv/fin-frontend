@@ -34,11 +34,13 @@ export class PerfilProfesionalComponent implements OnInit, OnDestroy {
         this._usuariosService.setSharedPerfilProfesional(data.data );
         this.perfilProfesional = data.data as PerfilProfesional;
         // Actualizar meta tags después de cargar el perfil
-        this.seoService.updateMetaTags(
-          `Perfil Profesional: ${this.perfilProfesional.nombres} ${this.perfilProfesional.apellidos}`,
-          this.perfilProfesional.soy || 'Conoce el perfil profesional de nuestros expertos y sus servicios.',
-          this.perfilProfesional.foto || 'assets/images/default-profile.svg' // Usar foto de perfil o una por defecto
-        );
+        this.seoService.updateMetaTags({
+          title: `Perfil Profesional: ${this.perfilProfesional.nombres} ${this.perfilProfesional.apellidos}`,
+          description: this.perfilProfesional.soy || 'Conoce el perfil profesional de nuestros expertos y sus servicios.',
+          image: this.perfilProfesional.foto || 'assets/images/default-profile.svg',
+          type: 'profile',
+          slug: `perfil-profesional/${this.id}`
+        });
       }
     })
 

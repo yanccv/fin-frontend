@@ -11,11 +11,13 @@ export class UniversityComponent implements OnInit {
 
 
   ngOnInit(): void {
-    this.seoService.updateMetaTags(
-      'University - Fondo Interactivo de Negocios',
-      'Descubre nuestra oferta académica, cursos y programas de formación para potenciar tu desarrollo profesional.',
-      'assets/images/university-preview.png' // Recomiendo crear una imagen de vista previa para la página de University
-    );
+    this.seoService.updateMetaTags({
+      title: 'University - Fondo Interactivo de Negocios',
+      description: 'Descubre nuestra oferta académica, cursos y programas de formación para potenciar tu desarrollo profesional.',
+      image: 'assets/images/university-preview.png',
+      type: 'website',
+      slug: 'university'
+    });
   }
 
 }

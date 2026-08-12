@@ -11,11 +11,13 @@ export class HomeComponent implements OnInit {
 
 
   ngOnInit(): void {
-    this.seoService.updateMetaTags(
-      'Dashboard - Fondo Interactivo de Negocios',
-      'Accede a tu panel de control personal en el Fondo Interactivo de Negocios. Gestiona tu perfil, cursos, asesorías y oportunidades.',
-      'assets/images/dashboard-preview.png' // Recomiendo crear una imagen de vista previa para el dashboard
-    );
+    this.seoService.updateMetaTags({
+      title: 'Dashboard - Fondo Interactivo de Negocios',
+      description: 'Accede a tu panel de control personal en el Fondo Interactivo de Negocios. Gestiona tu perfil, cursos, asesorías y oportunidades.',
+      image: 'assets/images/dashboard-preview.png',
+      type: 'website',
+      slug: 'dashboard'
+    });
   }
 
   hola(item:unknown) {

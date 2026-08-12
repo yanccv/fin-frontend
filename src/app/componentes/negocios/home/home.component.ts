@@ -11,11 +11,13 @@ export class HomeComponent implements OnInit {
 
 
   ngOnInit(): void {
-    this.seoService.updateMetaTags(
-      'Fondo Interactivo de Negocios - Inicio',
-      'Conecta con expertos, accede a formación y encuentra oportunidades de negocio en nuestra plataforma principal.',
-      'assets/images/home-preview.png' // Recomiendo crear una imagen de vista previa para la página de inicio
-    );
+    this.seoService.updateMetaTags({
+      title: 'Fondo Interactivo de Negocios - Inicio',
+      description: 'Conecta con expertos, accede a formación y encuentra oportunidades de negocio en nuestra plataforma principal.',
+      image: 'assets/images/home-preview.png',
+      type: 'website',
+      slug: 'negocios'
+    });
   }
 
 }
