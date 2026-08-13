@@ -1,4 +1,5 @@
 import { Component, HostListener, OnInit } from '@angular/core';
+import { isBrowser } from '@utils/platform';
 
 @Component({
   selector: 'app-navbar-universidad',
@@ -17,11 +18,10 @@ export class NavbarUniversidadComponent implements OnInit {
 
   @HostListener('window:scroll', [])
   onScroll(): void {
-    // console.log('execute innerHeight', window.innerHeight, 'scrollY',window.scrollY, 'bodyoffsetHeight', document.body.offsetHeight, (window.innerHeight));
+    if (!isBrowser()) return;
 
     if (window.scrollY > 0) {
       const percentScroll:number = (window.scrollY / window.innerHeight);
-      // console.log('percent Scroll:', percentScroll);
 
       if (percentScroll > 0.5) {
         this.percent = percentScroll;
@@ -29,8 +29,6 @@ export class NavbarUniversidadComponent implements OnInit {
       if (percentScroll > 1) {
         this.percent = 1
       }
-      // console.log('percent final ', this.percent);
-
     }
     if (window.innerHeight + window.scrollY >= document.body.offsetHeight) {
       this.fondo = true;

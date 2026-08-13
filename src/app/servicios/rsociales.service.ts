@@ -5,6 +5,7 @@ import { environment } from './../../environments/environment';
 import { RestApi } from '../interfaces/common/rest-api';
 import { catchError, map } from 'rxjs/operators';
 import { handleError } from '@utils/error-handler';
+import { safeLocalStorage } from '@utils/platform';
 
 @Injectable({
   providedIn: 'root'
@@ -33,7 +34,7 @@ export class RsocialesService {
    * @param userId Id del Usuario
    * @returns
    */
-  listRssByUser(userId: number = JSON.parse(localStorage.getItem('userInfo')!).id) {
+  listRssByUser(userId: number = JSON.parse(safeLocalStorage.getItem('userInfo')!).id) {
     const apiURL = `${environment.backendApiUrl}${this.url}listRssByUser` + (userId == null ? '' : `/` +(userId == 0 ? `0` : userId));
     return this._http.get<RestApi>(apiURL)
     .pipe(

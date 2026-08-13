@@ -7,6 +7,7 @@ import { catchError, map } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 import { PerfilProfesional } from '@interfaces/perfil-profesional/perfil-profesional';
 import { handleError } from '@utils/error-handler';
+import { safeLocalStorage } from '@utils/platform';
 
 
 @Injectable({
@@ -28,7 +29,7 @@ export class UsuariosService {
         if (response.success) {
           if (response.token) {
             const userData = Array.isArray(response.data) ? response.data[0] : response.data;
-            localStorage.setItem('userInfo', JSON.stringify(userData));
+            safeLocalStorage.setItem('userInfo', JSON.stringify(userData));
             this._auth.setToken(response.token, userData);
           }
           console.log('usuariosService update',response);
@@ -81,7 +82,7 @@ export class UsuariosService {
     .pipe(map(response=> {
       if (response.success) {
         const userData = Array.isArray(response.data) ? response.data[0] : response.data;
-        localStorage.setItem('userInfo', JSON.stringify(userData));
+        safeLocalStorage.setItem('userInfo', JSON.stringify(userData));
       }
       return response;
     }));

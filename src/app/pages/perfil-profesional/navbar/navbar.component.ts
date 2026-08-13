@@ -1,4 +1,5 @@
 import { Component, HostListener, OnInit } from '@angular/core';
+import { isBrowser } from '@utils/platform';
 
 @Component({
   selector: 'app-navbar',
@@ -6,13 +7,20 @@ import { Component, HostListener, OnInit } from '@angular/core';
   styleUrls: ['./navbar.component.scss']
 })
 export class NavbarComponent implements OnInit {
-  public bUrl = location.origin + '/#team';
-  public pathName = location.pathname;
+  public bUrl = '';
+  public pathName = '';
   public itemActive = 'info';
-  constructor() { }
+  constructor() {
+    if (isBrowser()) {
+      this.bUrl = location.origin + '/#team';
+      this.pathName = location.pathname;
+    }
+  }
 
   ngOnInit(): void {
-    console.log('Url Location:', location.origin, 'Full',  location);
+    if (isBrowser()) {
+      console.log('Url Location:', location.origin, 'Full',  location);
+    }
   }
 
   goTo(section: string) {
@@ -21,6 +29,7 @@ export class NavbarComponent implements OnInit {
 
   @HostListener('window:scroll', [])
   onScroll(): void {
+    if (!isBrowser()) return;
     document.querySelectorAll<HTMLElement>('section[id]').forEach((item) => {
       if (item.offsetTop <= (window.scrollY + 300) ) {
         this.goTo(item.id);

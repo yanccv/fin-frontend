@@ -4,6 +4,7 @@ import { OwlOptions } from 'ngx-owl-carousel-o';
 import { Asesor } from 'src/app/interfaces/usuario/asesores';
 import { UsuariosService } from 'src/app/servicios/usuarios.service';
 import { environment } from 'src/environments/environment';
+import { isBrowser } from '@utils/platform';
 
 @Component({
   selector: 'app-fin-team',
@@ -62,7 +63,7 @@ export class FinTeamComponent implements OnInit {
     console.log('Team Id:',id);
 
     this._route.navigateByUrl('/perfil-profesional/'+ id).then(() => {
-      window.scrollTo(0, 0); // Lleva la página al principio al cargar la segunda página
+      if (isBrowser()) window.scrollTo(0, 0);
     });
   }
 

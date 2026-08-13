@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 import { MatDialogRef } from '@angular/material/dialog';
 import { UniversityCourseRegisterComponent } from '@componentes/university/university-course-register/university-course-register.component';
 import { RecaptchaComponent } from 'ng-recaptcha';
+import { safeLocalStorage } from '@utils/platform';
 
 
 @Component({
@@ -87,7 +88,7 @@ export class SignInComponent implements OnInit {
             if (this.dialog() === false) {
               this._router.navigate(['dashboard']);
             } else {
-              localStorage.setItem('subscribe', JSON.stringify(this.session()));
+              safeLocalStorage.setItem('subscribe', JSON.stringify(this.session()));
               this._router.navigate(['dashboard/usuarios/payment-pending']);
             }
             console.log('Logueo Correctamente');

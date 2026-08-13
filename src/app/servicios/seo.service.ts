@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Title, Meta } from '@angular/platform-browser';
 import { environment } from '../../environments/environment';
+import { isBrowser } from '@utils/platform';
 
 export interface SeoData {
   title: string;
@@ -22,7 +23,7 @@ export class SeoService {
   updateMetaTags(data: SeoData) {
     const { title, description, image, type = 'website', slug } = data;
     const fullImageUrl = image ? `${this.baseUrl}/${image}` : `${this.baseUrl}/assets/images/logo.png`;
-    const url = slug ? `${this.baseUrl}/${slug}` : window.location.href;
+    const url = slug ? `${this.baseUrl}/${slug}` : (isBrowser() ? window.location.href : this.baseUrl);
 
     this.title.setTitle(title);
     this.meta.updateTag({ name: 'description', content: description });
@@ -48,6 +49,7 @@ export class SeoService {
   }
 
   setCanonical(url: string) {
+    if (!isBrowser()) return;
     const existing = document.querySelector("link[rel='canonical']");
     if (existing) {
       existing.setAttribute('href', url);

@@ -10,6 +10,7 @@ import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
 import { calculateErrors } from './../../../utils/get-error-validators';
 
 import { Usuario } from './../../../interfaces/usuario/usuario';
+import { safeLocalStorage } from '@utils/platform';
 
 @Component({
   selector: 'app-universities',
@@ -40,7 +41,8 @@ export class UniversitiesComponent implements OnInit {
   public srcResult; 
 
   constructor() {
-    this.userInfo = JSON.parse(localStorage.getItem('userInfo'));
+    const stored = safeLocalStorage.getItem('userInfo');
+    this.userInfo = stored ? JSON.parse(stored) : {} as Usuario;
   }
 
   ngOnInit(): void {

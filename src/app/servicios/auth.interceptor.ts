@@ -3,6 +3,7 @@ import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor, HttpResponse, Htt
 import { Observable, throwError } from 'rxjs';
 import { AuthService } from "./auth.service";
 import { catchError, tap } from 'rxjs/operators';
+import { safeLocalStorage } from '@utils/platform';
 
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
@@ -12,7 +13,7 @@ export class AuthInterceptor implements HttpInterceptor {
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     const loggedInUser = this._authService.loggedInUserValue;
     if (loggedInUser) {
-      const token = localStorage.getItem('token');
+      const token = safeLocalStorage.getItem('token');
       if (token) {
           request = request.clone({
               setHeaders: {
@@ -27,7 +28,7 @@ export class AuthInterceptor implements HttpInterceptor {
           const renewedToken = event.headers.get('X-Renewed-Token');
           if (renewedToken) {
             console.log('Token renovado por el backend');
-            localStorage.setItem('token', renewedToken);
+            safeLocalStorage.setItem('token', renewedToken);
           }
         }
       }),

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from './../../environments/environment';
 import { handleError } from '@utils/error-handler';
+import { isBrowser } from '@utils/platform';
 
 @Injectable({
   providedIn: 'root'
@@ -20,7 +21,7 @@ export class PaymentService {
       .pipe(
         map(response=> {
           if (response.success) {
-            window.open(response.url, '_blank');
+            if (isBrowser()) window.open(response.url, '_blank');
             console.log('payService payInscripcion', response);
           }
           return response;

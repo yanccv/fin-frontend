@@ -21,10 +21,11 @@ import { PerfilesService } from '@servicios/perfiles.service';
 import { Aasesoria } from '@interfaces/aasesoria/aasesoria';
 import { AasesoriaService } from '@servicios/aasesoria.service';
 import { RestApi } from '@interfaces/common/rest-api';
+import { safeLocalStorage } from '@utils/platform';
 
 function getStorageUserId(): number {
   try {
-    const info = localStorage.getItem('userInfo');
+    const info = safeLocalStorage.getItem('userInfo');
     return info ? JSON.parse(info).id ?? 0 : 0;
   } catch {
     return 0;

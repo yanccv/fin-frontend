@@ -8,6 +8,7 @@ import { UsuariosService } from '@servicios/usuarios.service';
 import { AgendarComponent } from './agendar/agendar.component';
 import { PerfilProfesional } from '@interfaces/perfil-profesional/perfil-profesional';
 import { SeoService } from 'src/app/servicios/seo.service';
+import { isBrowser, safeLocalStorage } from '@utils/platform';
 
 @Component({
   selector: 'app-perfil-profesional',
@@ -24,7 +25,7 @@ export class PerfilProfesionalComponent implements OnInit, OnDestroy {
   public id = 0;
   public perfilProfesional!: PerfilProfesional;
   constructor() {
-    window.scrollTo(0, 0);
+    if (isBrowser()) window.scrollTo(0, 0);
   }
 
   ngOnInit(): void {
@@ -57,7 +58,7 @@ export class PerfilProfesionalComponent implements OnInit, OnDestroy {
   agendar() {
     const dialogRef = this._dialog.open(AgendarComponent, {
       width: '750px',
-      data: { idusuario: JSON.parse(localStorage.getItem('userInfo')!).id} as Agenda
+      data: { idusuario: JSON.parse(safeLocalStorage.getItem('userInfo')!).id} as Agenda
     });
     dialogRef.afterClosed().subscribe(() => {
     });

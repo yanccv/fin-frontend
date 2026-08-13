@@ -27,6 +27,7 @@ import { UniversityCoursePreviewCardsComponent } from '../university-course-prev
 import { SnackBarComponent } from '@componentes/common/snack-bar/snack-bar.component';
 import { RestApi } from '@interfaces/common/rest-api';
 import { environment } from 'src/environments/environment';
+import { safeLocalStorage } from '@utils/platform';
 
 @Component({
   selector: 'app-university-course-register',
@@ -173,7 +174,7 @@ export class UniversityCourseRegisterComponent implements OnInit {
           if (data.success) {
             this._dialog.close();
             this._router.navigate(['dashboard/usuarios/payment-pending']);
-            localStorage.setItem('subscribe', JSON.stringify(this.data.session));
+            safeLocalStorage.setItem('subscribe', JSON.stringify(this.data.session));
             console.log('Register Correctamente');
           } else {
             this.openSnackBar(data.message, 'snack-bar-error');

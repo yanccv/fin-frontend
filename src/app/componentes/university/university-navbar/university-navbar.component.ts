@@ -1,5 +1,7 @@
 import { Component, OnInit, HostListener } from '@angular/core';
 import { environment } from '@entornos/environment';
+import { isBrowser } from '@utils/platform';
+
 export interface Section {
   section: string;
   top: number;
@@ -31,6 +33,7 @@ export class UniversityNavbarComponent implements OnInit {
 
   @HostListener('window:scroll', [])
   onScroll(): void {
+    if (!isBrowser()) return;
     document.querySelectorAll<HTMLElement>('section[id]').forEach((item) => {
       if (item.offsetTop <= (window.scrollY + 300) ) {
         this.goTo(item.id);

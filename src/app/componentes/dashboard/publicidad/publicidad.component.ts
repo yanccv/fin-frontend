@@ -17,6 +17,7 @@ import { SnackBarComponent } from '@componentes/common/snack-bar/snack-bar.compo
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { environment } from '@entornos/environment';
 import { CustonValidator } from '@utils/custon-validators';
+import { isBrowser } from '@utils/platform';
 import { IPayPalConfig } from 'ngx-paypal';
 import { PaymentService } from '@servicios/payment.service';
 
@@ -346,6 +347,7 @@ export class PublicidadComponent implements OnInit {
         });
         await imagePromise;
       } else if (file.type.startsWith('video/')) {
+        if (!isBrowser()) { continue; }
         const video = document.createElement('video');
         const videoPromise = new Promise<void>((resolve) => {
           video.onloadedmetadata = () => {

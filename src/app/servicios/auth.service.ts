@@ -6,6 +6,7 @@ import { environment } from './../../environments/environment';
 import { Router } from '@angular/router';
 import { Usuario } from '@interfaces/usuario/usuario';
 import { handleError } from '@utils/error-handler';
+import { safeLocalStorage } from '@utils/platform';
 
 
 @Injectable({
@@ -22,7 +23,7 @@ export class AuthService {
   public getLoggedUser: boolean;
   constructor() {
     // ,private dialogRef: MatDialog
-    this.getLoggedUser = localStorage.getItem('token') ? true : false;
+    this.getLoggedUser = safeLocalStorage.getItem('token') ? true : false;
     this.loggedUserSubject = new BehaviorSubject(this.getLoggedUser);
     this.loggedInUser = this.loggedUserSubject.asObservable();
   }
@@ -43,15 +44,15 @@ export class AuthService {
   }
 
   setToken(token: string, userInfo: Usuario) {
-    localStorage.setItem('token', token);
-    localStorage.setItem('userInfo', JSON.stringify(userInfo));
+    safeLocalStorage.setItem('token', token);
+    safeLocalStorage.setItem('userInfo', JSON.stringify(userInfo));
     this.loggedUserSubject.next(true);
     this.getLoggedUser = true;
   }
 
   logoutUser() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userInfo');
+    safeLocalStorage.removeItem('token');
+    safeLocalStorage.removeItem('userInfo');
     this.loggedUserSubject.next(false);
     this._route.navigateByUrl("/login")
     console.log('Desconectado');
@@ -69,7 +70,7 @@ export class AuthService {
 
   private getUserIdSafe(): number {
     try {
-      const info = localStorage.getItem('userInfo');
+      const info = safeLocalStorage.getItem('userInfo');
       return info ? JSON.parse(info).id : 0;
     } catch {
       return 0;
@@ -78,7 +79,7 @@ export class AuthService {
 
   getUserInfo(): Record<string, unknown> | null {
     try {
-      const info = localStorage.getItem('userInfo');
+      const info = safeLocalStorage.getItem('userInfo');
       return info ? JSON.parse(info) : null;
     } catch {
       return null;

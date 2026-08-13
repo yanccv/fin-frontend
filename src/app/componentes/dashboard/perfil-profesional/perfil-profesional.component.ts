@@ -16,6 +16,7 @@ import { Formacion, ExperienciaLaboral } from './../../../interfaces/perfil-prof
 import { UsuariosService } from '@servicios/usuarios.service';
 //  Utilidades
 import { environment } from 'src/environments/environment';
+import { safeLocalStorage } from '@utils/platform';
 import { Aasesoria } from '@interfaces/aasesoria/aasesoria';
 import { AasesoriaService } from '@servicios/aasesoria.service';
 import { RestApi } from '@interfaces/common/rest-api';
@@ -58,7 +59,9 @@ export class PerfilProfesionalComponent implements OnInit {
   @ViewChild('sortExperiencia') sortExperiencia = new MatSort();
 
   constructor() {
-    const id = JSON.parse(localStorage.getItem('userInfo')!).id;
+    const stored = safeLocalStorage.getItem('userInfo');
+    const id = stored ? JSON.parse(stored).id : null;
+    if (!id) return;
     this._usuariosService.searchPerfilProfesional(id).subscribe( (data) => {
 
       if (data.data.foto != '') {
@@ -84,7 +87,7 @@ export class PerfilProfesionalComponent implements OnInit {
 
   createForm() {
     this.pProfessionalForm = this.formBuilder.group({
-      idusuario: JSON.parse(localStorage.getItem('userInfo')!).id,
+      idusuario: (() => { const s = safeLocalStorage.getItem('userInfo'); return s ? JSON.parse(s).id : 0; })(),
       foto: [typeof this.foto.src == 'undefined' ? '' : this.createUrlImagePreview(this.foto.src), [Validators.required]],
       estudios: this.formacion,
       experiencia: this.experiencia,
@@ -160,7 +163,7 @@ export class PerfilProfesionalComponent implements OnInit {
   addFormacion() {
     const dialogRef = this._dialog.open(FormacionComponent, {
       width: '750px',
-      data: { idusuario: JSON.parse(localStorage.getItem('userInfo')!).id, orden: this.formacion.length + 1, estatus: 1} as Formacion
+      data: { idusuario: (() => { const s = safeLocalStorage.getItem('userInfo'); return s ? JSON.parse(s).id : 0; })(), orden: this.formacion.length + 1, estatus: 1} as Formacion
     });
     dialogRef.afterClosed().subscribe((res: Formacion) => {
       if (res) {
@@ -298,7 +301,7 @@ export class PerfilProfesionalComponent implements OnInit {
   addExperiencia() {
     const dialogRef = this._dialog.open(ExperienciaComponent, {
       width: '750px',
-      data: { idusuario: JSON.parse(localStorage.getItem('userInfo')!).id, orden: this.experiencia.length + 1, estatus: 1} as ExperienciaLaboral
+      data: { idusuario: (() => { const s = safeLocalStorage.getItem('userInfo'); return s ? JSON.parse(s).id : 0; })(), orden: this.experiencia.length + 1, estatus: 1} as ExperienciaLaboral
     });
     dialogRef.afterClosed().subscribe((res: ResModal) => {
       if (res?.estatus && res.data?.length) {
