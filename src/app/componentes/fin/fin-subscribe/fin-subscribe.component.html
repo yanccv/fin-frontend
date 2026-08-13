@@ -16,7 +16,9 @@
         </div>
         <div class="col-lg-4 col-md-12 mb-1">
           <div class="captcha">
-            <re-captcha [siteKey]="siteKey" formControlName="recaptchaReactive"></re-captcha>
+            @if (isBrowser()) {
+              <re-captcha [siteKey]="siteKey" formControlName="recaptchaReactive"></re-captcha>
+            }
           </div>
         </div>
         <div class="col-lg-2 col-md-12">

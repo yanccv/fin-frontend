@@ -5,6 +5,7 @@ import { SnackBarComponent } from '@componentes/common/snack-bar/snack-bar.compo
 import { environment } from '@entornos/environment';
 import { SuscripcionesService } from '@servicios/suscripciones.service';
 import { calculateErrors } from 'src/app/utils/get-error-validators';
+import { isBrowser } from '@utils/platform';
 
 @Component({
     selector: 'app-fin-subscribe',
@@ -24,6 +25,8 @@ export class FinSubscribeComponent implements OnInit {
     ];
     protected _keyForm!: string;
     public siteKey: string = environment.captcha.key;
+
+    isBrowser() { return isBrowser(); }
 
     ngOnInit(): void {
         this.subscribeForm = this.formBuilder.group({

@@ -150,7 +150,9 @@
 
                 <div class="col">
                   <div class="captcha">
-                    <re-captcha [siteKey]="key" formControlName="recaptchaReactive"></re-captcha>
+                    @if (isBrowser()) {
+                      <re-captcha [siteKey]="key" formControlName="recaptchaReactive"></re-captcha>
+                    }
                   </div>
                 </div>
 

@@ -5,6 +5,7 @@ import { SnackBarComponent } from '@componentes/common/snack-bar/snack-bar.compo
 import { environment } from '@entornos/environment';
 import { ContactService } from '@servicios/contact.service';
 import { calculateErrors } from '@utils/get-error-validators';
+import { isBrowser } from '@utils/platform';
 
 @Component({
   selector: 'app-fin-contact',
@@ -29,6 +30,8 @@ export class FinContactComponent implements OnInit {
     public siteKey: string = environment.captcha.key;
     public buttonSend = 'Enviar';
     public sending= false;
+
+    isBrowser() { return isBrowser(); }
 
     ngOnInit(): void {
         this.contactForm = this.formBuilder.group({

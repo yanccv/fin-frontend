@@ -27,7 +27,7 @@ import { UniversityCoursePreviewCardsComponent } from '../university-course-prev
 import { SnackBarComponent } from '@componentes/common/snack-bar/snack-bar.component';
 import { RestApi } from '@interfaces/common/rest-api';
 import { environment } from 'src/environments/environment';
-import { safeLocalStorage } from '@utils/platform';
+import { safeLocalStorage, isBrowser } from '@utils/platform';
 
 @Component({
   selector: 'app-university-course-register',
@@ -61,6 +61,8 @@ export class UniversityCourseRegisterComponent implements OnInit {
   public userInfo: Usuario = {} as Usuario;
   public cphone = '+';
   public key: string = environment.captcha.key;
+
+    isBrowser() { return isBrowser(); }
 
   public fields: object[] = [
     {field:'dni', alias:'Documento de Identidad'},
