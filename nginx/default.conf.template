@@ -1,0 +1,80 @@
+server {
+    listen ${PORT:-8080};
+    server_name _;
+
+    server_tokens off;
+
+    modsecurity on;
+    modsecurity_rules_file /etc/modsecurity.d/*.conf;
+
+    # --- Seguridad: denegar archivos sensibles ---
+    location ~ /\.git { deny all; }
+    location ~ /server\.(.*)$ { deny all; }
+    location ~* \.(env|log|ini|conf|bak)$ { deny all; }
+    location ~ /\. { deny all; }
+
+    # --- Headers de seguridad ---
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+
+    # --- Límites ---
+    client_max_body_size 20m;
+    proxy_buffer_size 128k;
+    proxy_buffers 4 256k;
+    proxy_busy_buffers_size 256k;
+
+    # --- Estáticos: cache 1y immutable ---
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|webp|avif)$ {
+        proxy_pass http://frontend-ssr:4000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+    }
+
+    # --- robots.txt / sitemap.xml ---
+    location = /robots.txt {
+        proxy_pass http://frontend-ssr:4000;
+        proxy_set_header Host $host;
+        access_log off;
+    }
+
+    location = /sitemap.xml {
+        proxy_pass http://frontend-ssr:4000;
+        proxy_set_header Host $host;
+        access_log off;
+    }
+
+    # --- API → Backend ---
+    location /api/ {
+        proxy_pass http://finai-api:8080/api/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_connect_timeout 10s;
+        proxy_read_timeout 30s;
+        proxy_send_timeout 30s;
+    }
+
+    # --- SSR/Prerender → Frontend ---
+    location / {
+        proxy_pass http://frontend-ssr:4000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_connect_timeout 10s;
+        proxy_read_timeout 60s;
+        proxy_send_timeout 30s;
+    }
+}

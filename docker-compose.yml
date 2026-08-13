@@ -1,0 +1,42 @@
+services:
+  frontend-ssr:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: finai-frontend-ssr
+    restart: unless-stopped
+    environment:
+      - PORT=4000
+      - API_URL=http://finai-api:8080
+    networks:
+      - finai-frontend-net
+      - finai-backend_finai-net
+
+  nginx-waf:
+    image: owasp/modsecurity-crs:nginx-alpine
+    container_name: finai-nginx-waf
+    restart: unless-stopped
+    ports:
+      - "80:8080"
+    environment:
+      - SERVER_NAME=fondointeractivodenegocios.com
+      - PORT=8080
+      - MODSEC_RULE_ENGINE=DetectionOnly
+      - BACKEND=http://frontend-ssr:4000
+    volumes:
+      - ./nginx/default.conf.template:/etc/nginx/templates/conf.d/default.conf.template:ro
+      - modsec-logs:/var/log
+    depends_on:
+      - frontend-ssr
+    networks:
+      - finai-frontend-net
+      - finai-backend_finai-net
+
+networks:
+  finai-frontend-net:
+    driver: bridge
+  finai-backend_finai-net:
+    external: true
+
+volumes:
+  modsec-logs:

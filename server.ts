@@ -2,11 +2,13 @@ import { CommonEngine } from '@angular/ssr';
 import express from 'express';
 import { join } from 'path';
 import { existsSync } from 'fs';
+import { createProxyMiddleware } from 'http-proxy-middleware';
 import { APP_BASE_HREF } from '@angular/common';
 import { fileURLToPath } from 'url';
 import bootstrap from './src/main.server';
 
 const PRERENDERED_ROUTES = ['/', '/university', '/negocios'];
+const API_URL = process.env.API_URL || 'http://localhost:8080';
 
 export function app(): express.Express {
   const server = express();
@@ -18,6 +20,12 @@ export function app(): express.Express {
 
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);
+
+  server.use('/api', createProxyMiddleware({
+    target: API_URL,
+    changeOrigin: true,
+    pathRewrite: { '^/api': '/api' },
+  }));
 
   server.get('*', (req: express.Request, res: express.Response, next: express.NextFunction) => {
     const { protocol, originalUrl, baseUrl, headers } = req;
@@ -51,6 +59,7 @@ function run(): void {
   const server = app();
   server.listen(port, () => {
     console.log(`Node Express server listening on http://localhost:${port}`);
+    console.log(`API proxy target: ${API_URL}`);
   });
 }
 

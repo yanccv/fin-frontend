@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.gitignore
+.angular
+.editorconfig
+.eslintrc*
+.prettier*
+*.md
+.vscode
+coverage
+test-results

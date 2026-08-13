@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  backendApiUrl: 'https://fin-api-4zim.onrender.com/api/',
+  backendApiUrl: '/api/',
 
   backendPathUtils: 'files/utils/images/',
   platformUrl:  'https://master.fondointeractivodenegocios.com/',
