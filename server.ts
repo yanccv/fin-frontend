@@ -1,9 +1,12 @@
 import { CommonEngine } from '@angular/ssr';
 import express from 'express';
 import { join } from 'path';
+import { existsSync } from 'fs';
 import { APP_BASE_HREF } from '@angular/common';
 import { fileURLToPath } from 'url';
 import bootstrap from './src/main.server';
+
+const PRERENDERED_ROUTES = ['/', '/university', '/negocios'];
 
 export function app(): express.Express {
   const server = express();
@@ -18,6 +21,15 @@ export function app(): express.Express {
 
   server.get('*', (req: express.Request, res: express.Response, next: express.NextFunction) => {
     const { protocol, originalUrl, baseUrl, headers } = req;
+    const pathname = new URL(originalUrl, `${protocol}://${headers.host}`).pathname;
+
+    const prerenderedFile = pathname === '/'
+      ? join(browserDistFolder, 'index.html')
+      : join(browserDistFolder, pathname, 'index.html');
+
+    if (PRERENDERED_ROUTES.includes(pathname) && existsSync(prerenderedFile)) {
+      return res.sendFile(prerenderedFile);
+    }
 
     commonEngine
       .render({
