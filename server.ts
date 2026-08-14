@@ -21,6 +21,9 @@ export function app(): express.Express {
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);
 
+  server.use('/assets', express.static(join(browserDistFolder, 'assets'), { maxAge: '1y', immutable: true }));
+  server.use(express.static(browserDistFolder, { index: false }));
+
   server.use('/api', createProxyMiddleware({
     target: API_URL,
     changeOrigin: true,
