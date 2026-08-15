@@ -123,7 +123,7 @@ export class PerfilProfesionalComponent implements OnInit {
     for (const input_name in this.pProfessionalForm.controls) {
       if (input_name == 'foto' && typeof this.pProfessionalForm.controls[input_name].value == 'object') {
         if (typeof this.pProfessionalForm.controls[input_name].value.name  !== 'undefined') {
-          uploadData.append(input_name,  this.pProfessionalForm.controls[input_name].value, input_name);
+          uploadData.append(input_name,  this.pProfessionalForm.controls[input_name].value, this.pProfessionalForm.controls[input_name].value.name);
         }
       } else {
         uploadData.append(
