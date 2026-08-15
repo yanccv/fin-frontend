@@ -146,6 +146,16 @@ export class PerfilProfesionalComponent implements OnInit {
      if (this.pProfessionalForm.valid) {
       this._usuariosService.savePerfilProfesional(this.createFormData()).subscribe( (data: RestApi) => {
         if (data.success) {
+          const d = data.data as {foto?: string};
+          if (d?.foto) {
+            const stored = safeLocalStorage.getItem('userInfo');
+            if (stored) {
+              const userInfo = JSON.parse(stored);
+              userInfo.foto = d.foto;
+              safeLocalStorage.setItem('userInfo', JSON.stringify(userInfo));
+            }
+            this.createUrlFotoPreview(d.foto);
+          }
           this.editEstudios = this.editJobs = false;
           this.openSnackBar(data.message, 'snack-bar-done');
         } else {
