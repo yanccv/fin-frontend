@@ -110,7 +110,7 @@ export class PerfilProfesionalComponent implements OnInit {
    */
   createUrlFotoPreview(img: string) {
     this.foto = new Image();
-    this.foto.src = environment.backendApiUrl + img.replace('foto.', 'fotoPreview.');
+    this.foto.src = environment.backendApiUrl + img;
     this.foto.width = 150;
     this.foto.height = 150;
     return img;
