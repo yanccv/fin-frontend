@@ -18,8 +18,14 @@ export class UsuariosService {
   private _auth = inject(AuthService);
 
   private dataPerfilProfesional = new BehaviorSubject<PerfilProfesional | null>(null);
+  private photoUrlSubject = new BehaviorSubject<string>('');
+  photoUrl$ = this.photoUrlSubject.asObservable();
   private url = 'usuarios/';
   private urlPerfilProfesional = 'usuarios/';
+
+  updatePhoto(fotoPath: string) {
+    this.photoUrlSubject.next(fotoPath);
+  }
 
   updatePerfil(form: unknown) {
     const apiURL = `${environment.backendApiUrl}${this.url}update`;

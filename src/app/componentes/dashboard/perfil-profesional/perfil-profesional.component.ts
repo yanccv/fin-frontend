@@ -157,6 +157,7 @@ export class PerfilProfesionalComponent implements OnInit {
               safeLocalStorage.setItem('userInfo', JSON.stringify(userInfo));
             }
             this.createUrlFotoPreview(d.foto);
+            this._usuariosService.updatePhoto(d.foto);
           }
           this.editEstudios = this.editJobs = false;
           this.openSnackBar(data.message, 'snack-bar-done');

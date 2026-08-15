@@ -1,14 +1,16 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, OnDestroy } from '@angular/core';
 import { Usuario } from 'src/app/interfaces/usuario/usuario';
 import { AuthService } from '@servicios/auth.service';
 import { Router } from '@angular/router';
 import { MenusService } from '@servicios/menus.service';
+import { UsuariosService } from '@servicios/usuarios.service';
 import { MenuParent } from '@interfaces/menu/menu';
 import { SnackBarComponent } from '@componentes/common/snack-bar/snack-bar.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { environment } from 'src/environments/environment';
 import { RestApi } from '@interfaces/common/data-response';
 import { safeLocalStorage } from '@utils/platform';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -16,11 +18,13 @@ import { safeLocalStorage } from '@utils/platform';
   templateUrl: './navbar-dashboard.component.html',
   styleUrls: ['./navbar-dashboard.component.scss']
 })
-export class NavbarComponent implements OnInit {
+export class NavbarComponent implements OnInit, OnDestroy {
   private _authService = inject(AuthService);
   private _router = inject(Router);
   private _menuService = inject(MenusService);
+  private _usuariosService = inject(UsuariosService);
   private _snackBar = inject(MatSnackBar);
+  private _photoSub?: Subscription;
 
 
   public userInfo: Usuario;
@@ -35,6 +39,11 @@ export class NavbarComponent implements OnInit {
     if (this.userInfo?.foto) {
       this.picturePreview = `${environment.backendApiUrl}${this.userInfo.foto}`;
     }
+    this._photoSub = this._usuariosService.photoUrl$.subscribe((foto) => {
+      if (foto) {
+        this.picturePreview = `${environment.backendApiUrl}${foto}`;
+      }
+    });
     this._menuService.listByUser(this._authService.getUserId()).subscribe( (res:RestApi) => {
       if (res.success) {
         this.listMenu = res.data as MenuParent[];
@@ -46,6 +55,9 @@ export class NavbarComponent implements OnInit {
   }
 
   ngOnInit(): void {
+  }
+  ngOnDestroy(): void {
+    this._photoSub?.unsubscribe();
   }
   logout() {
     this._authService.logoutUser();
