@@ -11,34 +11,39 @@ const routes: Routes = [
   {
     path: 'publicity-type-list',
     component: PublicidadTipoListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'publicidad/publicidad-tipo-list', action: 'visibility' } }
   },
   {
     path: 'publicity-price-list',
     component: PublicidadPrecioListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'publicidad/publicidad-precio-list', action: 'visibility' } }
   },
   {
     path: 'publicity-secciones-list',
     component: PublicidadSeccionesListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'publicidad/publicidad-secciones', action: 'visibility' } }
   },
   {
     path: 'publicity-list',
     component: PublicidadListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'publicidad/publicidad-list', action: 'visibility' } }
   },
   {
     path: 'publicity-add',
     component: PublicidadComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'publicidad/publicidad-add', action: 'visibility' } }
   },
   {
     path: 'my-publicity',
     component: PublicidadListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'publicidad/publicidad-list', action: 'visibility' } }
   }
-
 ];
 
 @NgModule({

@@ -1,6 +1,6 @@
 <h4>Listado de Redes Sociales</h4>
 <div class="d-flex justify-content-end pb-2">
-  <a (click)="addRss()" class="btn btn-fin">Agregar</a>
+  <a *appPermiso="'rss/rss-list:visibility'" (click)="addRss()" class="btn btn-fin">Agregar</a>
     <!-- <div class="col-md-12 "></div> -->
 </div>
 

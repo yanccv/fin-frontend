@@ -8,12 +8,14 @@ const routes: Routes = [
   {
     path: 'pages-list',
     component: PagesListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'pages/pages-list', action: 'visibility' } }
   },
   {
     path: 'rss-list',
     component: RssListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'rss/rss-list', action: 'visibility' } }
   }
 ];
 

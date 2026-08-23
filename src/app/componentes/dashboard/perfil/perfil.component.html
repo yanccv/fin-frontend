@@ -197,6 +197,7 @@
         <button type="submit" (click) = 'addUser()'  class="btn btn-fin">Guardar</button>
         }
         @if (closable) {
+        <button type="button" *appPermiso="'perfiles:visibility'" (click) = 'saveOverrides()' class="btn btn-fin">Guardar Permisos</button>
         <button type="submit" (click) = 'close()'  class="btn btn-fin">Cerrar</button>
         }
     </div>

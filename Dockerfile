@@ -14,7 +14,7 @@ FROM node:20-alpine
 
 RUN apk add --no-cache ca-certificates tzdata
 
-RUN addgroup -g 1001 -S nodejs && adduser -S node -u 1001
+RUN addgroup -S nodejs -g 1001 2>/dev/null || true && adduser -S node -u 1001 -G nodejs 2>/dev/null || true
 
 WORKDIR /app
 

@@ -81,5 +81,17 @@ export class PerfilesService {
     }));
   }
 
+  saveOverrides(idperfil: number, overrides: { idmenu: number; action: string }[]) {
+    const apiURL = `${environment.backendApiUrl}permisos/overrides`;
+    return this._http.post<RestApi>(`${apiURL}`, { idperfil, overrides })
+    .pipe(map(response=> {
+      console.log("respuesta saveOverrides ", response);
+      if (response.success) {
+        console.log("sessionService saveOverrides",response);
+      }
+      return response;
+    }));
+  }
+
 
 }

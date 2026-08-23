@@ -7,7 +7,8 @@ const routes: Routes = [
   {
     path: 'courses-list',
     component: CoursesListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'courses/courses-list', action: 'visibility' } }
   }
 ];
 

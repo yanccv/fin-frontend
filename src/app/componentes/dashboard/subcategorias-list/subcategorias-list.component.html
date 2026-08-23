@@ -1,7 +1,7 @@
 <h4>Listado de Subcategorías para {{categoria}}</h4>
 <div class="d-flex justify-content-end pb-2">
   <a routerLink="/dashboard/taxonomia/categorias-list" class="btn btn-fin mx-2">Listado de Categorias</a>
-  <a (click)="addSubcategoria()" class="btn btn-fin">Agregar</a>
+  <a *appPermiso="'taxonomia/subcategorias:visibility'" (click)="addSubcategoria()" class="btn btn-fin">Agregar</a>
 </div>
 
 <div class="mat-elevation-z8">

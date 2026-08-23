@@ -7,7 +7,8 @@ const routes: Routes = [
   {
     path: 'aasesoria',
     component: AasesoriaListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'aasesoria/aasesoria-list', action: 'visibility' } }
   }
 ];
 

@@ -3,6 +3,7 @@ import { Usuario } from 'src/app/interfaces/usuario/usuario';
 import { AuthService } from '@servicios/auth.service';
 import { Router } from '@angular/router';
 import { MenusService } from '@servicios/menus.service';
+import { RbacService } from '@servicios/rbac.service';
 import { UsuariosService } from '@servicios/usuarios.service';
 import { MenuParent } from '@interfaces/menu/menu';
 import { SnackBarComponent } from '@componentes/common/snack-bar/snack-bar.component';
@@ -21,6 +22,7 @@ import { Subscription } from 'rxjs';
 export class NavbarComponent implements OnInit, OnDestroy {
   private _authService = inject(AuthService);
   private _router = inject(Router);
+  private _rbac = inject(RbacService);
   private _menuService = inject(MenusService);
   private _usuariosService = inject(UsuariosService);
   private _snackBar = inject(MatSnackBar);
@@ -36,20 +38,28 @@ export class NavbarComponent implements OnInit, OnDestroy {
     } catch {
       this.userInfo = null as unknown as Usuario;
     }
+
+    // Consumir menú cacheado del RbacService (cargado por el guard)
+    const cachedMenu = this._rbac.getMenu();
+    if (cachedMenu && cachedMenu.length > 0) {
+      this.listMenu = cachedMenu as unknown as MenuParent[];
+    } else {
+      // Fallback: obtener menú desde el servicio si no hay caché aún
+      if (this.userInfo?.id) {
+        this._menuService.listByUser(this._authService.getUserId()).subscribe( (res:RestApi) => {
+          if (res.success) {
+            this.listMenu = res.data as MenuParent[];
+          }
+        });
+      }
+    }
+
     if (this.userInfo?.foto) {
       this.picturePreview = `${environment.backendApiUrl}${this.userInfo.foto}`;
     }
     this._photoSub = this._usuariosService.photoUrl$.subscribe((foto) => {
       if (foto) {
         this.picturePreview = `${environment.backendApiUrl}${foto}`;
-      }
-    });
-    this._menuService.listByUser(this._authService.getUserId()).subscribe( (res:RestApi) => {
-      if (res.success) {
-        this.listMenu = res.data as MenuParent[];
-        console.log('Menus:', res.data);
-      } else {
-        this.openSnackBar(res.message, 'snack-bar-error');
       }
     });
   }
@@ -61,6 +71,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
   logout() {
     this._authService.logoutUser();
+    this._rbac.clear();
     this._router.navigate(['/login']);
   }
 

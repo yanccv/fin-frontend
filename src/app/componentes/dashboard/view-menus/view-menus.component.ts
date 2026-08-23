@@ -75,7 +75,6 @@ export class ViewMenusComponent implements OnInit {
         ordenm: null,
         ordensm: null,
         permisosp: this._formBuilder.array([]),
-        permisosm: this._formBuilder.array([])
     });
   }
 
@@ -189,7 +188,6 @@ export class ViewMenusComponent implements OnInit {
       padre: padre ? padre.id : padre,
       ordenm: this.menuForm.get('ordenm')!.value,
       ordensm: this.menuForm.get('ordensm')!.value,
-      permisosm: '[{}]',
       permisosp: JSON.stringify(this.menuForm.get('permisosp')!.value)
     }
   }
@@ -222,8 +220,6 @@ export class ViewMenusComponent implements OnInit {
     this.perfiles[indexFound].id =newMenu.id;
     this.perfiles[indexFound].idmenu =newMenu.idmenu;
     this.perfiles[indexFound].caption =newMenu.caption;
-    this.perfiles[indexFound].permisosp =newMenu.permisosp;
-    this.perfiles[indexFound].permisosm =newMenu.permisosm;
     this.resetForm();
   }
 

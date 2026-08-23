@@ -1,11 +1,15 @@
+server_tokens off;
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    '' close;
+}
+
 server {
-    listen ${PORT:-8080};
+    listen $PORT default_server;
     server_name _;
 
-    server_tokens off;
-
     modsecurity on;
-    modsecurity_rules_file /etc/modsecurity.d/*.conf;
 
     # --- Seguridad: denegar archivos sensibles ---
     location ~ /\.git { deny all; }
@@ -17,7 +21,6 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-    add_header X-XSS-Protection "1; mode=block" always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
 
     # --- Límites ---
@@ -52,7 +55,7 @@ server {
         access_log off;
     }
 
-    # --- API → Backend ---
+    # --- API -> Backend ---
     location /api/ {
         proxy_pass http://finai-api:8080/api/;
         proxy_set_header Host $host;
@@ -65,13 +68,15 @@ server {
         proxy_send_timeout 30s;
     }
 
-    # --- SSR/Prerender → Frontend ---
+    # --- SSR/Prerender -> Frontend ---
     location / {
         proxy_pass http://frontend-ssr:4000;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
 
         proxy_connect_timeout 10s;
         proxy_read_timeout 60s;

@@ -13,7 +13,7 @@ export interface MenuView {
   id:number;
   idmenu?:number;
   caption:string;
-  permisosm:string;
+  permisosm?:string;
   permisosp:string;
   padre?:MenuView;
   ordenm:number;

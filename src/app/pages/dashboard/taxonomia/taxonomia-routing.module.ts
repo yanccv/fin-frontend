@@ -9,19 +9,21 @@ const routes: Routes = [
   {
     path: 'categorias-list',
     component: CategoriasListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'taxonomia/categorias', action: 'visibility' } }
   },
   {
     path: 'subcategorias-list/:idcategoria',
     component: SubcategoriasListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'taxonomia/subcategorias', action: 'visibility' } }
   },
   {
     path: 'services-list',
     component: ServiciosListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'servicios/servicios-list', action: 'visibility' } }
   }
-
 ];
 
 @NgModule({

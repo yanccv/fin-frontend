@@ -11,27 +11,32 @@ const routes: Routes = [
   {
     path: 'menu',
     component: MenuListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'configuracion/menu', action: 'visibility' } }
   },
   {
     path: 'profesiones-list',
     component: ProfesionesListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'configuracion/perfiles', action: 'visibility' } }
   },
   {
     path: 'entes',
     component: EntesComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'entes', action: 'visibility' } }
   },
   {
     path: 'impuestos',
     component: ImpuestosComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'impuestos', action: 'visibility' } }
   },
   {
     path: 'perfiles',
     component: PerfilesListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'perfiles', action: 'visibility' } }
     },
 ];
 

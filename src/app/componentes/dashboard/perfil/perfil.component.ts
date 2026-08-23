@@ -392,9 +392,43 @@ export class PerfilComponent implements OnInit, OnDestroy {
         return '';
     }
 
-    close() {
-        this._dialogRef?.close();
+close() {
+    this._dialogRef?.close();
+  }
+
+  selectedAction: { [key: number]: string } = {};
+
+  onActionChange(menuId: number, action: string): void {
+    this.selectedAction[menuId] = action;
+  }
+
+  saveOverrides() {
+    const overrides = [];
+    for (const [menuId, action] of Object.entries(this.selectedAction)) {
+      if (action) {
+        overrides.push({ idmenu: Number(menuId), action });
+      }
     }
+
+    if (overrides.length === 0) {
+      this.openSnackBar(['No hay permisos para guardar'], 'snack-bar-error');
+      return;
+    }
+
+    if (!this.data) {
+      this.openSnackBar(['No hay datos de perfil'], 'snack-bar-error');
+      return;
+    }
+
+    this._perfilesService.saveOverrides(this.data.id, overrides).subscribe((res: RestApi) => {
+      if (res.success) {
+        this.openSnackBar(['Permisos actualizados'], 'snack-bar-done');
+        this._dialogRef?.close(res.data);
+      } else {
+        this.openSnackBar([res.message], 'snack-bar-error');
+      }
+    });
+  }
 
     /**
    * @param message array con los mensajes que se quieren mostrar

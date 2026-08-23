@@ -11,7 +11,7 @@
         <div class="col-md-3">
           <div class="d-flex align-items-end justify-content-end gap-2">
             <a class="btn btn-fin" (click)="search(null)">Buscar</a>
-            <a class="btn btn-fin" (click)="newUser()">Nuevo Usuario</a>
+            <a *appPermiso="'usuarios/usuarios-list:visibility'" class="btn btn-fin" (click)="newUser()">Nuevo Usuario</a>
           </div>
         </div>
     </div>

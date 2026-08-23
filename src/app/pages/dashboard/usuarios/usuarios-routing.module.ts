@@ -25,7 +25,8 @@ const routes: Routes = [
   {
     path: 'rsociales',
     component: MisRsocialesComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'mis-rsociales', action: 'visibility' } }
   },
   {
     path: 'change-password',
@@ -35,7 +36,8 @@ const routes: Routes = [
   {
     path: 'usuarios-list',
     component: UsuariosListComponent,
-    canActivate: [GeneralGuard]
+    canActivate: [GeneralGuard],
+    data: { permiso: { link: 'usuarios/usuarios-list', action: 'visibility' } }
   },
   // {
   //   path: 'formacion',
