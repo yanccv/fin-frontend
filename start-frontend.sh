@@ -52,12 +52,7 @@ if (( LOGS )); then
   exec docker logs -f "$CONTAINER"
 fi
 
-# El Dockerfile actual solo instala la CLI global: ng serve necesita node_modules del proyecto.
-if [[ ! -x "$FRONTEND/node_modules/.bin/ng" ]]; then
-  echo "Instalando dependencias del frontend..."
-  (cd "$FRONTEND" && npm install --no-audit --no-fund)
-fi
-
+# Las dependencias y la CLI viven dentro de la imagen; no se instala nada en el host.
 if (( REBUILD )) || ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
   echo "Construyendo imagen $IMAGE..."
   docker build -t "$IMAGE" -f "$DOCKERFILE" "$ROOT"
@@ -81,6 +76,7 @@ else
   docker run -d --name "$CONTAINER" \
     -p "$PORT:$PORT" \
     -v "$FRONTEND:/app" \
+    -v /app/node_modules \
     "$IMAGE" \
     npx ng serve --host 0.0.0.0 --port "$PORT" --poll 2000
 fi
