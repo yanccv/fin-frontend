@@ -4,26 +4,37 @@ Plataforma web multi-módulo construida con Angular 18, Bootstrap 5 y Angular Ma
 
 Módulos: página principal (Fin), Universidad, Negocios y Dashboard administrativo.
 
-## Desarrollo con Docker
+## Desarrollo con Docker (ng serve)
+
+La forma verificada de levantar el frontend es con `frontend/start-frontend.sh`. El script usa la imagen Docker `ng18-migrate:latest` (construida desde el `Dockerfile` de la raíz del proyecto) y no requiere instalar dependencias en el host.
 
 ```bash
-# Construir imagen
-docker build -t ng18-migrate:latest -f ../Dockerfile ..
-
-# Iniciar servidor de desarrollo
-docker run -d --name ng18-serve \
-  -p 4200:4200 \
-  -v "$(pwd):/app" \
-  ng18-migrate:latest \
-  npx ng serve --host 0.0.0.0 --port 4200 --poll 2000
+cd frontend
+./start-frontend.sh
 ```
 
 Luego abre `http://localhost:4200`.
 
-## Desarrollo local (sin Docker)
+Comportamiento:
+
+- Reutiliza la imagen `ng18-migrate:latest` si ya existe; no la reconstruye en cada arranque.
+- Monta `frontend/` sobre `/app` y mantiene `/app/node_modules` en un volumen anónimo de la imagen, para que el código fuente local se refleje sin ocultar las dependencias empaquetadas.
+- Si el contenedor `ng18-serve` ya está corriendo, no crea uno nuevo.
+
+Opciones útiles:
 
 ```bash
-npm install
+./start-frontend.sh --rebuild  # reconstruye la imagen y recrea el contenedor
+./start-frontend.sh --logs     # sigue los logs del contenedor
+./start-frontend.sh --stop     # elimina el contenedor ng18-serve
+```
+
+## Desarrollo local (sin Docker)
+
+La imagen ya contiene las dependencias. Para una instalación local fuera de Docker, usa `npm ci --legacy-peer-deps` (no `npm install`): `ng-recaptcha@13.2.1` declara peer dependency de Angular 17, mientras el proyecto usa Angular 18.
+
+```bash
+npm ci --legacy-peer-deps
 npx ng serve
 ```
 
