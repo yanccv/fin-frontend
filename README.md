@@ -4,21 +4,32 @@ Plataforma web multi-módulo construida con Angular 18, Bootstrap 5 y Angular Ma
 
 Módulos: página principal (Fin), Universidad, Negocios y Dashboard administrativo.
 
-## Desarrollo con Docker
+## Desarrollo con Docker (ng serve)
+
+La forma recomendada de levantar el frontend en desarrollo es con `frontend/start-frontend.sh`. Usa la imagen Docker `ng18-migrate:latest` (construida desde el `Dockerfile` de la raíz del repo) y no requiere instalar dependencias en el host.
 
 ```bash
-# Construir imagen
-docker build -t ng18-migrate:latest -f ../Dockerfile ..
-
-# Iniciar servidor de desarrollo
-docker run -d --name ng18-serve \
-  -p 4200:4200 \
-  -v "$(pwd):/app" \
-  ng18-migrate:latest \
-  npx ng serve --host 0.0.0.0 --port 4200 --poll 2000
+cd frontend
+./start-frontend.sh
 ```
 
 Luego abre `http://localhost:4200`.
+
+Comportamiento:
+
+- Reutiliza la imagen `ng18-migrate:latest` si ya existe; no la reconstruye en cada arranque.
+- Monta `frontend/` sobre `/app` y mantiene `/app/node_modules` en un volumen anónimo de la imagen, para que el código fuente local se refleje sin ocultar las dependencias empaquetadas.
+- Si el contenedor `ng18-serve` ya está corriendo, no crea uno nuevo.
+
+Opciones útiles:
+
+```bash
+./start-frontend.sh --rebuild  # reconstruye la imagen y recrea el contenedor
+./start-frontend.sh --logs     # sigue los logs del contenedor
+./start-frontend.sh --stop     # elimina el contenedor ng18-serve
+```
+
+> Nota: la rama `mejora/fase-1` incluye SSR (`@angular/ssr`) y un `Dockerfile` dentro de `frontend/` orientado a runtime SSR (puerto 4000). Para desarrollo con `ng serve` en `localhost:4200`, usa el flujo anterior con el `Dockerfile` de la raíz.
 
 ## Desarrollo local (sin Docker)
 
