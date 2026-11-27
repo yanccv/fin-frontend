@@ -75,6 +75,7 @@ else
   echo "Creando contenedor $CONTAINER..."
   docker run -d --name "$CONTAINER" \
     -p "$PORT:$PORT" \
+    --add-host host.docker.internal:host-gateway \
     -v "$FRONTEND:/app" \
     -v /app/node_modules \
     "$IMAGE" \

@@ -4,7 +4,7 @@
 
 export const environment = {
   production: false,
-  backendApiUrl: 'http://localhost:8080/api/',
+  backendApiUrl: '/api/',
   // backendApiUrl: 'http://backend.fondointeractivodenegocios.com/usuarios/getAsesores/',
 
   backendPathUtils: 'files/utils/images/',

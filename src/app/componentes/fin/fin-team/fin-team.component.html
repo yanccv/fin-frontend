@@ -26,10 +26,10 @@
           </div>
           <div class="social">
               <ul class="ps-0">
-                  @for (rsocial of asesor.rsociales; track $index) {
+                  @for (rsocial of asesor.rss; track $index) {
                   <li>
                       <a
-                          [href]="rsocial.url.url"
+                          [href]="rsocial.url"
                           target="_blank"
                       ><i class="bi {{rsocial.icon}} icon-card"></i></a>
                   </li>
