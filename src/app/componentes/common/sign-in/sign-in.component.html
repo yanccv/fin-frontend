@@ -11,11 +11,11 @@
             <input type="password" formControlName="pass" id="passLogin" autocomplete="current-password" class="form-control">
         </div>
     </div>
-    <div class="col-lg-12 col-md-12">
-      <div class="captcha">
-        <re-captcha #captchaRef [siteKey]="siteKey" formControlName="recaptchaReactive"></re-captcha>
+    @if (captchaEnabled && captchaEnterprise) {
+      <div class="col-lg-12 col-md-12 mb-2">
+        <small class="text-muted">Protegido por reCAPTCHA Enterprise de Google.</small>
       </div>
-    </div>
+    }
 
     <div class="col-lg-12 col-md-12 text-center">
         <button type="submit" class="btn btn-primary btn-fin">Recuperar Clave</button>
