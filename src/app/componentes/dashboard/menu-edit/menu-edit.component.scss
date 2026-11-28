@@ -62,6 +62,20 @@ $menu_color_slide: #ffffff;
 // }
 
 
+.permiso-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.permiso-actions {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  margin-left: auto;
+}
+
 .button-delete, .button-edit {
   display: inline-block;
   width: 20px;
@@ -72,17 +86,10 @@ $menu_color_slide: #ffffff;
   border: none;
   color: $black_color;
   cursor: pointer;
-  position:absolute;
-  top: -15px;
-  right: 0px;
   &:hover {
     transition: $transition;
     color: $template_color;
   }
-}
-
-.button-edit {
-    right: 20px;
 }
 
 .col-add {

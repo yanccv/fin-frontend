@@ -36,11 +36,15 @@
                             <div class="row align-items-center" [formGroupName]="i">
                                 @for (item of onlypermit(permiso).controls | keyvalue; track $index) {
                                 <div class="col checkbox-full">
-                                    <mat-checkbox [formControlName]="item.key" [checked]="getChecked(item)">
-                                        {{item.key }}
-                                        <mat-icon class="button-edit" (click)="addPermiso(item.key)" matTooltip="Editar Tipo de Permiso" matTooltipPosition="right" aria-hidden="false" aria-label="icon">edit</mat-icon>
-                                        <mat-icon class="button-delete" (click)="deletePermiso(item.key)" matTooltip="Borrar Tipo de Permiso" matTooltipPosition="right" aria-hidden="false" aria-label="icon">delete</mat-icon>
-                                    </mat-checkbox>
+                                    <div class="permiso-item">
+                                        <mat-checkbox [formControlName]="item.key" [checked]="getChecked(item)">
+                                            {{item.key}}
+                                        </mat-checkbox>
+                                        <span class="permiso-actions">
+                                            <mat-icon class="button-edit" (click)="addPermiso(item.key)" matTooltip="Editar Tipo de Permiso" matTooltipPosition="right" aria-hidden="false" aria-label="icon">edit</mat-icon>
+                                            <mat-icon class="button-delete" (click)="deletePermiso(item.key)" matTooltip="Borrar Tipo de Permiso" matTooltipPosition="right" aria-hidden="false" aria-label="icon">delete</mat-icon>
+                                        </span>
+                                    </div>
                                 </div>
                                 }
                             </div>
