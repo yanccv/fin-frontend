@@ -63,8 +63,13 @@ export class MenuEditComponent implements OnInit {
       ordensm: this.data.ordensm,
       estatus: this.data.estatus
     });
-    if (typeof this.data.permisos !== 'undefined') {
-      this.createPermissions(JSON.parse(this.data.permisos));
+    if (this.data.permisos) {
+      try {
+        const parsed = typeof this.data.permisos === 'string' ? JSON.parse(this.data.permisos) : this.data.permisos;
+        this.createPermissions(parsed);
+      } catch {
+        console.warn('No se pudieron parsear permisos del menú', this.data.permisos);
+      }
     }
 
     this.filteredPadre = this.menusForm.get('padre')!.valueChanges.pipe(
@@ -88,15 +93,21 @@ export class MenuEditComponent implements OnInit {
 }
 
 
-  createPermissions(permisos: object[]) {
-    if (Object.keys(permisos).length === 0) {
-      this.permissions.push(new FormGroup({}));
+  createPermissions(permisos: unknown) {
+    let permsObj: Record<string, unknown> | null = null;
+    if (Array.isArray(permisos)) {
+      permsObj = (permisos[0] as Record<string, unknown>) ?? null;
+    } else if (permisos && typeof permisos === 'object') {
+      permsObj = permisos as Record<string, unknown>;
+    }
+
+    if (!permsObj || Object.keys(permsObj).length === 0) {
       return;
     }
+
     const permissionsGroup = new FormGroup({});
-    Object.entries(permisos[0]).forEach((item) => {
-      const [key,value] = item;
-      permissionsGroup.addControl(key, new FormControl(value));
+    Object.entries(permsObj).forEach(([key, value]) => {
+      permissionsGroup.addControl(key, new FormControl(value as boolean));
     });
     this.permissions.push(permissionsGroup);
   }
