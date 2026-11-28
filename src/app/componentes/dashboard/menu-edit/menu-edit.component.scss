@@ -63,17 +63,20 @@ $menu_color_slide: #ffffff;
 
 
 .permiso-item {
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+  align-items: center;
+  min-height: 24px;
+  padding-right: 48px;
 }
 
 .permiso-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
   display: inline-flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 4px;
-  margin-left: auto;
 }
 
 .button-delete, .button-edit {
