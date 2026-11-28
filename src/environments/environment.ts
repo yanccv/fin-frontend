@@ -16,9 +16,9 @@ export const environment = {
   extImages: ['jpg', 'png', 'gif', 'jpeg'],
   captcha: {
     enable: true,
-    enterprise: false,
-    siteKey: '6LczCzcuAAAAAE76jSruEG9ACQPKOK4hMlZYXnfk',
-    key: '6LczCzcuAAAAAE76jSruEG9ACQPKOK4hMlZYXnfk',
+    enterprise: true,
+    siteKey: '6Lem-DYuAAAAALXkWU1HYQw3-nIVi1JJ9kNfeFLY',
+    key: '6Lem-DYuAAAAALXkWU1HYQw3-nIVi1JJ9kNfeFLY',
     action: 'subscribe',
   },
   images: {

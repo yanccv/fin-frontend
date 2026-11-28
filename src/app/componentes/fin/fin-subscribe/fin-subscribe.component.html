@@ -8,26 +8,24 @@
         <p class="text-center">Suscríbete a nuestros boletines y recibe un test gratuito para medir tu coeficiente emprendedor. Descubre tus fortalezas y oportunidades de mejora para llevar tu negocio al siguiente nivel. ¡Únete a nuestra comunidad de emprendedores exitosos ahora mismo!</p>
       </div>
       <form id="subscribeForm" [formGroup]="subscribeForm" class="row" (ngSubmit)="save()">
-        <div class="col-lg-6 col-md-12">
+        <div class="col-lg-8 col-md-12">
           <div class="form-control">
             <label for="correo" class="visually-hidden">Direccion de Correo Electrónico</label>
             <input type="email" class="form-control" required formControlName="correo" autocomplete="email" placeholder="Aqui tú Correo Electrónico">
           </div>
         </div>
-        @if (captchaEnabled && isBrowser()) {
-          <div class="col-lg-4 col-md-12 mb-1">
-            <div class="captcha">
-              <re-captcha [siteKey]="siteKey" formControlName="recaptchaReactive"></re-captcha>
-            </div>
-          </div>
-        }
-        <div class="col-lg-2 col-md-12">
+        <div class="col-lg-4 col-md-12">
           <div class="form-control">
             <button type="submit" [disabled]="submitting" class="btn btn-primary btn-fin">
               {{ submitting ? 'Enviando...' : 'Subscribirme' }}
             </button>
           </div>
         </div>
+        @if (captchaEnabled && captchaEnterprise) {
+          <div class="col-12 mt-2">
+            <small class="text-muted">Protegido por reCAPTCHA Enterprise de Google.</small>
+          </div>
+        }
       </form>
     </div>
     </div>
