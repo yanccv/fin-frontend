@@ -17,8 +17,8 @@ export const environment = {
   captcha: {
     enable: true,
     enterprise: true,
-    siteKey: '6Lem-DYuAAAAALXkWU1HYQw3-nIVi1JJ9kNfeFLY',
-    key: '6Lem-DYuAAAAALXkWU1HYQw3-nIVi1JJ9kNfeFLY',
+    siteKey: '6LdLgGAdAAAAAI9y3PvVKM4_8xqMSOUIiCg53feF',
+    key: '6LdLgGAdAAAAAI9y3PvVKM4_8xqMSOUIiCg53feF',
     action: 'subscribe',
   },
   images: {
