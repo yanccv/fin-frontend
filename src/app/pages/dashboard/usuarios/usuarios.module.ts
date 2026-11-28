@@ -23,6 +23,7 @@ import { MatTimepickerModule } from 'mat-timepicker';
 import { NgxPayPalModule } from 'ngx-paypal';
 
 import { UsuariosRoutingModule } from './usuarios-routing.module';
+import { SharedModule } from '@modulos/shared.module';
 
 import { PerfilProfesionalComponent } from '@componentes/dashboard/perfil-profesional/perfil-profesional.component';
 import { PerfilComponent } from '@componentes/dashboard/perfil/perfil.component';
@@ -49,6 +50,7 @@ import { PaymentPendingComponent } from '@componentes/dashboard/payment-pending/
   ],
   imports: [
     CommonModule,
+    SharedModule,
     UsuariosRoutingModule,
     FormsModule,
     ReactiveFormsModule,
