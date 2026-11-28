@@ -39,11 +39,11 @@
               </div>
             </div>
           </div>
-          <div class="captcha">
-            @if (isBrowser()) {
-              <re-captcha [siteKey]="siteKey" formControlName="recaptchaReactive"></re-captcha>
-            }
-          </div>
+          @if (captchaEnabled && captchaEnterprise) {
+            <div class="col-12 mb-2">
+              <small class="text-muted">Protegido por reCAPTCHA Enterprise de Google.</small>
+            </div>
+          }
           <div class="col text-center">
             <button class="btn btn-fin" [disabled]="sending" (click)="save()">{{buttonSend}}</button>
           </div>
