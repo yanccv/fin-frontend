@@ -64,9 +64,11 @@ $menu_color_slide: #ffffff;
 
 .permiso-item {
   position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 24px;
+  display: block;
+}
+
+.permiso-item mat-checkbox {
+  display: block;
   padding-right: 48px;
 }
 
@@ -75,8 +77,9 @@ $menu_color_slide: #ffffff;
   top: 0;
   right: 0;
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
+  z-index: 1;
 }
 
 .button-delete, .button-edit {
