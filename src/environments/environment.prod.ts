@@ -9,7 +9,10 @@ export const environment = {
   extImages: ['jpg', 'png', 'gif', 'jpeg'],
   captcha: {
     enable: true,
+    enterprise: true,
+    siteKey: '6LdPNgwqAAAAAKAT_OgdCO2wvp-jjCoYINQCSP_M',
     key: '6LdPNgwqAAAAAKAT_OgdCO2wvp-jjCoYINQCSP_M',
+    action: 'subscribe',
   },
   images: {
     jobDefault: 'assets/images/perfil-profesional/job.svg'

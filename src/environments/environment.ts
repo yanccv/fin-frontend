@@ -15,8 +15,11 @@ export const environment = {
   paypalClientId: 'AVrgz6rGGmkzODaWVMuAshQ1LtLPmyrzQwAR1N_ACJi_cYc70ksW1t0xmrSiwVsA_VT0ieyH5NcbETIu',
   extImages: ['jpg', 'png', 'gif', 'jpeg'],
   captcha: {
-    enable: false,
-    key: '6LdPNgwqAAAAAKAT_OgdCO2wvp-jjCoYINQCSP_M',
+    enable: true,
+    enterprise: true,
+    siteKey: '6LczCzcuAAAAAE76jSruEG9ACQPKOK4hMlZYXnfk', //Key Captcha Enterprise
+    key: '6LczCzcuAAAAAE76jSruEG9ACQPKOK4hMlZYXnfk',
+    action: 'subscribe',
     //secret: '6LdPNgwqAAAAAE-5T_cGiQ2oIJ6J404tWPh9pBXw'
   },
   images: {
