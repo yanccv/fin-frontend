@@ -38,16 +38,9 @@ export class AuthInterceptor implements HttpInterceptor {
         if (error.status === 401) {
           console.log('Error Backend 401');
           this._authService.logoutUser();
-          // Perform your action for 401 error here
-        }
-        if (error.status === 405 || error.status === 403) {
-          console.log('Error 405');
-          this._authService.logoutUser();
-          // Perform your action for 401 error here
         }
         if (error.status === 500) {
           console.log('Error 500');
-          // Perform your action for 500 error here
         }
         return throwError(() => error);
       })
