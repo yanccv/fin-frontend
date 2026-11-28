@@ -79,17 +79,16 @@ $menu_color_slide: #ffffff;
   position: relative;
   display: inline-flex;
   align-items: flex-start;
-  padding-right: 48px;
-  min-width: 150px;
+  padding-right: 46px;
 }
 
 .permiso-actions {
   position: absolute;
-  top: 0;
+  top: -2px;
   right: 0;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   z-index: 1;
 }
 
