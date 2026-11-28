@@ -71,7 +71,7 @@ export class FinSubscribeComponent implements OnInit, OnDestroy {
         document.head.appendChild(script);
     }
 
-    private waitForEnterprise(timeoutMs = 5000): Promise<NonNullable<Window['grecaptcha']>['enterprise']> {
+    private waitForEnterprise(timeoutMs = 5000): Promise<NonNullable<NonNullable<Window['grecaptcha']>['enterprise']>> {
         return new Promise((resolve, reject) => {
             const started = Date.now();
             const check = () => {
@@ -96,13 +96,10 @@ export class FinSubscribeComponent implements OnInit, OnDestroy {
         this.loadEnterpriseScript();
         const grecaptcha = await this.waitForEnterprise();
         return new Promise<string>((resolve, reject) => {
-            grecaptcha.ready(async () => {
-                try {
-                    const token = await grecaptcha.execute(this.siteKey, { action: this.captchaAction });
-                    resolve(token);
-                } catch {
-                    reject(new Error('No se pudo validar el captcha'));
-                }
+            grecaptcha.ready(() => {
+                grecaptcha.execute(this.siteKey, { action: this.captchaAction })
+                    .then(resolve)
+                    .catch(() => reject(new Error('No se pudo validar el captcha')));
             });
         });
     }
