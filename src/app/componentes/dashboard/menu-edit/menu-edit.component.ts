@@ -48,13 +48,17 @@ export class MenuEditComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.menuParents = this.data.parents ?? [];
+    const padreId = this.data.idpadre ?? this.data.padre?.id ?? null;
+    const padreValue = padreId != null ? this.menuParents.find(m => m.id === Number(padreId)) ?? '' : '';
+
     this.menusForm = this.formBuilder.group({
       id: this.data.id,
       caption: this.data.caption,
       link: this.data.link,
       target: this.data.target,
       permisos: this.formBuilder.array([]),
-      padre: this.data.padre === null ? '' : this.data.padre,
+      padre: padreValue,
       ordenm: this.data.ordenm,
       ordensm: this.data.ordensm,
       estatus: this.data.estatus
@@ -63,8 +67,11 @@ export class MenuEditComponent implements OnInit {
       this.createPermissions(JSON.parse(this.data.permisos));
     }
 
-    this.menuParents = this.data.parents ?? [];
-    this.filteredPadre = this.menusForm.get('padre')!.valueChanges.pipe(startWith(''), map(value => (typeof value === 'string' ? value : value.caption)), map(menu => (menu ? this._filterPadre(menu) : this.menuParents.slice())),);
+    this.filteredPadre = this.menusForm.get('padre')!.valueChanges.pipe(
+      startWith(''),
+      map(value => (typeof value === 'string' ? value : value?.caption ?? '')),
+      map(caption => (caption ? this._filterPadre(caption) : this.menuParents.slice())),
+    );
   }
 
 
@@ -112,15 +119,17 @@ export class MenuEditComponent implements OnInit {
   }
 
   save() {
-    this._menuService.save(this.menusForm.value, this.titleForm).subscribe( (res) => {
+    const raw = this.menusForm.getRawValue();
+    const padre = raw.padre;
+    const payload = {
+      ...raw,
+      padre: typeof padre === 'object' && padre !== null ? padre.id : (padre === '' || padre === 'null' ? null : padre),
+    };
+
+    this._menuService.save(payload, this.titleForm).subscribe( (res) => {
       if (res.success) {
         this.openSnackBar(res.message, 'snack-bar-done');
-        const data = {
-          type: this.titleForm,
-          menu: this.menusForm.value,
-          data: res.data
-        }
-        this._dialogRef.close(data);
+        this._dialogRef.close({ type: this.titleForm, menu: payload, data: res.data });
       } else {
         this.openSnackBar(res.message, 'snack-bar-error');
       }
