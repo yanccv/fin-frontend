@@ -193,5 +193,10 @@ export class UsuariosService {
     );
   }
 
+  deleteUser(id: number) {
+    const apiURL = `${environment.backendApiUrl}${this.url}delete/${id}`;
+    return this._http.delete<RestApi>(apiURL).pipe(catchError(handleError));
+  }
+
 
 }

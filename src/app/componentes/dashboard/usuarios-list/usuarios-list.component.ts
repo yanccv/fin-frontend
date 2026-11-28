@@ -10,7 +10,7 @@ import { Usuario } from '@interfaces/usuario/usuario';
 import { UsuariosService } from '@servicios/usuarios.service';
 import { SnackBarComponent } from '../../common/snack-bar/snack-bar.component';
 import { MatSnackBar } from '@angular/material/snack-bar';
-// import { PerfilComponent } from '../perfil/perfil.component';
+import { DialogDeleteComponent } from '@componentes/common/dialog-delete/dialog-delete.component';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { PerfilComponent } from '../perfil/perfil.component';
 import { RestApi } from '@interfaces/common/rest-api';
@@ -107,6 +107,30 @@ export class UsuariosListComponent implements AfterViewInit {
       });
   }
 
+
+  deleteUser(row: Usuario) {
+    const dialogRef = this._matDialog.open(DialogDeleteComponent, {
+      width: '350px',
+      data: {
+        title: 'Confirmación',
+        question: `¿Desea eliminar el usuario ${row.nombres} ${row.apellidos}?`,
+        no: 'No',
+        yes: 'Sí'
+      }
+    });
+    dialogRef.afterClosed().subscribe(res => {
+      if (res === true) {
+        this._usuariosService.deleteUser(row.id).subscribe((resp) => {
+          if (resp.success) {
+            this.openSnackBar(resp.message ?? ['Usuario eliminado'], 'snack-bar-done');
+            this.search();
+          } else {
+            this.openSnackBar(resp.message ?? ['No se pudo eliminar el usuario'], 'snack-bar-error');
+          }
+        });
+      }
+    });
+  }
 
   editPerfiles(_row:Record<string, unknown> ) {
 

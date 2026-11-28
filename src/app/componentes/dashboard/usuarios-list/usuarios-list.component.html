@@ -61,7 +61,8 @@
             <td mat-cell *matCellDef="let row">
               <div class="list-icons">
                 <div class="list-icon-actions">
-                    <i class="bi bi-pencil cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Editar Experiencia Profesional" (click)="editUser(row)"></i>
+                    <i class="bi bi-pencil cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Editar Usuario" (click)="editUser(row)"></i>
+                    <i *appPermiso="'usuarios/usuarios-list:delete'" class="bi bi-trash cliked" data-bs-toggle="tooltip" data-bs-placement="top" title="Eliminar Usuario" (click)="deleteUser(row)"></i>
                 </div>
               </div>
             </td>
