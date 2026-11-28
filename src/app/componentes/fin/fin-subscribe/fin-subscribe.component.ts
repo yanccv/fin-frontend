@@ -71,13 +71,30 @@ export class FinSubscribeComponent implements OnInit, OnDestroy {
         document.head.appendChild(script);
     }
 
+    private waitForEnterprise(timeoutMs = 5000): Promise<NonNullable<Window['grecaptcha']>['enterprise']> {
+        return new Promise((resolve, reject) => {
+            const started = Date.now();
+            const check = () => {
+                const enterprise = window.grecaptcha?.enterprise;
+                if (enterprise) {
+                    resolve(enterprise);
+                    return;
+                }
+                if (Date.now() - started > timeoutMs) {
+                    reject(new Error('reCAPTCHA Enterprise no está disponible'));
+                    return;
+                }
+                setTimeout(check, 100);
+            };
+            check();
+        });
+    }
+
     private async getCaptchaToken(): Promise<string> {
         if (!this.captchaEnabled) return '';
         if (!this.captchaEnterprise) return '';
-        const grecaptcha = window.grecaptcha?.enterprise;
-        if (!grecaptcha) {
-            throw new Error('reCAPTCHA Enterprise no está disponible');
-        }
+        this.loadEnterpriseScript();
+        const grecaptcha = await this.waitForEnterprise();
         return new Promise<string>((resolve, reject) => {
             grecaptcha.ready(async () => {
                 try {
