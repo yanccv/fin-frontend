@@ -19,6 +19,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatListModule } from '@angular/material/list';
 
 import { ContenidoRoutingModule } from './contenido-routing.module';
+import { SharedModule } from '@modulos/shared.module';
 
 import { PagesListComponent } from '@componentes/dashboard/pages-list/pages-list.component';
 import { PagesComponent } from '@componentes/dashboard/pages/pages.component';
@@ -34,6 +35,7 @@ import { RssEditComponent } from '@componentes/dashboard/rss-edit/rss-edit.compo
   ],
   imports: [
     CommonModule,
+    SharedModule,
     ContenidoRoutingModule,
     FormsModule,
     ReactiveFormsModule,

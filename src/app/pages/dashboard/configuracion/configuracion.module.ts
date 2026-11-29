@@ -24,6 +24,7 @@ import { MatTimepickerModule } from 'mat-timepicker';
 import { NgxPayPalModule } from 'ngx-paypal';
 
 import { ConfiguracionRoutingModule } from './configuracion-routing.module';
+import { SharedModule } from '@modulos/shared.module';
 
 import { MenuListComponent } from '@componentes/dashboard/menu-list/menu-list.component';
 import { MenuEditComponent } from '@componentes/dashboard/menu-edit/menu-edit.component';
@@ -57,6 +58,7 @@ import { ShowMenuInSelectPipe } from 'src/app/pipe/show-menu-in-select.pipe';
   ],
   imports: [
     CommonModule,
+    SharedModule,
     ConfiguracionRoutingModule,
     FormsModule,
     ReactiveFormsModule,

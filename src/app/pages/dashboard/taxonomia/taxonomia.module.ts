@@ -19,6 +19,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatListModule } from '@angular/material/list';
 
 import { TaxonomiaRoutingModule } from './taxonomia-routing.module';
+import { SharedModule } from '@modulos/shared.module';
 
 import { CategoriasListComponent } from '@componentes/dashboard/categorias-list/categorias-list.component';
 import { CategoriasComponent } from '@componentes/dashboard/categorias/categorias.component';
@@ -38,6 +39,7 @@ import { ServiciosComponent } from '@componentes/dashboard/servicios/servicios.c
   ],
   imports: [
     CommonModule,
+    SharedModule,
     TaxonomiaRoutingModule,
     FormsModule,
     ReactiveFormsModule,

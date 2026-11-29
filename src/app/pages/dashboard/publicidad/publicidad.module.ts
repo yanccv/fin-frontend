@@ -19,6 +19,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatListModule } from '@angular/material/list';
 
 import { PublicidadRoutingModule } from './publicidad-routing.module';
+import { SharedModule } from '@modulos/shared.module';
 
 import { PublicidadTipoListComponent } from '@componentes/dashboard/publicidad-tipo-list/publicidad-tipo-list.component';
 import { PublicidadTipoComponent } from '@componentes/dashboard/publicidad-tipo/publicidad-tipo.component';
@@ -43,6 +44,7 @@ import { NgxPayPalModule } from 'ngx-paypal';
   ],
   imports: [
     CommonModule,
+    SharedModule,
     PublicidadRoutingModule,
     FormsModule,
     ReactiveFormsModule,
