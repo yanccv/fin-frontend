@@ -19,6 +19,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatListModule } from '@angular/material/list';
 
 import { AsesoriasRoutingModule } from './asesorias-routing.module';
+import { SharedModule } from '@modulos/shared.module';
 
 import { AasesoriaListComponent } from '@componentes/dashboard/aasesoria-list/aasesoria-list.component';
 import { AasesoriaComponent } from '@componentes/dashboard/aasesoria/aasesoria.component';
@@ -30,6 +31,7 @@ import { AasesoriaComponent } from '@componentes/dashboard/aasesoria/aasesoria.c
   ],
   imports: [
     CommonModule,
+    SharedModule,
     AsesoriasRoutingModule,
     FormsModule,
     ReactiveFormsModule,
