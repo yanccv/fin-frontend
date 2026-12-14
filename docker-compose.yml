@@ -9,8 +9,7 @@ services:
       - PORT=4000
       - API_URL=http://finai-api:8080
     networks:
-      - finai-frontend-net
-      - finai-backend_finai-net
+      - fin-network-code
 
   nginx-waf:
     image: owasp/modsecurity-crs:nginx-alpine
@@ -29,14 +28,11 @@ services:
     depends_on:
       - frontend-ssr
     networks:
-      - finai-frontend-net
-      - finai-backend_finai-net
+      - fin-network-code
+
 
 networks:
-  finai-frontend-net:
-    driver: bridge
-  finai-backend_finai-net:
+  fin-network-code:
     external: true
-
 volumes:
   modsec-logs:
