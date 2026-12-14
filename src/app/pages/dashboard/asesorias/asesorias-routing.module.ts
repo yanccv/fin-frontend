@@ -5,7 +5,7 @@ import { AasesoriaListComponent } from '@componentes/dashboard/aasesoria-list/aa
 
 const routes: Routes = [
   {
-    path: 'aasesoria',
+    path: 'aasesoria-list',
     component: AasesoriaListComponent,
     canActivate: [GeneralGuard],
     data: { permiso: { link: 'asesorias/aasesoria', action: 'visibility' } }
