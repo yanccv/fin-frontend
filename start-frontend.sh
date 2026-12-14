@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
+if [ -z "${BASH_VERSION:-}" ]; then
+  exec bash "$0" "$@"
+fi
+set -euo pipefail
 # Arranca el frontend (ng serve en :4200) usando Docker.
 # La imagen se construye solo si no existe o si se pide con --rebuild.
-set -euo pipefail
 
 FRONTEND="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(dirname "$FRONTEND")"
