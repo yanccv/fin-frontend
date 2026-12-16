@@ -8,7 +8,7 @@ set -euo pipefail
 
 FRONTEND="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(dirname "$FRONTEND")"
-DOCKERFILE="$ROOT/Dockerfile"
+DOCKERFILE="Dockerfileng"
 IMAGE="ng18-migrate:latest"
 CONTAINER="ng18-serve"
 PORT=4200
@@ -58,7 +58,7 @@ fi
 # Las dependencias y la CLI viven dentro de la imagen; no se instala nada en el host.
 if (( REBUILD )) || ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
   echo "Construyendo imagen $IMAGE..."
-  docker build -t "$IMAGE" -f "$DOCKERFILE" "$ROOT"
+  docker build -t "$IMAGE" -f "$DOCKERFILE" "$FRONTEND"
 else
   echo "Reutilizando imagen $IMAGE (usa --rebuild para recrearla)"
 fi
