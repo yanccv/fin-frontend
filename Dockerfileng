@@ -1,0 +1,21 @@
+FROM node:20-bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Las dependencias se copian desde frontend/ si ya están instaladas (npm ci
+# con --legacy-peer-deps, por el conflicto de ng-recaptcha 13 con Angular 18).
+# Si no están, se instalan dentro de la imagen. La CLI se usa desde node_modules.
+COPY ./ ./
+RUN if [ ! -x ./node_modules/.bin/ng ]; then \
+      npm config set fetch-retries 10 \
+      && npm config set fetch-timeout 600000 \
+      && npm ci --legacy-peer-deps --no-audit --no-fund; \
+    fi
+
+EXPOSE 4200
+
+CMD ["npx", "ng", "serve", "--host", "0.0.0.0", "--port", "4200", "--poll", "2000"]
