@@ -8,7 +8,7 @@ set -euo pipefail
 
 FRONTEND="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(dirname "$FRONTEND")"
-DOCKERFILE="Dockerfileng"
+DOCKERFILE="$FRONTEND/Dockerfileng"
 IMAGE="ng18-migrate:latest"
 CONTAINER="ng18-serve"
 PORT=4200
@@ -41,7 +41,6 @@ while (($#)); do
 done
 
 command -v docker >/dev/null 2>&1 || { echo "No se encontró docker" >&2; exit 1; }
-[[ -f "$DOCKERFILE" ]] || { echo "No existe $DOCKERFILE" >&2; exit 1; }
 [[ -d "$FRONTEND" ]] || { echo "No existe $FRONTEND" >&2; exit 1; }
 
 if (( STOP )); then
@@ -57,6 +56,7 @@ fi
 
 # Las dependencias y la CLI viven dentro de la imagen; no se instala nada en el host.
 if (( REBUILD )) || ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
+  [[ -f "$DOCKERFILE" ]] || { echo "No existe $DOCKERFILE" >&2; exit 1; }
   echo "Construyendo imagen $IMAGE..."
   docker build -t "$IMAGE" -f "$DOCKERFILE" "$FRONTEND"
 else

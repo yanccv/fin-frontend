@@ -52,7 +52,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
     public listPaises! : Pais[];
     public listCiudades! : Mundo;
     public listProfesiones! : Profesion[];
-    public listPerfiles!: Perfil[];
+    public listPerfiles: Perfil[] = [];
     public filteredPaises! : Observable < Pais[] >;;
     public filteredCiudades! : Observable < Ciudad[] >;
     public filteredProfesiones! : Observable < Profesion[] >;
@@ -60,9 +60,9 @@ export class PerfilComponent implements OnInit, OnDestroy {
     public cphone! : string;
     public closable  = false;
     public new  = false;
-    public perfilesEnable! : Perfil[];
-    public listAreas!: Aasesoria[];
-    public areasEnable!: Aasesoria[];
+    public perfilesEnable: Perfil[] = [];
+    public listAreas: Aasesoria[] = [];
+    public areasEnable: Aasesoria[] = [];
     public hidePass = true;
     public hideRPass = true;
 
@@ -177,14 +177,10 @@ export class PerfilComponent implements OnInit, OnDestroy {
     private loadPerfilesData(userId: number): void {
         this._perfilesService.listByUser(userId).subscribe((item: RestApi) => {
             if (item.success) {
-                this.listPerfiles = item.data.perfiles;
-                const activos = item.data.activos as Perfil[];
-                if (Array.isArray(activos)) {
-                    activos.forEach((perfil: Perfil) => {
-                        this.listPerfiles = this.listPerfiles.filter(p => p.id !== perfil.id);
-                    });
-                    this.perfilesEnable = activos;
-                }
+                const perfiles = Array.isArray(item.data?.perfiles) ? item.data.perfiles as Perfil[] : [];
+                const activos = Array.isArray(item.data?.activos) ? item.data.activos as Perfil[] : [];
+                this.listPerfiles = perfiles.filter((p: Perfil) => !activos.some((a: Perfil) => a.id === p.id));
+                this.perfilesEnable = activos;
             }
         });
     }
@@ -192,7 +188,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
     private loadAreasData(data: Record<string, unknown>): void {
         this._aasesoriaService.listAvailable(data.id as number).subscribe((res: RestApi) => {
             if (res.success) {
-                this.listAreas = res.data as Aasesoria[];
+                this.listAreas = Array.isArray(res.data) ? res.data as Aasesoria[] : [];
             }
         });
         const areas = data['areas'] as Aasesoria[];
@@ -201,7 +197,7 @@ export class PerfilComponent implements OnInit, OnDestroy {
         } else {
             this._aasesoriaService.listByUser(data.id as number).subscribe((res: RestApi) => {
                 if (res.success) {
-                    this.areasEnable = res.data as Aasesoria[];
+                    this.areasEnable = Array.isArray(res.data) ? res.data as Aasesoria[] : [];
                 }
             });
         }
@@ -235,28 +231,24 @@ export class PerfilComponent implements OnInit, OnDestroy {
     }
 
     activatePerfil(perfil: Perfil) {
-        this.perfilesEnable.push(perfil);
+        this.perfilesEnable = [...this.perfilesEnable, perfil];
         this.listPerfiles = this.listPerfiles.filter(itemPerfil => itemPerfil.id !== perfil.id)
     }
 
     desactivatePerfil(perfil: Perfil) {
-        this.listPerfiles.push(perfil);
+        this.listPerfiles = [...this.listPerfiles, perfil];
         this.perfilesEnable = this.perfilesEnable.filter(itemPerfil => itemPerfil.id !== perfil.id)
 
     }
 
     activateArea(area: Aasesoria) {
-        this.areasEnable.push(area);
-        if (this.listAreas) {
-            this.listAreas = this.listAreas.filter(a => a.id !== area.id);
-        }
+        this.areasEnable = [...this.areasEnable, area];
+        this.listAreas = this.listAreas.filter(a => a.id !== area.id);
     }
 
     desactivateArea(area: Aasesoria) {
         this.areasEnable = this.areasEnable.filter(a => a.id !== area.id);
-        if (this.listAreas) {
-            this.listAreas.push(area);
-        }
+        this.listAreas = [...this.listAreas, area];
     }
 
     reloadCiudades(pais : Pais) {
